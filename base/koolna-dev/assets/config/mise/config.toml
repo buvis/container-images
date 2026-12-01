@@ -14,7 +14,7 @@ poetry = "2.5.2"
 rust = "1.100.1"
 "cargo:zoxide" = "0.10.0"
 "cargo:rumdl" = "0.3.10"
-"pipx:buvis-gems" = { version = "0.20.0", extras = "all" }
+"pipx:buvis-gems" = { version = "0.21.0", extras = "all" }
 "pipx:yt-dlp" = "2026.11.23"
 "pipx:beets" = "2.14.1"
 "pipx:gita" = "0.16.8.2"
