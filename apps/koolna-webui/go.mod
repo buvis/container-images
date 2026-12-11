@@ -5,9 +5,9 @@ go 1.25.5
 require (
 	github.com/gorilla/mux v1.8.1
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
-	k8s.io/api v0.35.11
-	k8s.io/apimachinery v0.35.11
-	k8s.io/client-go v0.35.11
+	k8s.io/api v0.35.12
+	k8s.io/apimachinery v0.35.12
+	k8s.io/client-go v0.35.12
 )
 
 require (
