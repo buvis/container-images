@@ -2,6 +2,12 @@ FROM ghcr.io/buvis/koolna-base:latest@sha256:b4612ce17970262944a8514013c4961d28b
 
 ARG USERNAME=bob
 
+# Node.js 26+ links libatomic.so.1, which trixie-slim lacks
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  libatomic1 \
+  && rm -rf /var/lib/apt/lists/*
+
 ENV HOME=/home/$USERNAME
 USER $USERNAME
 

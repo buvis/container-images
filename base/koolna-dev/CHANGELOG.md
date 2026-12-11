@@ -4,6 +4,7 @@
 
 ### Added
 
+- **koolna-dev**: install libatomic1 explicitly, which Node.js 26 needs, instead of relying on build-essential
 - **koolna-dev**: preinstall libffi-dev for Python/Ruby FFI build dependencies
 - **koolna-dev**: bake personal tool set into the image (zoxide, rumdl, buvis-gems, yt-dlp, beets, gita, @github/copilot, pake-cli) so cold-pod first-boot does not re-install them at runtime
 

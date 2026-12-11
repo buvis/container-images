@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   build-essential \
   pkg-config \
   libffi-dev \
+  libatomic1 \
   && rm -rf /var/lib/apt/lists/*
 
 USER $USERNAME
