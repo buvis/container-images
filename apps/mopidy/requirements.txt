@@ -14,7 +14,7 @@ Mopidy-Local==4.0.1
 Mopidy-MPD==4.0.1
 Mopidy-Muse==0.0.36
 Mopidy-Scrobbler==3.1.1
-Mopidy-Tidal==0.3.13
+Mopidy-Tidal==0.3.14
 Mopidy-TuneIn==2.0.0
 Mopidy-Youtube==4.0.4
 youtube-dl==2021.12.17
