@@ -1,49 +1,50 @@
 # Brush report - container-images
 
-- generated: 2026-07-14 09:40 | mode: full | HEAD: 54257a46aaaa | branch: master | unpushed: 1
-- phases: catchup OK | git-hygiene OK | assess SKIPPED (fresh) | backlog SKIPPED (fresh) | agents-md SKIPPED (fresh) | atlas OK
+- generated: 2026-12-11 (updated after follow-ups) | mode: full | HEAD: 3787bd57 | branch: master | unpushed: 0
+- phases: catchup OK (light) | git-hygiene OK | assess SKIPPED | backlog SKIPPED (fresh) | agents-md SKIPPED (fresh)
 
 ## 1. Done automatically (all reversible)
 
 | action | detail | undo |
 |---|---|---|
-| fetch | `git fetch --prune` | refetch |
-| branch-delete | `fix/koolna-dev-drop-prebaked-claude` was `7e74be6` (upstream gone, PR #517 MERGED 2026-05-10) | `git branch fix/koolna-dev-drop-prebaked-claude 7e74be6` |
+| fetch | `git fetch --prune`; master fast-forwarded to `origin/master` | refetch |
+| branch-delete | `feature/relocate-working-docs` was `ff3852a8` (PR #692 MERGED, head sha matches) | `git branch feature/relocate-working-docs ff3852a8` |
 | maintenance | `git maintenance run --auto` | none needed |
-| purge-devlocal | dry-run + apply: 0 trash, 0 flags, 0 unclassified | n/a |
-| atlas | `/survey` built the Cartographer atlas (12083 bytes) | re-run `/survey --refresh` |
+| purge-devtmp | `docs/dev/tmp/` is empty, nothing to purge | n/a |
 
-No untracked junk, no dirty tracked files, no stashes, no worktrees, no
-`.gitignore` gaps, no tracked junk, no oversized objects (pack 6.31 MiB).
+Earlier in this session (user-approved, not brush): local `master` reset to `origin/master` (dropped `54257a46`, superseded by #692); `fix/unjam-renovate-pipeline` deleted locally and on the remote (PR #540 merged).
 
-## 2. Decisions - mark [x] to approve, then run /brush apply
+No untracked junk, no dirty tracked files, no stashes, no worktrees, no `.gitignore` gaps, no tracked junk, no oversized objects (pack 8.26 MiB).
 
-- [ ] BR-1 (config) - `git maintenance` is not registered; a background schedule keeps the repo packed without manual runs - cmd: `git maintenance start`
-- [ ] BR-2 (config) - `fetch.prune` is unset; stale remote-tracking refs accumulate between brushes - cmd: `git config fetch.prune true`
+## 2. Decisions
 
-Unchecked = skipped. Apply re-verifies sha/path first; stale items are skipped and noted.
+- Done 2026-12-11: `git config fetch.prune true` (BR-2).
+- Blocked: `git maintenance start` (BR-1) fails in the agent sandbox (cannot write `~/Library/LaunchAgents`). Run it outside the sandbox, or skip it.
 
-## 3. Manual only - never executed by apply
+## 3. Follow-ups worked in the same session
 
-- MANUAL BR-3 (dep-prs) 10 open Renovate PRs, oldest #502 (2026-06). CI is **red** on at least `renovate/all-non-major-dependencies` (#516) and `renovate/lock-file-maintenance` (#536), so automerge cannot drain the queue. This is exactly the jam PRD `00031-ci-unjam-renovate-pipeline-v1.md` describes. You run: the `git-ferry:review-deps-prs` skill, or drain via PRD 00031.
-- MANUAL BR-4 (dep-prs) PR #532 (`renovate/major-xterm-monorepo`) must **not** be merged: xterm v6 addons are beta-only, CI compiles but the terminal breaks at runtime (project memory + CLAUDE.md). Close it or leave it parked deliberately.
-- MANUAL BR-5 (push) 1 unpushed commit on master (`54257a4 docs: point assessment and roadmap at dev/local/audit-results`). Brush never pushes. You run: `git push origin master`.
+- Remote branches: deleted 34 whose last PR was merged and whose tip equals the PR head sha (recoverable via `refs/pull/<n>/head`). Kept open-PR branches and Renovate's reused branches (`renovate/all-non-major-dependencies`, `lock-file-maintenance`, `patch-*`).
+- Dependabot: merged #687, #681, #676, #673, #672 (green, patch/minor, webui lockfiles).
+- clara test tooling: #583, #599, #638 conflict on `pnpm-lock.yaml`; combined as #693 (auto-merge on). Local run: vitest 160/160, `pnpm build` ok. The three source PRs get closed by Renovate once #693 lands.
+- #586 (TypeScript 7 hold note) conflicted with #692; resolved and set to auto-merge.
+- #669 root cause posted: Renovate's npm run refuses the `@tailwindcss/oxide-wasm32-wasi` remote tarball (`EALLOWREMOTE`), so lockfiles for exchanger and koolna-webui stay stale. This also explains red #516 and #580.
+
+## 3b. Still open
+
+- #631 postgres 19: NOT merged. Major database bump on `apps/clara/docker-compose*.yml` with a `pgdata` volume; needs a dump/restore or pg_upgrade plan.
+- #582 ubuntu 26: NOT merged. CI skipped the image builds, so the runner change is unverified.
+- #580 TypeScript 7 and #516 all-non-major: red, blocked by #669 and the TS7 hold.
+- #669: pick option 1, 2 or 3 from the issue comment.
+- Project capsule is stale (see below).
 
 ## 4. Phase digests
 
-- catchup: capsule at `dev/local/project-capsule.md` (refreshed 2026-07-13, still accurate; not rewritten). 10 open Renovate PRs and 1 open issue (#424, koolna-dev bootstrap time). CI red on the Renovate branches, green on master's latest run.
-- assess-evolution: SKIPPED. `dev/local/audit-results/evolution-assessment-2026-07-09.md` is 5 days old and its entire PRD batch (00029-00044) is still undrained in `backlog/`. Re-running would regenerate the same findings and risk minting duplicate PRDs. Re-run once the backlog moves.
-- backlog: SKIPPED. `dev/local/audit-results/backlog-review-2026-07-09.md` covers all 16 backlog PRDs; none have changed since (all mtimes 2026-07-09).
-- agents-md: SKIPPED. Root `CLAUDE.md` was authored 2026-07-13 (commit `1b0df9a`) from that same assessment. Nothing has drifted in one day.
-- atlas: surveyed clean, 12083 bytes, no degraded/truncated warning.
+- catchup: `meta/project-capsule.md` last generated 2026-05-06 (refreshed 2026-07-13). It is stale by five months. A refresh was not run in this pass.
+- assess-evolution: SKIPPED. `evolution-assessment-2026-07-09.md` is 5 months old, but all 16 PRDs it produced (00029-00044) are still undrained, so a new run would restate the same findings and risk duplicate PRDs. Re-run after the backlog moves.
+- backlog: SKIPPED. `backlog-review-2026-12-10.md` (updated 2026-12-11) gives verdict GO with 0 Blocking; no PRD changed since (all files date from #692, content unchanged). 15 PRDs in `backlog/` (00029-00030, 00032-00044), 00031 in `done/`.
+- agents-md: SKIPPED. `CLAUDE.md` was edited in #692 today and points at the new paths.
 
 ## 5. Failures and skips
 
-- Phases 3, 4, and 5 were skipped deliberately (reasons above), not by failure. Everything else in sections 1-4 ran and is reported.
-
-## 6. How to continue
-
-1. Review section 2 and mark `[x]` on lines you approve (edit this file directly).
-2. Resume in this repo with: `/brush apply` (headless: `claude -p "/brush apply"`).
-3. Section 3 items are yours to run by hand if wanted.
-4. Nothing checked and section 3 empty: done, no action needed.
+- Skipped phases 3-5 as above, each with a reason. No phase failed.
+- This report is uncommitted on master (brush never pushes; committing would leave an unpushed commit on master). Commit it on a feature branch when convenient.
