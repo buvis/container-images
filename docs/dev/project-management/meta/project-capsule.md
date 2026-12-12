@@ -1,6 +1,6 @@
 # Project Capsule: container-images
 
-Generated: 2026-05-06 (refreshed 10x; 2026-05-11)
+Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 
 
 ## Key Invariants
@@ -37,7 +37,7 @@ Generated: 2026-05-06 (refreshed 10x; 2026-05-11)
 - Release workflow: paths-filter detects changed containers, builds only those, generates changelogs, creates GitHub releases with tags
 - Release tag format: `{container}/v{version}` (e.g. `koolna-base/v0.2.0`)
 - Token broker replaced: Claude auth uses koolna-env-defaults Secret with simple setup-token (1 year validity, no refresh). Paste-credentials flow via webui for bootstrap.
-- Renovate config extends tbouska/renovate-config, uses customManagers:dockerfileVersions for VERSION file bumps, has python in its own update group, koolna-dev mise tools grouped, k8s.io/* + controller-runtime pinned `<0.36.0`, plus a project-scoped `customManagers` regex (matchStringsStrategy: any) for `koolna-images-configmap.yaml` digest pins
+- Renovate config extends tbouska/renovate-config, uses customManagers:dockerfileVersions for VERSION file bumps, has python in its own update group, koolna-dev mise tools grouped, k8s.io/* + controller-runtime pinned `<0.36.0`, Renovate's npm run cannot regenerate the exchanger and koolna-webui lockfiles (EALLOWREMOTE, issue #669), so Dependabot owns them and Renovate npm is disabled there; postgres majors are held (volume needs dump/restore); TypeScript 7 is on hold (see AGENTS.md); plus a project-scoped `customManagers` regex (matchStringsStrategy: any) for `koolna-images-configmap.yaml` digest pins
 - Workspace clone split into its own image (koolna-git-clone) so the operator wires it as a dedicated init container; bootstrap.sh extraction (5852fda) decouples it further from Go
 - Shell helpers extracted from `entrypoint.sh` into `lib.sh` (pure refactor for testability) — runtime contract unchanged
 
@@ -56,9 +56,11 @@ Generated: 2026-05-06 (refreshed 10x; 2026-05-11)
 
 ## Active Work
 
-### Evolution assessment 2026-07-09 → PRD batch 00029-00043 (backlog, not yet started)
+### Evolution assessment 2026-07-09 → PRD batch 00029-00044 (backlog, not yet started)
 
-Full repo self-assessment run via `assess-evolution` (7 parallel read-only auditors, every load-bearing claim re-verified against source). Report: `dev/local/audit-results/evolution-assessment-2026-07-09.md`. Ordering authority: `dev/local/audit-results/ROADMAP.md`. 15 session-sized PRDs numbered so autopilot's lowest-first drain = execution order.
+Status 2026-12-11: 00031 (Renovate unjam) shipped as PR #540 and sits in `prds/done/`. The other 15 (00029-00030, 00032-00044) are in `prds/backlog/`; the 2026-12-10 backlog review gives GO with 0 Blocking (`audit-results/backlog-review-2026-12-10.md`). Working docs now live in tracked `docs/dev/project-management/` (PR #692).
+
+Full repo self-assessment run via `assess-evolution` (7 parallel read-only auditors, every load-bearing claim re-verified against source). Report: `docs/dev/project-management/audit-results/evolution-assessment-2026-07-09.md`. Ordering authority: `docs/dev/project-management/audit-results/ROADMAP.md`. 15 session-sized PRDs numbered so autopilot's lowest-first drain = execution order.
 
 - **P0 (00029-00031)**: Retain-policy workspace-PVC data-loss (PVC ownerRefs defeat `deletionPolicy: Retain`, envtest has no GC so the test is a false pass); CI "Test" summary gate is fail-open (skipped/cancelled/new-job reads green → untested Renovate automerge); Renovate pipeline jammed ~10 weeks (cargo-binstall version+static-SHA can't co-bump; pnpm 10.33.4 aqua tarball missing).
 - **P1 (00032-00036)**: koolna `set -eu` silent-failure class (credential loop dies on curl blip; mise-install failure invisible; dotfiles `-d HEAD` cache never hits); sidecar can't self-heal main-container restart (stale pid latch, no LivenessProbe); operator create-only reconcile = **keystone root cause of 37 controller fix-commits**; webui unauthenticated cross-namespace exec surface; exchanger backfill runs UTC + backups on same PVC as DB.
