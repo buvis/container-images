@@ -1,4 +1,4 @@
-FROM ghcr.io/buvis/koolna-base:latest@sha256:b4612ce17970262944a8514013c4961d28b0f23bc99a44b775f73dbf850c0733
+FROM ghcr.io/buvis/koolna-base:latest@sha256:b3c92a3f66657db018568db879c31a845fcec4d9b337600dfe0c351387c1d0b2
 
 ARG USERNAME=bob
 
@@ -40,7 +40,7 @@ RUN --mount=type=secret,id=github_token,required=false,mode=0444 \
 RUN bash -c 'eval "$(mise activate bash)" && mise install'
 
 # renovate: datasource=npm depName=tree-sitter-cli
-ARG TREE_SITTER_CLI_VERSION=0.26.13
+ARG TREE_SITTER_CLI_VERSION=0.27.2
 RUN bash -c 'eval "$(mise activate bash)" && npm install -g tree-sitter-cli@${TREE_SITTER_CLI_VERSION}'
 
 # Runtime convenience: kept for users adding cargo: tools at runtime.
@@ -49,7 +49,7 @@ RUN bash -c 'eval "$(mise activate bash)" && npm install -g tree-sitter-cli@${TR
 # the version but cannot know the new script's hash, so every bump fails `sha256sum -c`.
 # The script honours BINSTALL_VERSION to pick the release, so version tracking survives.
 # renovate: datasource=github-releases depName=cargo-bins/cargo-binstall
-ARG CARGO_BINSTALL_VERSION=v1.19.1
+ARG CARGO_BINSTALL_VERSION=v1.29.0
 COPY --chown=${USERNAME}:${USERNAME} assets/install-binstall.sh /tmp/install-binstall.sh
 RUN BINSTALL_VERSION="${CARGO_BINSTALL_VERSION}" bash /tmp/install-binstall.sh \
   && rm /tmp/install-binstall.sh
