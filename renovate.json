@@ -16,6 +16,15 @@
   ],
   "packageRules": [
     {
+      "description": "Renovate's npm run cannot regenerate these lockfiles (EALLOWREMOTE on the @tailwindcss/oxide-wasm32-wasi tarball, issue #669), so Dependabot owns them; see .github/dependabot.yml.",
+      "matchManagers": ["npm"],
+      "matchFileNames": [
+        "apps/exchanger/frontend/package.json",
+        "apps/koolna-webui/frontend/package.json"
+      ],
+      "enabled": false
+    },
+    {
       "description": "mise's python is depName `python` but packageName `python/cpython`, so match on depName.",
       "matchDepNames": ["python"],
       "matchManagers": ["mise"],
