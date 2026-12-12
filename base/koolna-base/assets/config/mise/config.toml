@@ -2,4 +2,4 @@
 experimental = true
 
 [tools]
-"github:neovim/neovim" = "0.12.7"
+"github:neovim/neovim" = "0.13.0"
