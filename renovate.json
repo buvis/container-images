@@ -16,6 +16,10 @@
   ],
   "packageRules": [
     {
+      "description": "Postgres majors cannot be applied by swapping the image tag: the pgdata volume needs a dump/restore or pg_upgrade first. Hold until a migration plan exists (clara compose files).",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
       "description": "Renovate's npm run cannot regenerate these lockfiles (EALLOWREMOTE on the @tailwindcss/oxide-wasm32-wasi tarball, issue #669), so Dependabot owns them; see .github/dependabot.yml.",
       "matchManagers": ["npm"],
       "matchFileNames": [
