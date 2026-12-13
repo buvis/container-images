@@ -20,6 +20,9 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["postgres"],
       "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Renovate's npm run cannot regenerate these lockfiles (EALLOWREMOTE on the @tailwindcss/oxide-wasm32-wasi tarball, issue #669), so Dependabot owns them; see .github/dependabot.yml.",
       "matchManagers": ["npm"],
       "matchFileNames": [
