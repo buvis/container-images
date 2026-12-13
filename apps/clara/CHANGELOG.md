@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **clara**: mount `pgdata` at `/var/lib/postgresql` in the compose files; the PostgreSQL 18+ image refuses to start with a mount at `/var/lib/postgresql/data`
+
 ### Changed
+
+- **clara**: update PostgreSQL to 19 in the compose files (dump/restore steps in the README)
 
 - **clara**: migrate the frontend to SvelteKit 3 (with adapter-static 4, svelte 5.57, vite 8.3): config moves from `svelte.config.js` into `sveltekit()` in `vite.config.ts`, `$lib` becomes the `#lib` subpath import, `$app/stores` becomes `$app/state`, `$app/environment` becomes `$app/env`, and the `uuid` param matcher moves to `src/params.ts`
 
