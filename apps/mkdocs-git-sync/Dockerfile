@@ -1,4 +1,4 @@
-FROM python:3.15-alpine@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568
+FROM python:3.15-alpine@sha256:8cec9d3b3500a37c019f8688183b2416eef3b243d5b2ca2c080a58db15762f20
 
 ENV PYTHONUNBUFFERED=1 \
     PATH="/home/app/.local/bin:$PATH" \
