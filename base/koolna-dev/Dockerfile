@@ -40,7 +40,7 @@ RUN --mount=type=secret,id=github_token,required=false,mode=0444 \
 RUN bash -c 'eval "$(mise activate bash)" && mise install'
 
 # renovate: datasource=npm depName=tree-sitter-cli
-ARG TREE_SITTER_CLI_VERSION=0.27.2
+ARG TREE_SITTER_CLI_VERSION=0.27.3
 RUN bash -c 'eval "$(mise activate bash)" && npm install -g tree-sitter-cli@${TREE_SITTER_CLI_VERSION}'
 
 # Runtime convenience: kept for users adding cargo: tools at runtime.
