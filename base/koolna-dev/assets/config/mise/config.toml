@@ -2,14 +2,14 @@
 experimental = true
 
 [tools]
-node = "26.15.0"
+node = "26.15.1"
 # npm backend, not aqua: aqua resolves pnpm to a GitHub release asset
 # (pnpm-linux-x64.tar.gz) that upstream does not publish, so every bump 404s.
 "npm:pnpm" = "12.29.0"
 deno = "2.9.9"
 python = "3.15.3"
 uv = "0.14.0"
-ruff = "0.17.7"
+ruff = "0.17.8"
 poetry = "2.5.3"
 rust = "1.100.1"
 "cargo:zoxide" = "0.11.0"
@@ -18,5 +18,5 @@ rust = "1.100.1"
 "pipx:yt-dlp" = "2026.12.12"
 "pipx:beets" = "2.15.0"
 "pipx:gita" = "0.16.8.2"
-"npm:@github/copilot" = "1.0.125"
+"npm:@github/copilot" = "1.0.126"
 "npm:pake-cli" = "3.22.0"
