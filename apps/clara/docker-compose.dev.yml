@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:19@sha256:063f4a764cad949f953a00cc1495682c3f4cffdf8412b2c9270984041e274027
+    image: postgres:19@sha256:20b384dbfbfa8097f8714aac02995252948d22b8592121637f3dac525d031752
     environment:
       POSTGRES_DB: clara
       POSTGRES_USER: clara
