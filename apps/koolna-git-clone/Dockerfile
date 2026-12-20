@@ -1,4 +1,4 @@
-FROM alpine/git@sha256:af4922c521d27bb75cb34e3c88c763134fec1d454a8e1f857a17558f5ea52fb1
+FROM alpine/git@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5
 
 COPY clone.sh /clone.sh
 COPY bootstrap.sh /bootstrap.sh
