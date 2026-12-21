@@ -14,4 +14,4 @@ data:
   # renovate: datasource=docker depName=ghcr.io/buvis/koolna-git-clone
   KOOLNA_GIT_CLONE_IMAGE: "ghcr.io/buvis/koolna-git-clone:v0.3.2@sha256:f07321c2741293ee4e9d933c593b3557204add6a497021f6f86d1969c735ee3f"
   # renovate: datasource=docker depName=ghcr.io/buvis/koolna-session-manager
-  KOOLNA_SESSION_MANAGER_IMAGE: "ghcr.io/buvis/koolna-session-manager:v0.5.0@sha256:324082efd6d43d56d7f669a9c3ddf0dae12e7bc170dc0731fb1bc3918ff68251"
+  KOOLNA_SESSION_MANAGER_IMAGE: "ghcr.io/buvis/koolna-session-manager:v0.5.0@sha256:d3f693945e37bc7d3caed35dc5e278f3843dccec6b749df45f9ae4d07eba8f9a"
