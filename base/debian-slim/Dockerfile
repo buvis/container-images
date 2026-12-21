@@ -1,4 +1,4 @@
-ARG VERSION=stable-slim@sha256:cca278b81870b7181a348383880667206bd348c46de2d4aca3db9eb0ca94f873
+ARG VERSION=stable-slim@sha256:09afc6087a444deec19abd798c3329eb75ced50e45e37455e4fe638ef4bc84db
 
 FROM debian:${VERSION}
 
