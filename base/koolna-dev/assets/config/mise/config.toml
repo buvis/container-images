@@ -13,7 +13,7 @@ ruff = "0.17.8"
 poetry = "2.5.3"
 rust = "1.100.1"
 "cargo:zoxide" = "0.11.0"
-"cargo:rumdl" = "0.4.3"
+"cargo:rumdl" = "0.4.4"
 "pipx:buvis-gems" = { version = "0.21.0", extras = "all" }
 "pipx:yt-dlp" = "2026.12.12"
 "pipx:beets" = "2.15.0"
