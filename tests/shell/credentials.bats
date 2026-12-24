@@ -36,7 +36,8 @@ teardown() {
 
 # Fake the Kubernetes API and the service-account token mount. Tune with:
 #   AUTH_CODE, SHARED_CODE  HTTP code for PATCH on each Secret (default 200)
-#   CURL_RC                 curl exit code; non-zero reports HTTP code 000
+#   POST_CODE, GET_CODE     HTTP code for POST (default 201) and GET (200)
+#   CURL_RC                curl exit code; non-zero reports HTTP code 000
 #   TOKEN_UNREADABLE        non-empty makes reading the token fail
 # Each curl call is logged as "METHOD URL :: args" to $CURL_LOG.
 stub_kube_api() {
@@ -66,8 +67,8 @@ printf "%s\n" "$method $url :: $args " >> "$CURL_LOG"
 case "$method $url" in
   "PATCH "*/shared-creds) code="${SHARED_CODE:-200}" ;;
   "PATCH "*) code="${AUTH_CODE:-200}" ;;
-  "POST "*) code=201 ;;
-  *) code=200 ;;
+  "POST "*) code="${POST_CODE:-201}" ;;
+  *) code="${GET_CODE:-200}" ;;
 esac
 if [ "${CURL_RC:-0}" -ne 0 ]; then
   code=000
@@ -88,6 +89,26 @@ if [ "${1:-}" = /var/run/secrets/kubernetes.io/serviceaccount/token ]; then
   exit 0
 fi
 exec /bin/cat "$@"'
+}
+
+# Fake the main container: $HOME can only be reached through the NSENTER_USER
+# and NSENTER_ROOT wrappers, which log each command to $NS_LOG as
+# "USER <command>" or "ROOT <command>". Call it after creating the files, and
+# `chmod 700 "$HOME"` before looking at them.
+stub_main_container() {
+  export NS_LOG="$TEST_TMPDIR/nsenter.log"
+  : > "$NS_LOG"
+  for who in USER ROOT; do
+    install_stub "nsenter-$who" "
+printf '$who %s\n' \"\$(printf '%s' \"\$*\" | tr '\n' ' ')\" >> \"\$NS_LOG\"
+chmod 700 \"\$HOME\"
+rc=0
+\"\$@\" || rc=\$?
+chmod 000 \"\$HOME\"
+exit \$rc"
+  done
+  export NSENTER_USER="nsenter-USER" NSENTER_ROOT="nsenter-ROOT"
+  chmod 000 "$HOME"
 }
 
 # Run a snippet the way entrypoint.sh does: POSIX sh with errexit on. (bats
@@ -128,6 +149,11 @@ b64() {
 # Count logged curl calls that start with "$1 " (METHOD, or METHOD and URL).
 count_calls() {
   awk -v want="$1 " 'index($0, want) == 1 { n++ } END { print n + 0 }' "$CURL_LOG"
+}
+
+# Count the lines of file $2 that match the extended regex $1.
+count_lines() {
+  grep -cE -- "$1" "$2" || true
 }
 
 # $output without error lines printed by the shell or coreutils themselves, so
@@ -226,14 +252,19 @@ lib_output() {
 
 # --- upsert_secret -----------------------------------------------------------
 
-@test "upsert_secret: returns 1 on PATCH+POST both 503" {
-  if [ ! -r /var/run/secrets/kubernetes.io/serviceaccount/token ]; then
-    skip "SA token mount not available in this environment"
-  fi
-  install_stub curl 'echo "503"; exit 0'
-  run upsert_secret "test-secret" "default" "\"k\":\"v\"" "\"label\":\"true\""
-  [ "$status" -eq 1 ]
+@test "upsert_secret: returns 1 when PATCH, or POST after a 404, gets 503" {
+  stub_kube_api
+  call='upsert_secret auth-creds team-a "\"k\": \"dg==\"" "\"l\": \"x\""'
+
+  AUTH_CODE=503 run_guarded "$call"
   [[ "$output" == *"credential-sync: failed (503)"* ]]
+  [[ "$output" == *"returned=1;"* ]]
+  [ "$(count_calls POST)" -eq 0 ]
+
+  AUTH_CODE=404 POST_CODE=503 run_guarded "$call"
+  [[ "$output" == *"credential-sync: failed (503)"* ]]
+  [[ "$output" == *"returned=1;"* ]]
+  [ "$(count_calls "POST $SECRETS_URL")" -eq 1 ]
 }
 
 @test "upsert_secret: unreadable token returns 1 without calling the API" {
@@ -262,6 +293,93 @@ lib_output() {
   [ "$(count_calls POST)" -eq 1 ]
   [ "$(count_calls GET)" -eq 1 ]
   [ "$(grep -c -- ' --max-time 30 ' "$CURL_LOG")" -eq 4 ]
+}
+
+@test "lib.sh: requests verify the API server and describe a credentials Secret" {
+  stub_kube_api
+  export KOOLNA_CREDENTIAL_PATHS=".codex/auth.json"
+  write_cred .codex/auth.json one
+
+  # PATCH on both Secrets, POST for the missing workspace Secret, one GET.
+  AUTH_CODE=404 run_lib 'sync_credentials; restore_credentials'
+  [ "$status" -eq 0 ]
+  [ "$(count_lines '' "$CURL_LOG")" -eq 4 ]
+
+  ca=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+  [ "$(count_lines " --cacert $ca " "$CURL_LOG")" -eq 4 ]
+  [ "$(count_lines ' (-[a-zA-Z]*k[a-zA-Z]*|--insecure) ' "$CURL_LOG")" -eq 0 ]
+  [ "$(count_lines ' Authorization: Bearer sa-token-123 ' "$CURL_LOG")" -eq 4 ]
+
+  merge='Content-Type: application/strategic-merge-patch\+json '
+  [ "$(count_lines "^PATCH .* $merge" "$CURL_LOG")" -eq 2 ]
+  [ "$(count_calls "POST $SECRETS_URL")" -eq 1 ]
+  [ "$(count_lines '^POST .* Content-Type: application/json ' "$CURL_LOG")" -eq 1 ]
+
+  write='^(PATCH|POST) .*'
+  label='"labels": \{"koolna\.buvis\.net/type": "credentials"\}'
+  [ "$(count_lines "$write$label" "$CURL_LOG")" -eq 3 ]
+  [ "$(count_lines "$write\"type\": \"Opaque\"" "$CURL_LOG")" -eq 3 ]
+  [ "$(count_lines "$write\"codex---auth.json\": \"$(b64 one)\"" "$CURL_LOG")" -eq 3 ]
+  [ "$(count_lines "$write\"name\": \"auth-creds\"" "$CURL_LOG")" -eq 2 ]
+  [ "$(count_lines "$write/shared-creds .*\"name\": \"shared-creds\"" "$CURL_LOG")" -eq 1 ]
+}
+
+@test "lib.sh: failures never print the token or a credential value" {
+  stub_kube_api
+  export KOOLNA_CREDENTIAL_PATHS=".codex/auth.json"
+  write_cred .codex/auth.json local-value
+  echo "{\"data\": {\"codex---auth.json\": \"$(b64 remote-value)\"}}" > "$SECRET_BODY"
+
+  for failure in "AUTH_CODE=503 SHARED_CODE=500" "AUTH_CODE=404 POST_CODE=503" \
+    "CURL_RC=7" "CURL_RC=28" "GET_CODE=500"; do
+    rm -f "$LAST_SYNC_HASH_FILE"
+    run_lib "export $failure; sync_credentials || :; restore_credentials || :"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"credential-"*"failed"* ]]
+    for secret in sa-token-123 local-value remote-value \
+      "$(b64 local-value)" "$(b64 remote-value)"; do
+      [[ "$output" != *"$secret"* ]]
+    done
+  done
+}
+
+@test "lib.sh: credentials are only touched through the main container wrappers" {
+  stub_kube_api
+  export KOOLNA_CREDENTIAL_PATHS=".claude/.credentials.json,.codex,.gemini"
+  write_cred .claude/.credentials.json first
+  write_cred .codex/auth.json second
+  {
+    echo '{"data": {'
+    echo "\"claude---credentials.json\": \"$(b64 first-new)\","
+    echo "\"gemini---auth.json\": \"$(b64 third)\""
+    echo '}}'
+  } > "$SECRET_BODY"
+  stub_main_container
+
+  run_guarded sync_credentials
+  [[ "$output" == *"returned=0;"* ]]
+  [ "$(count_lines "^PATCH .*\"claude---credentials.json\": \"$(b64 first)\"" "$CURL_LOG")" -eq 2 ]
+  [ "$(count_lines "^PATCH .*\"codex---auth.json\": \"$(b64 second)\"" "$CURL_LOG")" -eq 2 ]
+  [ "$(count_lines "^USER .*$HOME/\.claude/\.credentials\.json" "$NS_LOG")" -ge 1 ]
+  [ "$(count_lines "^USER .*ls .*$HOME/\.codex" "$NS_LOG")" -ge 1 ]
+  [ "$(count_lines "^USER .*$HOME/\.codex/auth\.json" "$NS_LOG")" -ge 1 ]
+  [ "$(count_lines '^ROOT ' "$NS_LOG")" -eq 0 ]
+
+  : > "$NS_LOG"
+  run_guarded restore_credentials
+  [[ "$output" == *"returned=0;"* ]]
+  chmod 700 "$HOME"
+  [ "$(cat "$HOME/.claude/.credentials.json")" = "first-new" ]
+  [ "$(cat "$HOME/.gemini/auth.json")" = "third" ]
+  for dest in "$HOME/.claude/.credentials.json" "$HOME/.gemini/auth.json"; do
+    [ "$(count_lines "^USER .*> *'?$dest" "$NS_LOG")" -eq 1 ]
+    [ "$(count_lines "^ROOT mkdir -p $(dirname "$dest") *$" "$NS_LOG")" -eq 1 ]
+    [ "$(count_lines "^ROOT chown $KOOLNA_UID:$KOOLNA_GID $(dirname "$dest") *$" "$NS_LOG")" -eq 1 ]
+    [ "$(count_lines "^ROOT chown $KOOLNA_UID:$KOOLNA_GID $dest *$" "$NS_LOG")" -eq 1 ]
+  done
+  # Root only prepares directories and ownership; it never handles contents.
+  [ "$(count_lines '^ROOT ' "$NS_LOG")" -eq 6 ]
+  [ "$(count_lines '^USER .*(mkdir|chown)' "$NS_LOG")" -eq 0 ]
 }
 
 # --- restore_credentials -----------------------------------------------------
@@ -303,6 +421,32 @@ lib_output() {
   [ "$(cat "$HOME/.claude/.credentials.json")" = "claude-value" ]
   [ "$(cat "$HOME/.codex/auth.json")" = "codex-value" ]
   [ "$(ls "$HOME/.codex")" = "auth.json" ]
+}
+
+@test "restore_credentials: HTTP error is logged and never changes local files" {
+  stub_kube_api
+  export KOOLNA_CREDENTIAL_PATHS=".codex/auth.json,.gemini"
+  write_cred .codex/auth.json local-value
+  {
+    echo '{"data": {'
+    echo "\"codex---auth.json\": \"$(b64 remote-value)\","
+    echo "\"gemini---auth.json\": \"$(b64 remote-too)\""
+    echo '}}'
+  } > "$SECRET_BODY"
+
+  for code in 403 500 404; do
+    GET_CODE=$code run_guarded restore_credentials
+    if [ "$code" = 404 ]; then
+      # No shared Secret yet is normal.
+      [ "$output" = "returned=0;" ]
+    else
+      [[ "$output" == *"credential-restore: failed ($code)"* ]]
+      [[ "$output" == *"returned=0;"* ]]
+    fi
+    [ "$(cat "$HOME/.codex/auth.json")" = "local-value" ]
+    [ ! -e "$HOME/.gemini" ]
+  done
+  [ "$(count_calls GET)" -eq 3 ]
 }
 
 # --- sync_credentials --------------------------------------------------------
@@ -423,6 +567,46 @@ lib_output() {
   done
 }
 
+@test "sync_credentials: failed create or curl failure returns 1 and writes no hash" {
+  stub_kube_api
+  export KOOLNA_CREDENTIAL_PATHS=".codex/auth.json"
+  write_cred .codex/auth.json one
+
+  # The shared Secret still answers 200 here; only creating ours fails.
+  AUTH_CODE=404 POST_CODE=503 run_guarded sync_credentials
+  [[ "$output" == *"returned=1;"* ]]
+  [ ! -e "$LAST_SYNC_HASH_FILE" ]
+  [ "$(count_calls "POST $SECRETS_URL")" -eq 1 ]
+  [ "$(count_calls "PATCH $SECRETS_URL/shared-creds")" -eq 1 ]
+
+  for code in 7 28; do
+    : > "$CURL_LOG"
+    CURL_RC=$code run_guarded sync_credentials
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"returned=1;"* ]]
+    [ ! -e "$LAST_SYNC_HASH_FILE" ]
+    [ "$(count_calls PATCH)" -ge 1 ]
+  done
+}
+
+@test "sync_credentials: a change in the second credential alone is synced" {
+  stub_kube_api
+  export KOOLNA_CREDENTIAL_PATHS=".codex/auth.json,.gemini/auth.json"
+  write_cred .codex/auth.json one
+  write_cred .gemini/auth.json two
+
+  run_guarded sync_credentials
+  [[ "$output" == *"returned=0;"* ]]
+  [ "$(count_calls PATCH)" -eq 2 ]
+
+  write_cred .gemini/auth.json two-changed
+  run_guarded sync_credentials
+  [[ "$output" == *"returned=0;"* ]]
+  [ "$(count_calls PATCH)" -eq 4 ]
+  new="\"gemini---auth.json\": \"$(b64 two-changed)\""
+  [ "$(count_lines "^PATCH .*$new" "$CURL_LOG")" -eq 2 ]
+}
+
 @test "sync_credentials: only the workspace Secret is written without a shared Secret" {
   stub_kube_api
   export KOOLNA_CREDENTIAL_PATHS=".codex/auth.json"
@@ -443,11 +627,34 @@ lib_output() {
 
 # --- credential_sync_loop ----------------------------------------------------
 
-@test "entrypoint.sh: polls through credential_sync_loop and survives a failed first sync" {
-  entrypoint="$REPO_ROOT/apps/koolna-session-manager/entrypoint.sh"
-  grep -Eq '^[[:space:]]*credential_sync_loop &$' "$entrypoint"
-  grep -Fq 'set +e; ( set -e; sync_credentials ); rc=$?; set -e' "$entrypoint"
-  grep -Fq '[cred] initial sync failed' "$entrypoint"
+@test "entrypoint.sh: failed first sync is logged, then polling and session setup go on" {
+  # Run the real post-bootstrap block, so dead code cannot satisfy the test.
+  block=$(awk '
+/^set_bootstrap_step "Creating session"/ { exit }
+/^ensure_claude_onboarded$/ { on = 1 }
+on' "$REPO_ROOT/apps/koolna-session-manager/entrypoint.sh")
+  [ -n "$block" ]
+
+  # The second body fails mid-function, which must stop the sync there.
+  for sync_body in 'return 1' 'sh -c "exit 1"; echo "sync went on"'; do
+    KOOLNA_AUTH_SECRET=auth-creds run_lib "
+ensure_claude_onboarded() { echo onboarded; }
+sync_credentials() { echo syncing; $sync_body; }
+restore_credentials() { :; }
+credential_sync_loop() { in_foreground=yes; echo 'loop started'; }
+sleep() { exit 0; } # ends an inline polling loop instead of hanging
+in_foreground=no
+$block
+wait
+echo \"creating session, loop in foreground: \$in_foreground, flags: \$-\""
+
+    [ "$status" -eq 0 ]
+    [[ "$output" == onboarded$'\n'syncing$'\n'* ]]
+    [[ "$output" == *"[cred] initial sync failed"* ]]
+    [[ "$output" == *"loop started"* ]]
+    [[ "$output" == *"creating session, loop in foreground: no, flags: "*e* ]]
+    [[ "$output" != *"sync went on"* ]]
+  done
 }
 
 @test "credential_sync_loop: failed sync is retried and never overwrites local credentials" {
