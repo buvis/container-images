@@ -94,9 +94,19 @@ if [ -n "${DOTFILES_METHOD:-}" ] && [ "$DOTFILES_METHOD" != "none" ]; then
         if [ -f "$cache/HEAD" ] \
           && [ "$(git --git-dir="$cache" config remote.origin.url)" = "$DOTFILES_REPO" ]; then
           find "$cache" -name '*.lock' -type f -delete   # left by a killed boot; we are the only writer
-          git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 \
-            --git-dir="$cache" fetch --prune origin '+refs/heads/*:refs/heads/*' \
-            || echo "[bootstrap] dotfiles cache fetch failed, using cached copy"
+          if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 \
+            --git-dir="$cache" fetch --prune origin '+refs/heads/*:refs/heads/*'; then
+            # Fetch never moves HEAD, so follow the remote's default branch by hand.
+            # A pruned HEAD branch is left alone: the check below then re-clones.
+            if git --git-dir="$cache" rev-parse -q --verify HEAD >/dev/null; then
+              default_ref=$(git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 \
+                --git-dir="$cache" ls-remote --symref origin HEAD | awk '$1 == "ref:" {print $2}') \
+                && git --git-dir="$cache" symbolic-ref HEAD "$default_ref" \
+                || echo "[bootstrap] dotfiles default branch update failed"
+            fi
+          else
+            echo "[bootstrap] dotfiles cache fetch failed, using cached copy"
+          fi
           # Reads every blob checkout needs: fails on unborn HEAD, missing or corrupt objects.
           if git --git-dir="$cache" archive HEAD >/dev/null 2>&1; then
             usable=1
@@ -107,6 +117,9 @@ if [ -n "${DOTFILES_METHOD:-}" ] && [ "$DOTFILES_METHOD" != "none" ]; then
           git clone --bare "$DOTFILES_REPO" "$cache"
         fi
         cp -a "$cache" "$bare_dir"
+      fi
+      # No index means checkout never ran, e.g. a boot killed after the copy.
+      if [ ! -f "$bare_dir/index" ]; then
         git --git-dir="$bare_dir" --work-tree="$HOME" config status.showUntrackedFiles no
         phase "Running dotfiles install"
         git --git-dir="$bare_dir" --work-tree="$HOME" checkout 2>/dev/null || {
