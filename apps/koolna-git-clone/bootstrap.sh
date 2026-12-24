@@ -88,9 +88,21 @@ if [ -n "${DOTFILES_METHOD:-}" ] && [ "$DOTFILES_METHOD" != "none" ]; then
   case "$DOTFILES_METHOD" in
     bare-git)
       bare_dir="$HOME/${DOTFILES_BARE_DIR:-.cfg}"
-      cache="/cache/dotfiles"
-      if [ ! -d "$bare_dir/HEAD" ]; then
-        if [ ! -d "$cache/HEAD" ]; then
+      cache="${DOTFILES_CACHE:-/cache/dotfiles}"   # override is the test seam
+      if [ ! -f "$bare_dir/HEAD" ]; then
+        usable=""
+        if [ -f "$cache/HEAD" ] \
+          && [ "$(git --git-dir="$cache" config remote.origin.url)" = "$DOTFILES_REPO" ]; then
+          find "$cache" -name '*.lock' -type f -delete   # left by a killed boot; we are the only writer
+          git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 \
+            --git-dir="$cache" fetch --prune origin '+refs/heads/*:refs/heads/*' \
+            || echo "[bootstrap] dotfiles cache fetch failed, using cached copy"
+          # Reads every blob checkout needs: fails on unborn HEAD, missing or corrupt objects.
+          if git --git-dir="$cache" archive HEAD >/dev/null 2>&1; then
+            usable=1
+          fi
+        fi
+        if [ -z "$usable" ]; then
           rm -rf "$cache"
           git clone --bare "$DOTFILES_REPO" "$cache"
         fi
@@ -107,9 +119,13 @@ if [ -n "${DOTFILES_METHOD:-}" ] && [ "$DOTFILES_METHOD" != "none" ]; then
           git --git-dir="$bare_dir" --work-tree="$HOME" checkout
         }
       else
-        git --git-dir="$bare_dir" --work-tree="$HOME" fetch origin || true
+        branch=$(git --git-dir="$bare_dir" symbolic-ref --short -q HEAD) || branch=HEAD
+        git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 \
+          --git-dir="$bare_dir" --work-tree="$HOME" fetch origin "$branch" \
+          || echo "[bootstrap] dotfiles fetch failed"
         phase "Running dotfiles install"
-        git --git-dir="$bare_dir" --work-tree="$HOME" merge --ff-only || true
+        git --git-dir="$bare_dir" --work-tree="$HOME" merge --ff-only FETCH_HEAD \
+          || echo "[bootstrap] dotfiles fast-forward failed"
       fi
       git --git-dir="$bare_dir" --work-tree="$HOME" submodule update --init || true
       ;;
