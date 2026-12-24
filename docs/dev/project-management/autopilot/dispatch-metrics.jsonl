@@ -30,3 +30,13 @@
 {"id":"4afde01a","kind":"pat","task":"4","queued_at":1798150340,"prompt_bytes":7487}
 {"id":"4afde01a","ended_at":1798150354,"elapsed_s":14,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798150389,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798150403,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"id":"b36b612a","kind":"bob","task":"review-20261224-00029-c2","queued_at":1798150427,"prompt_bytes":32258}
+{"id":"e5d28529","kind":"carl","task":"review-20261224-00029-c2","queued_at":1798150427,"prompt_bytes":25531}
+{"id":"e5d28529","ended_at":1798150567,"elapsed_s":140,"outcome":"error","detail":"exit 1"}
+{"id":"bf6cff3d","kind":"carl","task":"review-20261224-00029-c2","queued_at":1798150568,"detail":"retry of e5d28529"}
+{"id":"bf6cff3d","ended_at":1798150584,"elapsed_s":16,"outcome":"error","detail":"retry: exit 1"}
+{"id":"b36b612a","ended_at":1798150585,"elapsed_s":158,"outcome":"ok","detail":null}
+{"id":"b36b612a","ended_at":1798150615,"elapsed_s":188,"outcome":"ok","detail":null}
+{"id":"bf6cff3d","ended_at":1798150615,"elapsed_s":47,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798150629,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
