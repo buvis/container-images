@@ -78,6 +78,9 @@ container-restart behaviour and cgroup-level fixes.
 - `Installing tools` - `mise install` for tools the workspace declares.
 - `Ready` - bootstrap finished; `ready` sentinel touched.
 
+If mise is still missing after the installer runs, bootstrap exits and `phase`
+reads `Failed: mise install (exit 1)`.
+
 Dotfiles repos can opt in to the protocol by writing finer phases (e.g.
 `Installing zoxide`, `Installing claude`) to `phase` from inside their
 install scripts. No coordination with this image is required beyond

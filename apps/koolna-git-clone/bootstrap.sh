@@ -68,11 +68,16 @@ fi
 if ! command -v mise >/dev/null 2>&1; then
   phase "Installing mise"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL https://mise.run | sh
+    curl -fsSL https://mise.run | sh || true
   elif command -v wget >/dev/null 2>&1; then
-    wget -qO- https://mise.run | sh
+    wget -qO- https://mise.run | sh || true
   else
     echo "[bootstrap] FATAL: neither curl nor wget available to install mise" >&2
+    exit 1
+  fi
+  if ! command -v mise >/dev/null 2>&1; then
+    LAST_PHASE="mise install"
+    echo "[bootstrap] FATAL: mise install failed" >&2
     exit 1
   fi
 fi
