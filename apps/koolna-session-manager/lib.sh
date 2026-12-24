@@ -120,19 +120,20 @@ upsert_secret() {
   # this pod (e.g. .claude/.credentials.json before the user authenticates).
   payload="{\"apiVersion\": \"v1\", \"kind\": \"Secret\", \"metadata\": {\"name\": \"$secret_name\", \"namespace\": \"$ns\", \"labels\": {$labels}}, \"type\": \"Opaque\", \"data\": {$data_fields}}"
 
-  resp=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X PATCH \
+  # The payload goes on stdin: a single argument is limited to 128 KiB.
+  resp=$(printf '%s' "$payload" | curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X PATCH \
     -H "Authorization: Bearer $TOKEN" \
     -H "Content-Type: application/strategic-merge-patch+json" \
     --cacert "$CA_CERT" \
     "$API_SERVER/api/v1/namespaces/$ns/secrets/$secret_name" \
-    -d "$payload") || resp="curl rc=$?"
+    -d @-) || resp="curl rc=$?"
   if [ "$resp" = "404" ]; then
-    resp=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST \
+    resp=$(printf '%s' "$payload" | curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
       --cacert "$CA_CERT" \
       "$API_SERVER/api/v1/namespaces/$ns/secrets" \
-      -d "$payload") || resp="curl rc=$?"
+      -d @-) || resp="curl rc=$?"
   fi
   if [ "$resp" != "200" ] && [ "$resp" != "201" ]; then
     echo "credential-sync: failed ($resp) syncing to $ns/$secret_name"
@@ -141,69 +142,32 @@ upsert_secret() {
   return 0
 }
 
-# Upload local credentials. Returns 1 if anything could not be read or uploaded,
-# so the caller skips the restore that would overwrite the local file.
-sync_credentials() {
-  # With the target process gone, every file test below would just be false.
-  $NSENTER_USER true || { echo "credential-sync: cannot enter main container"; return 1; }
+# Append one credential file to data_fields. Sets sync_rc=1 if it cannot be read.
+capture_credential() {
+  # An empty file is normal: skip it without logging on every poll.
+  $NSENTER_USER sh -c '[ -r "$1" ] && [ ! -s "$1" ]' sh "$1" && return 0
 
-  ns="${KOOLNA_NAMESPACE:-default}"
+  # One invalid key would make the API reject the whole Secret.
+  case "$2" in
+    *[!-._a-zA-Z0-9]*)
+      echo "credential-sync: skipping $1: not a valid Secret key"
+      return 0
+      ;;
+  esac
 
-  sync_rc=0
-  data_fields=""
-
-  IFS=','
-  for cred_path in $KOOLNA_CREDENTIAL_PATHS; do
-    unset IFS
-    full_path="$HOME/$cred_path"
-
-    if $NSENTER_USER sh -c "[ -f '$full_path' ]"; then
-      # An empty file is normal: skip it without logging on every poll.
-      $NSENTER_USER sh -c "[ -r '$full_path' ] && [ ! -s '$full_path' ]" && continue
-      key=$(path_to_key "$cred_path")
-      # Test the value too: the pipeline status is tr's, not base64's.
-      encoded=$($NSENTER_USER sh -c "base64 < '$full_path' | tr -d '\\n'") || encoded=""
-      if [ -z "$encoded" ]; then
-        echo "credential-sync: cannot read $full_path"
-        sync_rc=1
-        continue
-      fi
-      entry="\"$key\": \"$encoded\""
-      if [ -n "$data_fields" ]; then
-        data_fields="$data_fields, $entry"
-      else
-        data_fields="$entry"
-      fi
-    elif $NSENTER_USER sh -c "[ -d '$full_path' ]"; then
-      files=$($NSENTER_USER sh -c "ls '$full_path'") || {
-        echo "credential-sync: cannot list $full_path"
-        sync_rc=1
-        continue
-      }
-      for fname in $files; do
-        $NSENTER_USER sh -c "[ -f '$full_path/$fname' ]" || continue
-        $NSENTER_USER sh -c "[ -r '$full_path/$fname' ] && [ ! -s '$full_path/$fname' ]" && continue
-        key=$(path_to_key "$cred_path/$fname")
-        encoded=$($NSENTER_USER sh -c "base64 < '$full_path/$fname' | tr -d '\\n'") || encoded=""
-        if [ -z "$encoded" ]; then
-          echo "credential-sync: cannot read $full_path/$fname"
-          sync_rc=1
-          continue
-        fi
-        entry="\"$key\": \"$encoded\""
-        if [ -n "$data_fields" ]; then
-          data_fields="$data_fields, $entry"
-        else
-          data_fields="$entry"
-        fi
-      done
-    fi
-  done
-  unset IFS
-
-  if [ -z "$data_fields" ]; then
-    return "$sync_rc"
+  # base64 runs on its own first: in a pipeline, tr would hide its failure.
+  encoded=$($NSENTER_USER sh -c 'out=$(base64 < "$1") || exit; printf %s "$out" | tr -d "\n"' sh "$1") || encoded=""
+  if [ -z "$encoded" ]; then
+    echo "credential-sync: cannot read $1"
+    sync_rc=1
+    return 0
   fi
+  data_fields="${data_fields:+$data_fields, }\"$2\": \"$encoded\""
+}
+
+# Upsert data_fields into the Secrets unless unchanged. Returns 1 on failure.
+upload_credentials() {
+  ns="${KOOLNA_NAMESPACE:-default}"
 
   # Skip the API round-trip entirely if nothing changed since the last sync.
   # The hash covers the full data_fields payload, so any key add/remove or
@@ -211,7 +175,7 @@ sync_credentials() {
   current_hash=$(printf '%s' "$data_fields" | sha256sum | awk '{print $1}')
   last_hash_file="${LAST_SYNC_HASH_FILE:-/tmp/.koolna-last-sync-hash}"
   if [ -f "$last_hash_file" ] && [ "$(cat "$last_hash_file")" = "$current_hash" ]; then
-    return "$sync_rc"
+    return 0
   fi
 
   # Sync to per-workspace secret. The `|| rc=$?` form is required because
@@ -227,13 +191,49 @@ sync_credentials() {
     upsert_secret "$KOOLNA_SHARED_SECRET" "$ns" "$data_fields" "\"koolna.buvis.net/type\": \"credentials\"" || shared_rc=$?
   fi
 
-  # Only record the hash when every attempted upsert succeeded. Otherwise a
-  # transient k8s API failure would pin the hash and skip every subsequent
-  # retry, leaving the Secret stale forever within this pod's lifetime.
+  # Only record the hash when every attempted upsert succeeded. Otherwise drop
+  # it: one Secret may already hold the new content, so reverting the file must
+  # not match the old hash and skip the upload.
   if [ "$auth_rc" -eq 0 ] && [ "$shared_rc" -eq 0 ]; then
     printf '%s' "$current_hash" > "$last_hash_file"
   else
-    sync_rc=1
+    rm -f "$last_hash_file"
+    return 1
+  fi
+}
+
+# Upload local credentials. Returns 1 if anything could not be read or uploaded,
+# so the caller skips the restore that would overwrite the local file.
+sync_credentials() {
+  # With the target process gone, every file test below would just be false.
+  $NSENTER_USER true || { echo "credential-sync: cannot enter main container"; return 1; }
+
+  sync_rc=0
+  data_fields=""
+
+  IFS=','
+  for cred_path in $KOOLNA_CREDENTIAL_PATHS; do
+    unset IFS
+    full_path="$HOME/$cred_path"
+
+    if $NSENTER_USER sh -c '[ -f "$1" ]' sh "$full_path"; then
+      capture_credential "$full_path" "$(path_to_key "$cred_path")"
+    elif $NSENTER_USER sh -c '[ -d "$1" ]' sh "$full_path"; then
+      files=$($NSENTER_USER sh -c 'ls "$1"' sh "$full_path") || {
+        echo "credential-sync: cannot list $full_path"
+        sync_rc=1
+        continue
+      }
+      for fname in $files; do
+        $NSENTER_USER sh -c '[ -f "$1" ]' sh "$full_path/$fname" || continue
+        capture_credential "$full_path/$fname" "$(path_to_key "$cred_path/$fname")"
+      done
+    fi
+  done
+  unset IFS
+
+  if [ -n "$data_fields" ]; then
+    upload_credentials || sync_rc=1
   fi
   return "$sync_rc"
 }
@@ -250,7 +250,9 @@ credential_sync_loop() {
       rc=$?
       set -e
       if [ "$rc" -ne 0 ]; then
-        echo "[cred] $step failed rc=$rc"
+        note=""
+        if [ "$step" = sync_credentials ]; then note=", restore skipped"; fi
+        echo "[cred] $step failed rc=$rc$note"
         break
       fi
     done

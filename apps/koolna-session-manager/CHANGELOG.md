@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- **koolna-session-manager**: credential sync now handles large files and home paths containing quotes, skips and names files whose names cannot be stored in a Secret, never uploads a partially read file, retries after a failed upload even if you revert the file, and logs when restore is skipped.
 - **koolna-session-manager**: credential sync keeps running after a temporary failure (API error, hung connection, unreadable file) and logs the cause, and a failed sync no longer lets an older shared copy overwrite newer local credentials.
 - **koolna-session-manager**: koolna-attach absorbs the has-session-vs-new-session TOCTOU by falling back to `has-session` if `new-session` races against a concurrent invocation, so two near-simultaneous webui shell-button clicks land on the same `web-remote` session instead of one of them failing.
 - **koolna-session-manager**: bootstrap-step label is "Creating session" (singular) instead of "Creating sessions" after the manager/worker collapse left only one tmux session.
