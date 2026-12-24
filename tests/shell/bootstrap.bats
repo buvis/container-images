@@ -304,6 +304,30 @@ assert_recloned_for() {
   assert_home "bashrc trunk" "settings v1"
 }
 
+@test "bootstrap.sh: warm boot follows a new source default branch when the old one remains" {
+  setup_dotfiles
+  seed_cache
+  git -C "$SRC" checkout -q -b trunk
+  commit_file "$SRC" .bashrc "bashrc trunk"
+  run boot_dotfiles
+  assert_booted
+  [ "$(git --git-dir="$CACHE" symbolic-ref HEAD)" = "refs/heads/trunk" ]
+  [ "$(rev "$HOME/.cfg")" = "$(rev "$SRC/.git" trunk)" ]
+  assert_home "bashrc trunk" "settings v1"
+}
+
+@test "bootstrap.sh: populates HOME from a home repo that was never checked out" {
+  setup_dotfiles
+  seed_cache
+  git clone -q --bare --no-hardlinks "$SRC" "$HOME/.cfg"
+  [ ! -e "$HOME/.cfg/index" ]
+  [ ! -e "$HOME/.bashrc" ]
+  run boot_dotfiles
+  assert_booted
+  [ "$(rev "$HOME/.cfg")" = "$(rev "$SRC/.git" master)" ]
+  assert_home "bashrc v1" "settings v1"
+}
+
 # Path of the loose object in the cache that holds $1 from the source HEAD.
 cache_object() {
   oid=$(git -C "$SRC" rev-parse "HEAD:$1")
