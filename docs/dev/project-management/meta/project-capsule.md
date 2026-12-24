@@ -58,7 +58,12 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 
 ### Batch 202612242238 (autopilot, started 2026-12-24)
 
-Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer dep commits). In wip: `00029-operator-retain-pvc-data-loss-v1`. Backlog: 00030, 00032-00044. 00045 is done (runner validation inconclusive).
+Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer dep commits). 00045 is done (runner validation inconclusive).
+
+- [x] 00029-operator-retain-pvc-data-loss-v1 (2 cycles)
+- [ ] 00030, 00032-00044 (backlog)
+
+Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them.
 
 ## Related context
 
