@@ -46,3 +46,11 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798150746,"phase":"done","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798150758,"phase":"done","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798150793,"phase":"build","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798150799,"phase":"build","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"id":"c980c930","kind":"tess","task":"1","queued_at":1798151299,"prompt_bytes":18663}
+{"id":"c980c930","ended_at":1798151347,"elapsed_s":48,"outcome":"ok","detail":null}
+{"id":"2b75458a","kind":"ivan","task":"1","queued_at":1798151361,"prompt_bytes":7076}
+{"id":"2b75458a","ended_at":1798151391,"elapsed_s":30,"outcome":"ok","detail":null}
+{"id":"0f0bcb82","kind":"pat","task":"1","queued_at":1798151405,"prompt_bytes":11326}
+{"id":"0f0bcb82","ended_at":1798151420,"elapsed_s":15,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798151452,"phase":"review","prd":"00030-ci-fail-closed-test-gate-v1.md"}

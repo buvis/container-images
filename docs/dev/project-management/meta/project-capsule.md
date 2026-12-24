@@ -61,14 +61,16 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer dep commits). 00045 is done (runner validation inconclusive).
 
 - [x] 00029-operator-retain-pvc-data-loss-v1 (2 cycles)
-- [ ] 00030, 00032-00044 (backlog)
+- [ ] 00030-ci-fail-closed-test-gate-v1 (in wip/)
+- [ ] 00032-00044 (backlog)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them.
 
 ## Related context
 
-- `prds/backlog/00029-...md` (repo and portfolio, 0.0164): only hit is the PRD itself, indexed from the main checkout; no prior work found.
-- Topic: "backlog batch: Fix Retain deletionPolicy silently deleting the workspace PVC". `engram status --scope portfolio`: stale=24 memory, 66 prd, 267 code rows (exit 1).
+- Repo: `prds/backlog/00030-...md:1` (0.0164) and `00041-release-automation-stranded-releases-and-guards-v1.md:56` (0.0159, release guards touch the same CI area).
+- Portfolio: `claude-git-ferry/docs/dev/project-management/prds/done/00009-gate-dep-merges-on-ci-v1.md:23` (0.0159, gating merges on CI).
+- Topic: "backlog batch: Make the CI Test summary gate fail-closed". `engram status --scope portfolio`: stale=24 memory, 66 prd, 267 code rows (exit 1).
 
 ## Earlier Work
 
@@ -135,7 +137,7 @@ Post-PRD landings since 2026-04-28 (not in any open batch):
 ## GitHub State (refreshed 2026-12-24)
 
 - Open: issue #424; PRs #739/#738 (Dependabot), #582 (ubuntu 26 runner, unmerged), #580 (TS 7, held on purpose).
-- Test and CodeQL on master green 2026-12-24; several Release failures 2026-12-13..20, latest release koolna-session-manager/v0.5.0.
+- Test and CodeQL on master green 2026-12-24 (a Release run in progress); several Release failures 2026-12-13..20, latest release koolna-session-manager/v0.5.0.
 
 ## GitHub State (2026-07-09, historical)
 
