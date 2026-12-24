@@ -82,3 +82,23 @@
 {"id":"d3375cba","kind":"pat","task":"1","queued_at":1798154126,"prompt_bytes":16903}
 {"id":"d3375cba","ended_at":1798154184,"elapsed_s":58,"outcome":"ok","detail":"sonnet-run auth failed twice, ran as native sonnet agent"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798154224,"phase":"build","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798154231,"phase":"build","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"id":"d910c8b9","kind":"tess","task":"2","queued_at":1798154304,"prompt_bytes":10392}
+{"id":"d910c8b9","ended_at":1798154363,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"dcc5d212","kind":"ivan","task":"2","queued_at":1798154373,"prompt_bytes":8994}
+{"id":"dcc5d212","ended_at":1798154408,"elapsed_s":35,"outcome":"ok","detail":null}
+{"id":"ce6ac3f4","kind":"pat","task":"2","queued_at":1798154425,"prompt_bytes":10109}
+{"id":"ce6ac3f4","ended_at":1798154459,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"3f7ef8c0","kind":"tess","task":"3","queued_at":1798154487,"prompt_bytes":13593}
+{"id":"3f7ef8c0","ended_at":1798154596,"elapsed_s":109,"outcome":"ok","detail":null}
+{"id":"31ce47e7","kind":"ivan","task":"3","queued_at":1798154607,"prompt_bytes":17849}
+{"id":"31ce47e7","ended_at":1798154646,"elapsed_s":39,"outcome":"ok","detail":null}
+{"id":"37187e93","kind":"pat","task":"3","queued_at":1798154668,"prompt_bytes":18195}
+{"id":"37187e93","ended_at":1798154740,"elapsed_s":72,"outcome":"ok","detail":null}
+{"id":"08e221b0","kind":"tess","task":"3","queued_at":1798154751,"prompt_bytes":6244}
+{"id":"08e221b0","ended_at":1798154796,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"c19a5c17","kind":"ivan","task":"3","queued_at":1798154801,"prompt_bytes":6776}
+{"id":"c19a5c17","ended_at":1798154876,"elapsed_s":75,"outcome":"ok","detail":null}
+{"id":"8a4c6838","kind":"pat","task":"3","queued_at":1798154901,"prompt_bytes":6632}
+{"id":"8a4c6838","ended_at":1798154944,"elapsed_s":43,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798155009,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
