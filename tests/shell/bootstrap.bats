@@ -147,6 +147,15 @@ chmod +x "$HOME/.local/bin/mise"'
   assert_mise_install_failed
 }
 
+@test "bootstrap.sh: does not accept a broken mise left by an earlier boot" {
+  stub_installer ""
+  mkdir -p "$TEST_TMPDIR/home/.local/bin"
+  printf '#!/bin/sh\nexit 126\n' > "$TEST_TMPDIR/home/.local/bin/mise"
+  chmod +x "$TEST_TMPDIR/home/.local/bin/mise"
+  run run_full_bootstrap
+  assert_mise_install_failed
+}
+
 @test "bootstrap.sh: reaches Ready when the installer puts a working mise on PATH" {
   stub_installer 'mkdir -p "$HOME/.local/bin"
 printf "#!/bin/sh\nexit 0\n" > "$HOME/.local/bin/mise"

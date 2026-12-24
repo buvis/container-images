@@ -65,7 +65,8 @@ if [ -n "${BOOTSTRAP_TEST_MODE:-}" ]; then
   return 0 2>/dev/null || exit 0
 fi
 
-if ! command -v mise >/dev/null 2>&1; then
+# Run it: a broken binary would pass `command -v`, and later mise calls hide errors.
+if ! mise --version >/dev/null 2>&1; then
   phase "Installing mise"
   if command -v curl >/dev/null 2>&1; then
     curl -fsSL https://mise.run | sh || true
@@ -75,7 +76,6 @@ if ! command -v mise >/dev/null 2>&1; then
     echo "[bootstrap] FATAL: neither curl nor wget available to install mise" >&2
     exit 1
   fi
-  # Run it: a broken binary would pass `command -v`, and later mise calls hide errors.
   if ! mise --version >/dev/null 2>&1; then
     LAST_PHASE="mise install"
     echo "[bootstrap] FATAL: mise install failed" >&2
