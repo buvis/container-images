@@ -1,0 +1,12 @@
+{
+  "batch_id": "202612242238",
+  "items": [
+    {
+      "type": "review-deferral",
+      "issue": "Confirm generated manifest consistency by running `make manifests generate && git diff --exit-code HEAD -- config/rbac config/crd api` from the operator module.",
+      "severity": "low",
+      "reason": "warden blocks controller-gen and gofmt in agent sessions; run make manifests generate fmt outside it",
+      "prd": "00029-operator-retain-pvc-data-loss-v1.md"
+    }
+  ]
+}
