@@ -81,3 +81,72 @@ EOF
   [[ "$output" == *"[bootstrap] Installing X"* ]]
   [ "$(cat "$PHASE_FILE")" = "Installing X" ]
 }
+
+# mise self-install: the whole script runs, with mise absent from PATH.
+
+# Serve $1 as the mise.run installer; curl then exits with $2 (default 0).
+stub_installer() {
+  use_stubs
+  printf '%s\n' "$1" > "$TEST_TMPDIR/installer.sh"
+  install_stub curl "printf '%s\n' \"\$*\" >> \"\$TEST_TMPDIR/curl.log\"
+case \"\$*\" in
+  *https://mise.run*) cat \"\$TEST_TMPDIR/installer.sh\"; exit ${2:-0} ;;
+esac
+exit 0"
+  install_stub wget 'exit 1'
+  install_stub sleep 'exit 0'
+}
+
+run_full_bootstrap() {
+  mkdir -p "$TEST_TMPDIR/home"
+  env -u DOTFILES_METHOD -u INIT_COMMAND -u BOOTSTRAP_TEST_MODE \
+    HOME="$TEST_TMPDIR/home" PATH="$STUB_BIN:/usr/bin:/bin" \
+    sh "$BOOTSTRAP" 2> "$TEST_TMPDIR/stderr"
+}
+
+assert_mise_install_failed() {
+  grep -qF 'https://mise.run' "$TEST_TMPDIR/curl.log"
+  [ "$status" -eq 1 ]
+  [ "$(cat "$PHASE_FILE")" = "Failed: mise install (exit 1)" ]
+  [ -f "$FAILED_MARKER" ]
+  [ ! -f "$READY_MARKER" ]
+  grep -qxF '[bootstrap] FATAL: mise install failed' "$TEST_TMPDIR/stderr"
+}
+
+@test "bootstrap.sh: fails when the mise installer outputs nothing" {
+  stub_installer ""
+  run run_full_bootstrap
+  assert_mise_install_failed
+}
+
+@test "bootstrap.sh: fails with exit 1 when the mise installer script exits 9" {
+  stub_installer "exit 9"
+  run run_full_bootstrap
+  assert_mise_install_failed
+}
+
+@test "bootstrap.sh: fails when curl cannot fetch the mise installer" {
+  stub_installer "" 6
+  run run_full_bootstrap
+  assert_mise_install_failed
+}
+
+@test "bootstrap.sh: fails when the installer leaves only a similarly named binary" {
+  stub_installer 'mkdir -p "$HOME/.local/bin"
+printf "#!/bin/sh\nexit 0\n" > "$HOME/.local/bin/mise-installer"
+chmod +x "$HOME/.local/bin/mise-installer"'
+  run run_full_bootstrap
+  assert_mise_install_failed
+}
+
+@test "bootstrap.sh: reaches Ready when the installer puts a working mise on PATH" {
+  stub_installer 'mkdir -p "$HOME/.local/bin"
+printf "#!/bin/sh\nexit 0\n" > "$HOME/.local/bin/mise"
+chmod +x "$HOME/.local/bin/mise"'
+  run run_full_bootstrap
+  grep -qF 'https://mise.run' "$TEST_TMPDIR/curl.log"
+  [ "$status" -eq 0 ]
+  [ -f "$READY_MARKER" ]
+  [ ! -f "$FAILED_MARKER" ]
+  [[ "$(cat "$PHASE_FILE")" != Failed:* ]]
+}
