@@ -17,6 +17,7 @@ brew install bats-core
 | File | Covers |
 |---|---|
 | `bootstrap.bats` | `apps/koolna-git-clone/bootstrap.sh` EXIT trap, phase function, stale-marker cleanup |
+| `ci_gate.bats` | fail-closed "Test" gate in `.github/workflows/test.yaml` |
 | `credentials.bats` | `apps/koolna-session-manager/lib.sh` helpers: `json_escape`, `path_to_key`, `extract_field`, `restore_credential_file`, `upsert_secret` |
 | `wait_for_bootstrap.bats` | `apps/koolna-session-manager/lib.sh:wait_for_bootstrap` polling and FAILED-marker handling |
 | `lib/common.bash` | shared setup helpers (isolated tmpdirs, PATH stubs) |

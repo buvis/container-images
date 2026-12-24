@@ -278,12 +278,14 @@ jobs:
 
   test-success:
     name: Test
-    needs: [hadolint, build-base, build-stack, shell-tests, koolna-operator-go]
+    needs: [changes, hadolint, build-base, build-stack, shell-tests, koolna-operator-go]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - name: Check results
-        run: |
-          if [[ "${{ needs.hadolint.result }}" == "failure" || "${{ needs.build-base.result }}" == "failure" || "${{ needs.build-stack.result }}" == "failure" || "${{ needs.shell-tests.result }}" == "failure" || "${{ needs.koolna-operator-go.result }}" == "failure" ]]; then
-            exit 1
-          fi
+      # "skipped" passes: path filtering skips builds that have nothing to do.
+      # "failure" and "cancelled" must block the merge. Every job belongs in
+      # `needs` (tests/shell/ci_gate.bats enforces it), including `changes`:
+      # if the filter breaks, the builds are only "skipped".
+      - name: Fail on failed or cancelled jobs
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

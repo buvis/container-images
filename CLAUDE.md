@@ -32,7 +32,7 @@ These invariants encode the failure modes that have actually bitten this repo. M
 
 ## CI / release
 
-- ⚠️ **The "Test" summary gate must fail-closed.** Check `needs.*.result` for `failure` OR `cancelled` (skipped is allowed for path-filtered builds); a hand-listed per-job condition silently skips new jobs and treats skipped-on-error as green. (Gap → PRD 00030.)
+- ✅ **The "Test" summary gate must fail-closed.** Check `needs.*.result` for `failure` OR `cancelled` (skipped is allowed for path-filtered builds); a hand-listed per-job condition silently skips new jobs and treats skipped-on-error as green. `tests/shell/ci_gate.bats` enforces that every job is in `needs`.
 - ⚠️ **Renovate can bump a version but not a hand-pinned checksum next to it.** Never pair a Renovate-tracked `ARG *_VERSION` with a static `ARG *_SHA256`; vendor the script or pin by commit SHA. (Gap → PRD 00031.)
 - ⚠️ **A single failed release run strands a release indefinitely** (the job only reconciles the pushed set). Sweep all images where tag < VERSION. (Gap → PRD 00041.)
 - ✅ **CHANGELOG discipline** (buvis rule): every `feat`/`fix`/breaking commit updates the image's `CHANGELOG.md` under `[Unreleased]`, prefixed `**<image>**:`. Read the existing structure first — duplicate `### Added` blocks have shipped twice and corrupt cut release notes. (Dup-block CI lint → PRD 00041.)
