@@ -75,7 +75,8 @@ if ! command -v mise >/dev/null 2>&1; then
     echo "[bootstrap] FATAL: neither curl nor wget available to install mise" >&2
     exit 1
   fi
-  if ! command -v mise >/dev/null 2>&1; then
+  # Run it: a broken binary would pass `command -v`, and later mise calls hide errors.
+  if ! mise --version >/dev/null 2>&1; then
     LAST_PHASE="mise install"
     echo "[bootstrap] FATAL: mise install failed" >&2
     exit 1

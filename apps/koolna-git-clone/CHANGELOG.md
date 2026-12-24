@@ -18,7 +18,7 @@
 
 ### Fixed
 
-- **koolna-git-clone**: a failed mise installation now stops the bootstrap and reports `Failed: mise install` instead of carrying on without mise
+- **koolna-git-clone**: a failed mise installation (including one that leaves a mise that cannot run) now stops the bootstrap and reports `Failed: mise install` instead of carrying on without mise
 - **koolna-git-clone**: dotfiles now stay up to date on restart and on new home directories: the cached copy is refreshed (or re-cloned if it is damaged or points to another repo), and an unreachable remote no longer blocks boot when a usable copy exists
 - **koolna-git-clone**: dotfiles now follow a changed default branch of the dotfiles repo, and a home directory whose first checkout never ran is now filled on the next start
 - **koolna-git-clone**: bootstrap.sh template no longer pins `MISE_CACHE_DIR`, `UV_CACHE_DIR`, or `XDG_CACHE_HOME` to `/cache`; mise/uv caches default to `$HOME/.cache` so they share the install target's filesystem, restoring hardlinks and silencing "Failed to hardlink files" warnings
