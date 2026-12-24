@@ -40,3 +40,7 @@
 {"id":"b36b612a","ended_at":1798150615,"elapsed_s":188,"outcome":"ok","detail":null}
 {"id":"bf6cff3d","ended_at":1798150615,"elapsed_s":47,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798150629,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798150646,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"id":"be9b0fc4","kind":"pat","task":"5","queued_at":1798150706,"prompt_bytes":6563}
+{"id":"be9b0fc4","ended_at":1798150718,"elapsed_s":12,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798150746,"phase":"done","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
