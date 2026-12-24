@@ -39,6 +39,7 @@
 - **koolna-operator**: mark the ssh-pubkey ConfigMap volume Optional so clearing `spec.sshPublicKey` (which deletes the ConfigMap) does not brick an existing pod on restart.
 - **koolna-operator**: stop spamming Unhealthy events during dotfiles install by gating session-manager readiness behind a startup probe with a 40-minute budget
 - **koolna-operator**: readiness probe checks for the real `manager` tmux session so the Koolna CR only flips to Running once attach will actually succeed (prevents webui from enabling session buttons that fail with "session not found" while dotfiles is still installing)
+- **koolna-operator**: `deletionPolicy: Retain` now keeps the workspace and cache PVCs when the Koolna is deleted; before, Kubernetes deleted them anyway. An empty `deletionPolicy` means `Delete` and removes both PVCs, including pre-existing PVCs with the same names. Upgrade notes: apply the updated ClusterRole before or with the new image (the operator now needs `update` on PVCs), and let the new operator start before you delete a `Retain` Koolna. Rolling back to an older operator restores the old defect for new PVCs and for PVCs not yet migrated.
 
 ### Removed
 

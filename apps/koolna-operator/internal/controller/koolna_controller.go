@@ -69,7 +69,7 @@ type KoolnaReconciler struct {
 // +kubebuilder:rbac:groups=koolna.buvis.net,resources=koolnas/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=koolna.buvis.net,resources=koolnas/finalizers,verbs=update
 // +kubebuilder:rbac:groups="",resources=pods,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups="",resources=persistentvolumeclaims,verbs=get;list;watch;create;delete
+// +kubebuilder:rbac:groups="",resources=persistentvolumeclaims,verbs=get;list;watch;create;update;delete
 // +kubebuilder:rbac:groups="",resources=services,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;list;watch;create;update
 // +kubebuilder:rbac:groups="",resources=configmaps,verbs=get;list;watch;create;update;patch;delete
@@ -126,6 +126,12 @@ func (r *KoolnaReconciler) Reconcile(ctx context.Context, req ctrl.Request) (res
 			}
 		}
 	}()
+
+	// Release before validation so a Koolna with an invalid spec is migrated too.
+	if err = r.releasePVCs(ctx, &koolna); err != nil {
+		log.Error(err, "unable to release PVCs", "name", req.NamespacedName)
+		return ctrl.Result{}, err
+	}
 
 	if err = validateSpec(koolna.Spec); err != nil {
 		return ctrl.Result{}, err
@@ -310,20 +316,51 @@ func containerIsPulling(cs corev1.ContainerStatus) bool {
 
 func (r *KoolnaReconciler) handleDeletion(ctx context.Context, koolna *koolnav1alpha1.Koolna) error {
 	// Pod and Service are deleted by owner reference GC
-	// PVCs: check deletionPolicy
-	if koolna.Spec.DeletionPolicy == koolnav1alpha1.DeletionPolicyDelete {
+	// PVCs: check deletionPolicy (the CRD has no default, empty means Delete)
+	if koolna.Spec.DeletionPolicy == koolnav1alpha1.DeletionPolicyDelete || koolna.Spec.DeletionPolicy == "" {
 		for _, name := range []string{workspacePVCName(koolna), cachePVCName(koolna)} {
 			pvc := &corev1.PersistentVolumeClaim{}
 			if err := r.Get(ctx, types.NamespacedName{Name: name, Namespace: koolna.Namespace}, pvc); err == nil {
-				if err := r.Delete(ctx, pvc); err != nil {
+				if err := r.Delete(ctx, pvc); err != nil && !apierrors.IsNotFound(err) {
 					return err
 				}
 			} else if !apierrors.IsNotFound(err) {
 				return err
 			}
 		}
+		return nil
+	}
+	return r.releasePVCs(ctx, koolna)
+}
+
+// releasePVCs removes the Koolna owner reference that older operator versions
+// set on the PVCs. With it, Kubernetes GC deletes the PVCs together with the
+// Koolna regardless of deletionPolicy.
+func (r *KoolnaReconciler) releasePVCs(ctx context.Context, koolna *koolnav1alpha1.Koolna) error {
+	for _, name := range []string{workspacePVCName(koolna), cachePVCName(koolna)} {
+		pvc := &corev1.PersistentVolumeClaim{}
+		if err := r.Get(ctx, types.NamespacedName{Name: name, Namespace: koolna.Namespace}, pvc); err != nil {
+			if apierrors.IsNotFound(err) {
+				continue
+			}
+			return err
+		}
+		if err := r.releasePVC(ctx, koolna, pvc); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+func (r *KoolnaReconciler) releasePVC(ctx context.Context, koolna *koolnav1alpha1.Koolna, pvc *corev1.PersistentVolumeClaim) error {
+	owned, err := controllerutil.HasOwnerReference(pvc.OwnerReferences, koolna, r.Scheme)
+	if err != nil || !owned {
+		return err
+	}
+	if err := controllerutil.RemoveOwnerReference(koolna, pvc, r.Scheme); err != nil {
+		return err
+	}
+	return r.Update(ctx, pvc)
 }
 
 func (r *KoolnaReconciler) reconcilePVC(ctx context.Context, koolna *koolnav1alpha1.Koolna) (*corev1.PersistentVolumeClaim, error) {
@@ -357,10 +394,6 @@ func (r *KoolnaReconciler) reconcilePVC(ctx context.Context, koolna *koolnav1alp
 				},
 			},
 		},
-	}
-
-	if err := controllerutil.SetControllerReference(koolna, pvc, r.Scheme); err != nil {
-		return nil, err
 	}
 
 	if err := r.Create(ctx, pvc); err != nil {
@@ -407,10 +440,6 @@ func (r *KoolnaReconciler) reconcileCachePVC(ctx context.Context, koolna *koolna
 				},
 			},
 		},
-	}
-
-	if err := controllerutil.SetControllerReference(koolna, pvc, r.Scheme); err != nil {
-		return nil, err
 	}
 
 	if err := r.Create(ctx, pvc); err != nil {

@@ -23,7 +23,7 @@ spec:
   dotfilesCommand: ""        # command method: shell command to run
   initCommand: ""            # optional init script, independent of dotfiles
   suspended: false           # true = delete pod, keep PVC
-  deletionPolicy: Retain     # Retain or Delete PVC on CR deletion
+  deletionPolicy: Retain     # Retain or Delete both PVCs on CR deletion (default: Delete, also applies to a pre-existing PVC with the same name)
 ```
 
 ## Default environment variables
