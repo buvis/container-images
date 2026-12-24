@@ -154,6 +154,10 @@ capture_credential() {
       return 0
       ;;
   esac
+  if [ "${#2}" -gt 253 ]; then
+    echo "credential-sync: skipping $1: Secret key longer than 253 characters"
+    return 0
+  fi
 
   # base64 runs on its own first: in a pipeline, tr would hide its failure.
   encoded=$($NSENTER_USER sh -c 'out=$(base64 < "$1") || exit; printf %s "$out" | tr -d "\n"' sh "$1") || encoded=""

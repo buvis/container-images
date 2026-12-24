@@ -105,6 +105,25 @@ exec "$REAL_BASE64" < "$input"'
   [ ! -s "$CURL_LOG" ]
 }
 
+@test "sync_credentials: a key of 253 characters syncs, one of 254 is skipped and named" {
+  stub_kube_api
+  export KOOLNA_CREDENTIAL_PATHS=".codex"
+  longest=$(printf '%0245d' 0 | tr 0 a)
+  too_long=$(printf '%0246d' 0 | tr 0 b)
+  write_cred ".codex/$longest" fits-value
+  write_cred ".codex/$too_long" too-long-value
+
+  run_guarded sync_credentials
+
+  [[ "$output" == *"returned=0;"* ]]
+  [[ "$(lib_output)" == *"$too_long"* ]]
+  [[ "$(lib_output)" != *"$longest"* ]]
+  sent=$(cat "$CURL_LOG")
+  [[ "$sent" == *"\"codex---$longest\": \"$(b64 fits-value)\""* ]]
+  [[ "$sent" != *"$too_long"* ]]
+  [[ "$sent" != *"$(b64 too-long-value)"* ]]
+}
+
 @test "sync_credentials: partial base64 output from a failed encoder is never uploaded" {
   stub_kube_api
   export KOOLNA_CREDENTIAL_PATHS=".codex/auth.json,.gemini,.claude.json"
