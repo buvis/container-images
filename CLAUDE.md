@@ -8,12 +8,12 @@ These invariants encode the failure modes that have actually bitten this repo. M
 
 ## Operator (koolna-operator)
 
-- ⚠️ **PVC lifecycle is the finalizer's job, never ownerRef GC.** Setting `SetControllerReference` on a PVC makes Kubernetes GC delete it on CR delete regardless of `deletionPolicy` — envtest has no GC so tests won't catch it. Assert PVCs carry no ownerRef. (Gap → PRD 00029.)
+- ✅ **PVC lifecycle is the finalizer's job, never ownerRef GC.** Setting `SetControllerReference` on a PVC makes Kubernetes GC delete it on CR delete regardless of `deletionPolicy` — envtest has no GC so tests won't catch it. Assert PVCs carry no ownerRef.
 - ⚠️ **Reconcile must converge, not create-only.** Returning an existing Pod/Service/Secret untouched means live spec edits are silent no-ops. Hash the pod-spec inputs into an annotation and recreate-on-drift; `CreateOrUpdate` the Service. (Gap → PRD 00034.)
 - ✅ **After any `koolna_types.go` change run BOTH `make manifests` (CRD YAML) and `make generate` (deepcopy); commit with zero drift.**
 - ✅ **Validate at the boundary AND the helper.** New operator env vars validate in `cmd/main.go` and again where consumed. Prefer CRD `+kubebuilder:validation` markers over controller-only checks (Gap for repo/branch/dotfilesMethod → PRD 00038).
 - ✅ **Operator-managed images are digest-pinned** (`repo:tag@sha256:...`); the operator refuses to start on an unpinned `KOOLNA_GIT_CLONE_IMAGE`/`KOOLNA_SESSION_MANAGER_IMAGE`. Keep it that way.
-- Cache-PVC wipe on **CR delete** is by design. Only the **workspace** PVC under `Retain` must survive.
+- On **CR delete**, `Retain` keeps both the workspace and cache PVCs; `Delete` (or an empty `deletionPolicy`) removes both.
 
 ## Shell (session-manager, git-clone, bootstrap)
 
