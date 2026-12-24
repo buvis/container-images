@@ -14,11 +14,10 @@ jobs_section() {
 
 # Body of one job, without its header line.
 job_block() {
-  awk -v header="  $1:" '
-    /^[^ #]/ { in_jobs = ($0 == "jobs:"); inside = 0; next }
-    in_jobs && /^  [A-Za-z0-9_-]+:$/ { inside = ($0 == header); next }
+  jobs_section | awk -v header="  $1:" '
+    /^  [A-Za-z0-9_-]+:$/ { inside = ($0 == header); next }
     inside
-  ' "$workflow"
+  '
 }
 
 @test "gate needs every other job" {
@@ -59,6 +58,12 @@ job_block() {
   named="$(job_block test-success | awk '/needs\.[A-Za-z0-9_-]+\./')"
   echo "gate names individual jobs: $named"
   [ -z "$named" ]
+}
+
+@test "no job or step may continue on error" {
+  tolerated="$(awk '/^[ -]*continue-on-error:/' "$workflow")"
+  echo "failures tolerated by: $tolerated"
+  [ -z "$tolerated" ]
 }
 
 @test "gate always runs under the required check name" {
