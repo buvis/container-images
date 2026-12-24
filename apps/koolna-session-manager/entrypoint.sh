@@ -215,18 +215,16 @@ export LC_CTYPE=C.UTF-8
 # otherwise pin the secret at the pre-flag hash forever.
 ensure_claude_onboarded
 if [ -n "${KOOLNA_AUTH_SECRET:-}" ]; then
-  sync_credentials
-  # Start the 30s polling loop only AFTER the flagged secret has been pushed,
-  # so an iteration's restore_credentials cannot race ahead and rewrite local
-  # `.claude.json` back to the pre-flag content.
+  # A failed sync must not exit the sidecar. The subshell keeps errexit active
+  # inside sync_credentials, which a plain `||` would disable.
+  set +e; ( set -e; sync_credentials ); rc=$?; set -e
+  [ "$rc" -eq 0 ] || echo "[cred] initial sync failed rc=$rc, the loop retries"
+  # Start the 30s polling loop only AFTER the first sync attempt, so an
+  # iteration's restore_credentials cannot race ahead and rewrite local
+  # `.claude.json` back to the pre-flag content. If that sync failed, the loop
+  # skips restore until a sync succeeds.
   echo "starting credential sync polling (30s)"
-  (
-    while true; do
-      sleep 30
-      sync_credentials
-      restore_credentials
-    done
-  ) &
+  credential_sync_loop &
 fi
 
 set_bootstrap_step "Creating session"

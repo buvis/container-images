@@ -59,13 +59,20 @@ restore_credentials() {
   ns="${KOOLNA_NAMESPACE:-default}"
   secret_name="$KOOLNA_SHARED_SECRET"
 
-  TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+  TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token) || {
+    echo "credential-restore: cannot read service account token"
+    return 1
+  }
   CA_CERT=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
   API_SERVER="https://kubernetes.default.svc"
 
-  resp=$(curl -s -w "\n%{http_code}" -H "Authorization: Bearer $TOKEN" \
+  resp=$(curl -s --max-time 30 -w "\n%{http_code}" -H "Authorization: Bearer $TOKEN" \
     --cacert "$CA_CERT" \
-    "$API_SERVER/api/v1/namespaces/$ns/secrets/$secret_name")
+    "$API_SERVER/api/v1/namespaces/$ns/secrets/$secret_name") || {
+    rc=$?
+    echo "credential-restore: curl failed rc=$rc reading $ns/$secret_name"
+    return "$rc"
+  }
   http_code=$(echo "$resp" | tail -n1)
   body=$(echo "$resp" | sed '$d')
 
@@ -101,7 +108,10 @@ restore_credentials() {
 upsert_secret() {
   secret_name="$1" ns="$2" data_fields="$3" labels="$4"
 
-  TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+  TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token) || {
+    echo "credential-sync: cannot read service account token"
+    return 1
+  }
   CA_CERT=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
   API_SERVER="https://kubernetes.default.svc"
 
@@ -110,19 +120,19 @@ upsert_secret() {
   # this pod (e.g. .claude/.credentials.json before the user authenticates).
   payload="{\"apiVersion\": \"v1\", \"kind\": \"Secret\", \"metadata\": {\"name\": \"$secret_name\", \"namespace\": \"$ns\", \"labels\": {$labels}}, \"type\": \"Opaque\", \"data\": {$data_fields}}"
 
-  resp=$(curl -s -o /dev/null -w "%{http_code}" -X PATCH \
+  resp=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X PATCH \
     -H "Authorization: Bearer $TOKEN" \
     -H "Content-Type: application/strategic-merge-patch+json" \
     --cacert "$CA_CERT" \
     "$API_SERVER/api/v1/namespaces/$ns/secrets/$secret_name" \
-    -d "$payload")
+    -d "$payload") || resp="curl rc=$?"
   if [ "$resp" = "404" ]; then
-    resp=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+    resp=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
       --cacert "$CA_CERT" \
       "$API_SERVER/api/v1/namespaces/$ns/secrets" \
-      -d "$payload")
+      -d "$payload") || resp="curl rc=$?"
   fi
   if [ "$resp" != "200" ] && [ "$resp" != "201" ]; then
     echo "credential-sync: failed ($resp) syncing to $ns/$secret_name"
@@ -131,9 +141,15 @@ upsert_secret() {
   return 0
 }
 
+# Upload local credentials. Returns 1 if anything could not be read or uploaded,
+# so the caller skips the restore that would overwrite the local file.
 sync_credentials() {
+  # With the target process gone, every file test below would just be false.
+  $NSENTER_USER true || { echo "credential-sync: cannot enter main container"; return 1; }
+
   ns="${KOOLNA_NAMESPACE:-default}"
 
+  sync_rc=0
   data_fields=""
 
   IFS=','
@@ -142,8 +158,16 @@ sync_credentials() {
     full_path="$HOME/$cred_path"
 
     if $NSENTER_USER sh -c "[ -f '$full_path' ]"; then
+      # An empty file is normal: skip it without logging on every poll.
+      $NSENTER_USER sh -c "[ -r '$full_path' ] && [ ! -s '$full_path' ]" && continue
       key=$(path_to_key "$cred_path")
-      encoded=$($NSENTER_USER sh -c "base64 < '$full_path' | tr -d '\\n'")
+      # Test the value too: the pipeline status is tr's, not base64's.
+      encoded=$($NSENTER_USER sh -c "base64 < '$full_path' | tr -d '\\n'") || encoded=""
+      if [ -z "$encoded" ]; then
+        echo "credential-sync: cannot read $full_path"
+        sync_rc=1
+        continue
+      fi
       entry="\"$key\": \"$encoded\""
       if [ -n "$data_fields" ]; then
         data_fields="$data_fields, $entry"
@@ -151,10 +175,21 @@ sync_credentials() {
         data_fields="$entry"
       fi
     elif $NSENTER_USER sh -c "[ -d '$full_path' ]"; then
-      for fname in $($NSENTER_USER sh -c "ls '$full_path'" 2>/dev/null); do
+      files=$($NSENTER_USER sh -c "ls '$full_path'") || {
+        echo "credential-sync: cannot list $full_path"
+        sync_rc=1
+        continue
+      }
+      for fname in $files; do
         $NSENTER_USER sh -c "[ -f '$full_path/$fname' ]" || continue
+        $NSENTER_USER sh -c "[ -r '$full_path/$fname' ] && [ ! -s '$full_path/$fname' ]" && continue
         key=$(path_to_key "$cred_path/$fname")
-        encoded=$($NSENTER_USER sh -c "base64 < '$full_path/$fname' | tr -d '\\n'")
+        encoded=$($NSENTER_USER sh -c "base64 < '$full_path/$fname' | tr -d '\\n'") || encoded=""
+        if [ -z "$encoded" ]; then
+          echo "credential-sync: cannot read $full_path/$fname"
+          sync_rc=1
+          continue
+        fi
         entry="\"$key\": \"$encoded\""
         if [ -n "$data_fields" ]; then
           data_fields="$data_fields, $entry"
@@ -167,7 +202,7 @@ sync_credentials() {
   unset IFS
 
   if [ -z "$data_fields" ]; then
-    return
+    return "$sync_rc"
   fi
 
   # Skip the API round-trip entirely if nothing changed since the last sync.
@@ -176,7 +211,7 @@ sync_credentials() {
   current_hash=$(printf '%s' "$data_fields" | sha256sum | awk '{print $1}')
   last_hash_file="${LAST_SYNC_HASH_FILE:-/tmp/.koolna-last-sync-hash}"
   if [ -f "$last_hash_file" ] && [ "$(cat "$last_hash_file")" = "$current_hash" ]; then
-    return
+    return "$sync_rc"
   fi
 
   # Sync to per-workspace secret. The `|| rc=$?` form is required because
@@ -188,14 +223,38 @@ sync_credentials() {
 
   # Also sync to shared secret so new workspaces restore these credentials
   shared_rc=0
-  upsert_secret "$KOOLNA_SHARED_SECRET" "$ns" "$data_fields" "\"koolna.buvis.net/type\": \"credentials\"" || shared_rc=$?
+  if [ -n "${KOOLNA_SHARED_SECRET:-}" ]; then
+    upsert_secret "$KOOLNA_SHARED_SECRET" "$ns" "$data_fields" "\"koolna.buvis.net/type\": \"credentials\"" || shared_rc=$?
+  fi
 
-  # Only record the hash when at least one upsert succeeded. Otherwise a
+  # Only record the hash when every attempted upsert succeeded. Otherwise a
   # transient k8s API failure would pin the hash and skip every subsequent
   # retry, leaving the Secret stale forever within this pod's lifetime.
-  if [ "$auth_rc" -eq 0 ] || [ "$shared_rc" -eq 0 ]; then
+  if [ "$auth_rc" -eq 0 ] && [ "$shared_rc" -eq 0 ]; then
     printf '%s' "$current_hash" > "$last_hash_file"
+  else
+    sync_rc=1
   fi
+  return "$sync_rc"
+}
+
+# Poll forever. A failed step is logged and never ends the loop.
+# restore is skipped after a failed sync: the Secret may be older than the local file.
+# Not `"$step" || echo ...`: that would disable errexit inside the step.
+credential_sync_loop() {
+  while true; do
+    sleep 30
+    for step in sync_credentials restore_credentials; do
+      set +e
+      ( set -e; "$step" )
+      rc=$?
+      set -e
+      if [ "$rc" -ne 0 ]; then
+        echo "[cred] $step failed rc=$rc"
+        break
+      fi
+    done
+  done
 }
 
 # Ensure ~/.claude.json carries hasCompletedOnboarding=true so the interactive
