@@ -436,6 +436,34 @@ var _ = Describe("Koolna PVC deletion", func() {
 		Entry("for the cache PVC", "test-gone-cache", "-cache", "-workspace"),
 	)
 
+	It("should delete PVCs that Get does not see yet", func() {
+		const resourceName = "test-unseen-pvc"
+		koolna := newOwnershipKoolna(resourceName)
+		koolna.Spec.DeletionPolicy = koolnav1alpha1.DeletionPolicyDelete
+		createOwnershipKoolna(koolna)
+		Expect(reconcileKoolnaWith(k8sClient, resourceName)).To(Succeed())
+		Expect(k8sClient.Delete(ctx, koolna)).To(Succeed())
+
+		base, err := client.NewWithWatch(cfg, client.Options{Scheme: k8sClient.Scheme()})
+		Expect(err).NotTo(HaveOccurred())
+		var deleted []string
+		staleClient := interceptor.NewClient(base, interceptor.Funcs{
+			Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+				if _, isPVC := obj.(*corev1.PersistentVolumeClaim); isPVC {
+					return errors.NewNotFound(corev1.Resource("persistentvolumeclaims"), key.Name)
+				}
+				return c.Get(ctx, key, obj, opts...)
+			},
+			Delete: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.DeleteOption) error {
+				deleted = append(deleted, obj.GetName())
+				return c.Delete(ctx, obj, opts...)
+			},
+		})
+
+		Expect(reconcileKoolnaWith(staleClient, resourceName)).To(Succeed())
+		Expect(deleted).To(ContainElements(resourceName+"-workspace", resourceName+"-cache"))
+	})
+
 	DescribeTable("should return the error and keep the finalizer when a PVC operation fails",
 		func(resourceName string, policy koolnav1alpha1.DeletionPolicy, operation, failingSuffix string) {
 			koolna := newOwnershipKoolna(resourceName)
