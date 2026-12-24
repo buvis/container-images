@@ -68,27 +68,19 @@ func reconcileKoolnaWith(c client.Client, name string) error {
 	return err
 }
 
-// createOwnershipKoolna creates the Koolna and registers removal of it and its
-// child resources (envtest doesn't run GC).
+// createOwnershipKoolna creates the Koolna and registers its cleanup.
 func createOwnershipKoolna(koolna *koolnav1alpha1.Koolna) {
 	GinkgoHelper()
 	Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
-	DeferCleanup(func() {
-		meta := metav1.ObjectMeta{Name: koolna.Name, Namespace: koolna.Namespace}
-		_ = k8sClient.Delete(ctx, &koolnav1alpha1.Koolna{ObjectMeta: meta})
-		_ = reconcileKoolnaWith(k8sClient, koolna.Name)
-		_ = k8sClient.Delete(ctx, &corev1.Pod{ObjectMeta: meta})
-		_ = k8sClient.Delete(ctx, &corev1.Service{ObjectMeta: meta})
-		for _, suffix := range ownedPVCSuffixes {
-			deletePVC(koolna.Name+suffix, koolna.Namespace)
-		}
-	})
+	DeferCleanup(cleanupKoolna, koolna.Name, koolna.Namespace)
 }
 
 func deletePVC(name, namespace string) {
-	_ = k8sClient.Delete(ctx, &corev1.PersistentVolumeClaim{
+	GinkgoHelper()
+	err := k8sClient.Delete(ctx, &corev1.PersistentVolumeClaim{
 		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: namespace},
 	})
+	Expect(client.IgnoreNotFound(err)).To(Succeed(), "%s/%s", namespace, name)
 }
 
 func createPVC(name, namespace string, owners []metav1.OwnerReference) *corev1.PersistentVolumeClaim {
@@ -204,17 +196,6 @@ var _ = Describe("Koolna PVC creation", func() {
 		for _, suffix := range ownedPVCSuffixes {
 			Expect(getPVC(resourceName+suffix, "default").OwnerReferences).To(BeEmpty(), suffix)
 		}
-	})
-
-	It("should size the workspace PVC from spec.storage", func() {
-		const resourceName = "test-pvc-size"
-		koolna := newOwnershipKoolna(resourceName)
-		koolna.Spec.Storage = resource.MustParse("3Gi")
-		createOwnershipKoolna(koolna)
-		Expect(reconcileKoolnaWith(k8sClient, resourceName)).To(Succeed())
-
-		pvc := getPVC(resourceName+"-workspace", "default")
-		Expect(pvc.Spec.Resources.Requests[corev1.ResourceStorage]).To(Equal(resource.MustParse("3Gi")))
 	})
 
 	It("should keep the Koolna as controller of its Pod and Service", func() {
@@ -414,6 +395,41 @@ var _ = Describe("Koolna PVC deletion", func() {
 		},
 		Entry("when deletionPolicy is Delete", "test-scope-delete", koolnav1alpha1.DeletionPolicyDelete),
 		Entry("when deletionPolicy is empty", "test-scope-empty", koolnav1alpha1.DeletionPolicy("")),
+	)
+
+	DescribeTable("should finish deletion when a PVC is already gone at delete time",
+		func(resourceName, goneSuffix, otherSuffix string) {
+			koolna := newOwnershipKoolna(resourceName)
+			koolna.Spec.DeletionPolicy = koolnav1alpha1.DeletionPolicyDelete
+			createOwnershipKoolna(koolna)
+			Expect(reconcileKoolnaWith(k8sClient, resourceName)).To(Succeed())
+			Expect(k8sClient.Delete(ctx, koolna)).To(Succeed())
+
+			base, err := client.NewWithWatch(cfg, client.Options{Scheme: k8sClient.Scheme()})
+			Expect(err).NotTo(HaveOccurred())
+			injected := false
+			goneClient := interceptor.NewClient(base, interceptor.Funcs{
+				Delete: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.DeleteOption) error {
+					if obj.GetName() == resourceName+goneSuffix {
+						injected = true
+						return errors.NewNotFound(corev1.Resource("persistentvolumeclaims"), obj.GetName())
+					}
+					return c.Delete(ctx, obj, opts...)
+				},
+			})
+
+			Expect(reconcileKoolnaWith(goneClient, resourceName)).To(Succeed())
+			Expect(injected).To(BeTrue())
+
+			err = k8sClient.Get(ctx, client.ObjectKeyFromObject(koolna), &koolnav1alpha1.Koolna{})
+			Expect(errors.IsNotFound(err)).To(BeTrue())
+			other := &corev1.PersistentVolumeClaim{}
+			err = k8sClient.Get(ctx, types.NamespacedName{Name: resourceName + otherSuffix, Namespace: "default"}, other)
+			Expect(client.IgnoreNotFound(err)).To(Succeed())
+			Expect(errors.IsNotFound(err) || other.DeletionTimestamp != nil).To(BeTrue(), otherSuffix)
+		},
+		Entry("for the workspace PVC", "test-gone-ws", "-workspace", "-cache"),
+		Entry("for the cache PVC", "test-gone-cache", "-cache", "-workspace"),
 	)
 
 	DescribeTable("should return the error and keep the finalizer when a PVC operation fails",

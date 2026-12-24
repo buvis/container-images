@@ -26,10 +26,38 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
 )
+
+// cleanupKoolna removes a Koolna and its child resources (envtest doesn't run GC).
+func cleanupKoolna(name, namespace string) {
+	GinkgoHelper()
+	meta := metav1.ObjectMeta{Name: name, Namespace: namespace}
+
+	err := k8sClient.Delete(ctx, &koolnav1alpha1.Koolna{ObjectMeta: meta})
+	Expect(client.IgnoreNotFound(err)).To(Succeed())
+	// Reconcile to process finalizer
+	reconciler := &KoolnaReconciler{
+		Client:              k8sClient,
+		Scheme:              k8sClient.Scheme(),
+		GitCloneImage:       testGitCloneImage,
+		SessionManagerImage: testSessionManagerImage,
+	}
+	_, err = reconciler.Reconcile(ctx, reconcile.Request{
+		NamespacedName: types.NamespacedName{Name: name, Namespace: namespace},
+	})
+	Expect(client.IgnoreNotFound(err)).To(Succeed())
+
+	for _, pvcSuffix := range ownedPVCSuffixes {
+		deletePVC(name+pvcSuffix, namespace)
+	}
+	for _, child := range []client.Object{&corev1.Pod{ObjectMeta: meta}, &corev1.Service{ObjectMeta: meta}} {
+		Expect(client.IgnoreNotFound(k8sClient.Delete(ctx, child))).To(Succeed(), "%T", child)
+	}
+}
 
 var _ = Describe("Koolna Controller", func() {
 	const (
@@ -47,33 +75,6 @@ var _ = Describe("Koolna Controller", func() {
 			SessionManagerImage: testSessionManagerImage,
 		}
 	})
-
-	// Helper to clean up Koolna and its child resources
-	cleanupKoolna := func(name, namespace string) {
-		koolna := &koolnav1alpha1.Koolna{}
-		if err := k8sClient.Get(ctx, types.NamespacedName{Name: name, Namespace: namespace}, koolna); err == nil {
-			_ = k8sClient.Delete(ctx, koolna)
-			// Reconcile to process finalizer
-			_, _ = reconciler.Reconcile(ctx, reconcile.Request{
-				NamespacedName: types.NamespacedName{Name: name, Namespace: namespace},
-			})
-		}
-		// Clean up child resources (envtest doesn't run GC)
-		for _, pvcSuffix := range []string{"-workspace", "-cache"} {
-			pvc := &corev1.PersistentVolumeClaim{}
-			if err := k8sClient.Get(ctx, types.NamespacedName{Name: name + pvcSuffix, Namespace: namespace}, pvc); err == nil {
-				_ = k8sClient.Delete(ctx, pvc)
-			}
-		}
-		pod := &corev1.Pod{}
-		if err := k8sClient.Get(ctx, types.NamespacedName{Name: name, Namespace: namespace}, pod); err == nil {
-			_ = k8sClient.Delete(ctx, pod)
-		}
-		svc := &corev1.Service{}
-		if err := k8sClient.Get(ctx, types.NamespacedName{Name: name, Namespace: namespace}, svc); err == nil {
-			_ = k8sClient.Delete(ctx, svc)
-		}
-	}
 
 	Context("When creating Koolna", func() {
 		const resourceName = "test-create"
