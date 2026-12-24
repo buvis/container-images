@@ -56,6 +56,17 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 
 ## Active Work
 
+### Batch 202612242238 (autopilot, started 2026-12-24)
+
+Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer dep commits). In wip: `00029-operator-retain-pvc-data-loss-v1`. Backlog: 00030, 00032-00044. 00045 is done (runner validation inconclusive).
+
+## Related context
+
+- `prds/backlog/00029-...md` (repo and portfolio, 0.0164): only hit is the PRD itself, indexed from the main checkout; no prior work found.
+- Topic: "backlog batch: Fix Retain deletionPolicy silently deleting the workspace PVC". `engram status --scope portfolio`: stale=24 memory, 66 prd, 267 code rows (exit 1).
+
+## Earlier Work
+
 ### Evolution assessment 2026-07-09 → PRD batch 00029-00044 (backlog, not yet started)
 
 Status 2026-12-11: 00031 (Renovate unjam) shipped as PR #540 and sits in `prds/done/`. The other 15 (00029-00030, 00032-00044) are in `prds/backlog/`; the 2026-12-10 backlog review gives GO with 0 Blocking (`audit-results/backlog-review-2026-12-10.md`). Working docs now live in tracked `docs/dev/project-management/` (PR #692).
@@ -116,7 +127,12 @@ Post-PRD landings since 2026-04-28 (not in any open batch):
 - click-based CLIs without `@click.version_option` reject `--version`; goss should use `--help`.
 - mise pipx backend's `extras = "all"` syntax is the inline-table form.
 
-## GitHub State (refreshed 2026-07-09)
+## GitHub State (refreshed 2026-12-24)
+
+- Open: issue #424; PRs #739/#738 (Dependabot), #582 (ubuntu 26 runner, unmerged), #580 (TS 7, held on purpose).
+- Test and CodeQL on master green 2026-12-24; several Release failures 2026-12-13..20, latest release koolna-session-manager/v0.5.0.
+
+## GitHub State (2026-07-09, historical)
 
 - **1 open issue**: #424 (bake runtime tools to cut 13 min bootstrap) — partially addressed via PRD 00020.
 - **10 open Renovate PRs**, several RED: #536 lock-file, #532 xterm v6 (BLOCKED, see memory), #526/#512/#507 koolna-dev mise, #525 kubernetes v36, #520 eslint v10, #516/#502 all-non-major, #508 pnpm v11. Test job red on koolna-node/rust/dev builds — root-caused (see below), fixed by PRD 00031.
