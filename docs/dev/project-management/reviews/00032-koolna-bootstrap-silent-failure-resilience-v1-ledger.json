@@ -1,0 +1,170 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "17 new or rewritten tests (10 in bootstrap.bats, including the working-installer case, and 7 in credentials.bats) pass against the pre-change code, so the PRD criterion \"each new test fails when reverted\" is not met literally.",
+    "file": "tests/shell/bootstrap.bats:142",
+    "reason": "accepted: they guard invariants that did not change and can still fail; Alice, who ran them on the old code, recommends keeping them, and each fix has its own fail-first test"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "HTTP 403 and 500 during restore return success because bare `return` inherits the preceding echo's status. Pre-bootstrap therefore continues without credentials. Return 1 for unexpected HTTP responses and correct the new test that requires success.",
+    "file": "apps/koolna-session-manager/lib.sh:82",
+    "reason": "pre-existing behavior the PRD does not settle: the error is logged, but returning 1 makes the unguarded startup restore exit the sidecar, so a missing RBAC rule would block the pod; continuing risks the first sync uploading a fresh .claude.json over the shared one. The operator chooses."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "high",
+    "issue": "`credential_sync_loop` skips restore after any failed sync, although the PRD wraps both calls independently. One unreadable file keeps the pod from receiving refreshed tokens.",
+    "file": "apps/koolna-session-manager/lib.sh:254",
+    "reason": "deliberate design decision, visible in the design doc and changelog: a restore after a failed sync overwrites a newer local credential with the old Secret value. Each failure is logged every 30s. The permanent upload triggers are a separate row and get fixed."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "high",
+    "issue": "A successful upload of readable keys records a hash even when another credential was unreadable. Require `sync_rc=0` before recording the hash and assert that mixed read failures leave no hash.",
+    "file": "apps/koolna-session-manager/lib.sh:233",
+    "reason": "no failure path: the hash covers only the uploaded keys, so when the file becomes readable the payload and hash change and the sync runs; until then `sync_rc=1` is returned on the hash-match path too (lib.sh:214), so restore stays off. Not recording would re-send the same patch every 30s."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "high",
+    "issue": "The new cache override feeds recursive deletion directly. A misconfigured existing directory can lose unrelated contents during cache replacement. Restrict the override to a dedicated cache directory and test preservation of unrelated files.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:116",
+    "reason": "`DOTFILES_CACHE` is a test seam: a search of apps/ finds no code that sets it, and the comment on bootstrap.sh:91 says so. Only a user who adds that variable to their own env Secret could reach this."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The bare-git cache logic is nested six levels deep (limit 4), and the `-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30` pair is repeated three times. Move the cache refresh, validate and re-clone steps into a `refresh_dotfiles_cache` function with early returns, plus a small wrapper for the time-limited git call.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:101",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The startup `restore_credentials` call is unguarded under `set -e` and the function now returns non-zero on token or curl failure. One transient blip therefore exits the sidecar, while the later initial sync is explicitly guarded. No test covers this call.",
+    "file": "apps/koolna-session-manager/entrypoint.sh:121",
+    "reason": "single-voice; the design keeps this call unguarded on purpose, as before the change"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A path to \"Ready\" with zero tools remains: a failed `mise install` is logged as non-fatal, and a failing `mise config ls` (stderr discarded) silently skips installation.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:164",
+    "reason": "single-voice; the PRD feature covers the mise self-install only"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The sidecar resolves TARGET_PID once. After a main-container restart the surviving loop logs \"cannot enter main container\" every 30s and never recovers, while /tmp/koolna-ready keeps the pod looking healthy.",
+    "file": "apps/koolna-session-manager/entrypoint.sh:22",
+    "reason": "single-voice; already the subject of backlog PRD 00033"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "An interrupted copy can leave `$bare_dir` present without HEAD. Retrying `cp -a` then nests the cache inside that directory, leaving checkout unable to find the repository. Copy into a temporary directory and install it after the copy completes. Test an interrupted copy.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:119",
+    "reason": "single-voice; Alice judged the same case and wants no change: HOME is not on a volume, so a killed boot restarts with a fresh directory"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A detached home checkout falls back to fetching remote HEAD and can advance an intentionally pinned commit. Preserve detached HEAD and test that an upstream advance leaves the pinned checkout unchanged.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:135",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The home branch attempts to merge `FETCH_HEAD` even after fetch fails. A failure that leaves an earlier `FETCH_HEAD` intact can apply an unrelated commit. Run the merge only after successful fetch and test with a pre-existing fetch result.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:140",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`git archive HEAD` skips files marked `export-ignore`, so it cannot validate every blob required by checkout. Validate the complete checkout tree and add a missing-blob case for an export-ignored file.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:111",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The API fixture applies `CURL_RC` to every request, so a transport failure always stops at PATCH. Add a method-specific failure setting and exercise PATCH 404 followed by POST transport failure, checking the logged return code and absent hash.",
+    "file": "tests/shell/credentials.bats:40",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The unreadable-file and directory tests depend on `chmod 000`. Run them as UID 0 with normal root capabilities. If permissions are bypassed, simulate read failures through the existing wrappers.",
+    "file": "tests/shell/credentials.bats:454",
+    "reason": "single-voice; the suite runs as a non-root user, recorded in meta/assumptions.md"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Some new paths have no test: the fast-forward failure on a diverged home repo (line 141), the default-branch update failure after a successful fetch (line 105), and the `wget` installer path (line 73).",
+    "file": "apps/koolna-git-clone/bootstrap.sh:140",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Open ledger question (stale `index.lock` or partial `cp -a`): it does not block and no change is required, because the pod mounts only /workspace and /cache. It could persist only with a custom image whose HOME is on a volume. Record it as optional hardening.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:122",
+    "reason": "single-voice; answers the open question in meta/assumptions.md: no change"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Check-then-act race: restore overwrites a local credential with any differing Secret value, so a token rotated locally after sync read it is replaced by the older one. The write also truncates in place, so it is not atomic.",
+    "file": "apps/koolna-session-manager/lib.sh:49",
+    "reason": "single-voice; existing behavior, the truncating write is noted in meta/assumptions.md"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The cold-path `git clone --bare` has no stall timeout, and the `http.lowSpeed*` options on fetch do not cover ssh remotes. A stalled remote can hang bootstrap at \"Cloning dotfiles\" with no Failed phase.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:117",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Scope beyond the PRD: remote-URL check, lock-file deletion, default-branch following, archive integrity check, checkout on a missing index, DOTFILES_CACHE override, and 30s curl and low-speed limits.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:91",
+    "reason": "single-voice; the design doc explains why the one-character fix alone would freeze dotfiles or keep a broken cache"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A hung `nsenter` can still stall polling indefinitely. The design explicitly assigns command timeouts to PRD 00033.",
+    "file": "apps/koolna-session-manager/lib.sh:148",
+    "reason": "single-voice; known limit in the design. PRD 00033 does not list command timeouts today"
+  }
+]
