@@ -17,6 +17,7 @@ limitations under the License.
 package controller
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -250,6 +251,7 @@ type legacyPVCCase struct {
 	hasFinalizer bool
 	suspended    bool
 	invalidRepo  bool
+	policy       koolnav1alpha1.DeletionPolicy
 }
 
 var _ = Describe("Koolna legacy PVC owner references", func() {
@@ -310,7 +312,7 @@ var _ = Describe("Koolna legacy PVC owner references", func() {
 	DescribeTable("should release only the Koolna owner reference when a Retain Koolna is deleted",
 		func(tc legacyPVCCase) {
 			koolna := newOwnershipKoolna(tc.name)
-			koolna.Spec.DeletionPolicy = koolnav1alpha1.DeletionPolicyRetain
+			koolna.Spec.DeletionPolicy = cmp.Or(tc.policy, koolnav1alpha1.DeletionPolicyRetain)
 			createOwnershipKoolna(koolna)
 			Expect(reconcileKoolnaWith(k8sClient, tc.name)).To(Succeed())
 
@@ -349,6 +351,8 @@ var _ = Describe("Koolna legacy PVC owner references", func() {
 		Entry("when the Koolna is suspended", legacyPVCCase{
 			name: "test-retain-suspended", suspended: true, unrelated: lookalikeOwners("test-retain-suspended"),
 		}),
+		Entry("when deletionPolicy is an unknown value",
+			legacyPVCCase{name: "test-retain-unknown", policy: "retain"}),
 	)
 })
 

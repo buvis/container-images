@@ -319,12 +319,9 @@ func (r *KoolnaReconciler) handleDeletion(ctx context.Context, koolna *koolnav1a
 	// PVCs: check deletionPolicy (the CRD has no default, empty means Delete)
 	if koolna.Spec.DeletionPolicy == koolnav1alpha1.DeletionPolicyDelete || koolna.Spec.DeletionPolicy == "" {
 		for _, name := range []string{workspacePVCName(koolna), cachePVCName(koolna)} {
-			pvc := &corev1.PersistentVolumeClaim{}
-			if err := r.Get(ctx, types.NamespacedName{Name: name, Namespace: koolna.Namespace}, pvc); err == nil {
-				if err := r.Delete(ctx, pvc); err != nil && !apierrors.IsNotFound(err) {
-					return err
-				}
-			} else if !apierrors.IsNotFound(err) {
+			// No Get first: a PVC the cache has not seen yet would leak.
+			pvc := &corev1.PersistentVolumeClaim{ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: koolna.Namespace}}
+			if err := client.IgnoreNotFound(r.Delete(ctx, pvc)); err != nil {
 				return err
 			}
 		}
