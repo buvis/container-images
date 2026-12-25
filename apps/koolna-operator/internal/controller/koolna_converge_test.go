@@ -19,8 +19,9 @@ package controller
 import (
 	"context"
 	"errors"
+	"slices"
 
-	. "github.com/onsi/ginkgo/v2"
+	."github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -47,16 +48,29 @@ const (
 var errConvergeDelete = errors.New("injected pod delete failure")
 
 // podCallRecorder counts pod writes sent to the API server and can fail pod deletes.
+// creates counts real creates only; dry-run creates are collected in dryRuns.
 type podCallRecorder struct {
 	client.Client
 	deletes   int
 	creates   int
 	deleteErr error
+
+	dryRuns      []*corev1.Pod
+	dryRunErr    error
+	beforeDelete func() // runs once, ahead of the first pod Delete
+	deleteUIDs   []types.UID
 }
 
 func (r *podCallRecorder) Delete(ctx context.Context, obj client.Object, opts ...client.DeleteOption) error {
 	if _, ok := obj.(*corev1.Pod); ok {
 		r.deletes++
+		if p := (&client.DeleteOptions{}).ApplyOptions(opts).Preconditions; p != nil && p.UID != nil {
+			r.deleteUIDs = append(r.deleteUIDs, *p.UID)
+		}
+		if hook := r.beforeDelete; hook != nil {
+			r.beforeDelete = nil
+			hook()
+		}
 		if r.deleteErr != nil {
 			return r.deleteErr
 		}
@@ -75,8 +89,16 @@ func (r *podCallRecorder) DeleteAllOf(ctx context.Context, obj client.Object, op
 }
 
 func (r *podCallRecorder) Create(ctx context.Context, obj client.Object, opts ...client.CreateOption) error {
-	if _, ok := obj.(*corev1.Pod); ok {
-		r.creates++
+	if pod, ok := obj.(*corev1.Pod); ok {
+		dryRun := (&client.CreateOptions{}).ApplyOptions(opts).DryRun
+		if !slices.Contains(dryRun, metav1.DryRunAll) {
+			r.creates++
+		} else {
+			r.dryRuns = append(r.dryRuns, pod.DeepCopy())
+			if r.dryRunErr != nil {
+				return r.dryRunErr
+			}
+		}
 	}
 	return r.Client.Create(ctx, obj, opts...)
 }
