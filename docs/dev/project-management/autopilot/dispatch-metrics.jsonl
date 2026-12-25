@@ -357,3 +357,23 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798232643,"phase":"done","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798232659,"phase":"done","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798232694,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798232701,"phase":"build","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"id":"21c2510d","kind":"tess","task":"1","queued_at":1798233078,"prompt_bytes":10931}
+{"id":"21c2510d","ended_at":1798233701,"elapsed_s":623,"outcome":"ok","detail":null}
+{"id":"b9115422","kind":"devon","task":"1","queued_at":1798233712,"prompt_bytes":1280}
+{"id":"0e533fa9","kind":"ivan","task":"1","queued_at":1798234057,"prompt_bytes":20336}
+{"id":"b9115422","ended_at":1798234059,"elapsed_s":347,"outcome":"ok","detail":null}
+{"id":"9129911f","kind":"pat","task":"1","queued_at":1798234217,"prompt_bytes":34437}
+{"id":"0e533fa9","ended_at":1798234252,"elapsed_s":195,"outcome":"ok","detail":null}
+{"id":"9129911f","ended_at":1798234253,"elapsed_s":36,"outcome":"ok","detail":null}
+{"id":"5291cc02","kind":"tess","task":"3","queued_at":1798234352,"prompt_bytes":10993}
+{"id":"40c09b40","kind":"ivan","task":"3","queued_at":1798234519,"prompt_bytes":21271}
+{"id":"4ce175c0","kind":"pat","task":"3","queued_at":1798234593,"prompt_bytes":32548}
+{"id":"c7f74eeb","kind":"ivan","task":"4","queued_at":1798234625,"prompt_bytes":6891}
+{"id":"9e8e8af0","kind":"ivan","task":"5","queued_at":1798234873,"prompt_bytes":5134}
+{"id":"5291cc02","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"40c09b40","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"4ce175c0","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"c7f74eeb","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"9e8e8af0","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798235009,"phase":"review","prd":"00037-koolna-marker-contract-single-source-v1.md"}
