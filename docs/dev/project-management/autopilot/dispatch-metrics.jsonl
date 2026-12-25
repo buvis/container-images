@@ -112,3 +112,17 @@
 {"id":"e95def50","ended_at":1798155829,"elapsed_s":731,"outcome":"ok","detail":null}
 {"id":"7cff7ae8","ended_at":1798155829,"elapsed_s":115,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798155853,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798155874,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"id":"ca4baf15","kind":"tess","task":"4","queued_at":1798155898,"prompt_bytes":34920}
+{"id":"ca4baf15","ended_at":1798156097,"elapsed_s":199,"outcome":"ok","detail":null}
+{"id":"321b242b","kind":"ivan","task":"4","queued_at":1798156112,"prompt_bytes":23414}
+{"id":"321b242b","ended_at":1798156233,"elapsed_s":121,"outcome":"ok","detail":null}
+{"id":"4c71c800","kind":"pat","task":"4","queued_at":1798156285,"prompt_bytes":34760}
+{"id":"4c71c800","ended_at":1798156347,"elapsed_s":62,"outcome":"ok","detail":null}
+{"id":"33553af1","kind":"ivan","task":"4","queued_at":1798156353,"prompt_bytes":5800}
+{"id":"33553af1","ended_at":1798156460,"elapsed_s":107,"outcome":"ok","detail":null}
+{"id":"ae34f5ab","kind":"pat","task":"4","queued_at":1798156507,"prompt_bytes":3469}
+{"id":"ae34f5ab","ended_at":1798156524,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"98d9cd03","kind":"pat","task":"5","queued_at":1798156626,"prompt_bytes":6998}
+{"id":"98d9cd03","ended_at":1798156730,"elapsed_s":104,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798156805,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
