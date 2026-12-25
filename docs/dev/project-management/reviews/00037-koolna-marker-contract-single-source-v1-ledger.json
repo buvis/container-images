@@ -86,5 +86,61 @@
     "issue": "The existing `buildPodSpec` exceeds the function limit, and the controller and its test exceed the file limit. Splitting them exceeds this marker-only change.",
     "file": "apps/koolna-operator/internal/controller/koolna_controller.go:895",
     "reason": "single-voice; over the limit before this PRD, and the reviewer marks it as known."
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Prior finding R2 is only partly resolved. The install directory now comes from the env file, but the installed script name `bootstrap.sh` (the `BOOTSTRAP_SH` marker) is still hardcoded in the cp-order stub and the two assertions (tests/shell/markers_contract.bats:103, :114, :115). Renaming `BOOTSTRAP_SH` in both env files and markers.go fails \"both images ship and load the env file\" at the `cmp` on line 114, which breaks PRD success criterion 1, and the stub's order guard stops matching. Read the name from the `BOOTSTRAP_SH=` line of the env file, assert it is non-empty, and use `$installed/$name` on those three lines. Reproduced in a scratch copy at /tmp/alice-00037.IMOx2L, left in place because a hook blocked its `rm -rf`; a rename of the other four markers passes.",
+    "file": "tests/shell/markers_contract.bats:114",
+    "reason": "rework cap reached with this finding unresolved"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new literal scan escapes only periods. A marker named `ready+v2` becomes a regular expression that misses its own literal. Escape all extended regex metacharacters in directory and filename values before constructing the patterns.",
+    "file": "tests/shell/markers_contract.bats:185",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The cleanup target now comes from the env file without a containment check. Restrict cleanup to the fixed temporary cache directory and recreate it before each checkout.",
+    "file": "tests/shell/markers_contract.bats:109",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "After `cmp` proves both files identical, the loop checks the same README pointer twice. Check the first line of one copy once.",
+    "file": "tests/shell/markers_contract.bats:169",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The bootstrap.bats layout row names only the EXIT trap, phase function and stale-marker cleanup. It omits the mise self-install and bare-git dotfiles cases that the file runs in CI, although the PRD requires this README to state accurately what CI runs.",
+    "file": "tests/shell/README.md:19",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Comments still spell out marker paths without pointing to the README protocol section, so a rename leaves them stale (also apps/koolna-session-manager/lib.sh:268, apps/koolna-git-clone/clone.sh:51 and apps/koolna-operator/internal/controller/koolna_controller.go:814).",
+    "file": "apps/koolna-session-manager/lib.sh:294",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The case \"both images ship and load the env file\" goes beyond the cases the PRD lists. It requires the first three code lines of entrypoint.sh to match literally and runs clone.sh through sed-rewritten paths, so harmless edits to either script can fail CI.",
+    "file": "tests/shell/markers_contract.bats:195",
+    "reason": "single-voice"
   }
 ]
