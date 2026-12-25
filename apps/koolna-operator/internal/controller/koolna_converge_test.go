@@ -29,6 +29,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
@@ -613,4 +614,111 @@ var _ = Describe("Koolna Service convergence with a foreign Service", func() {
 				return []metav1.OwnerReference{ref}
 			}),
 	)
+})
+
+// convergeSeedStatus writes an observed status, as a healthy earlier reconcile would have.
+func convergeSeedStatus(name string, phase koolnav1alpha1.KoolnaPhase, podName, ip string) koolnav1alpha1.KoolnaStatus {
+	GinkgoHelper()
+	koolna := &koolnav1alpha1.Koolna{}
+	Expect(k8sClient.Get(ctx, convergeKey(name), koolna)).To(Succeed())
+	koolna.Status.Phase = phase
+	koolna.Status.PodName = podName
+	koolna.Status.IP = ip
+	koolna.Status.LastError = "earlier trouble of " + podName
+	koolna.Status.Conditions = []metav1.Condition{
+		{Type: "Ready", Status: metav1.ConditionTrue, Reason: "Running", LastTransitionTime: metav1.Now()},
+		{Type: "Bootstrapped", Status: metav1.ConditionTrue, Reason: "Bootstrapped", LastTransitionTime: metav1.Now()},
+	}
+	Expect(k8sClient.Status().Update(ctx, koolna)).To(Succeed())
+	return convergeStatus(name)
+}
+
+func convergeStatus(name string) koolnav1alpha1.KoolnaStatus {
+	GinkgoHelper()
+	koolna := &koolnav1alpha1.Koolna{}
+	Expect(k8sClient.Get(ctx, convergeKey(name), koolna)).To(Succeed())
+	return koolna.Status
+}
+
+// convergeFailPodCreate reconciles with a client whose pod creates fail with injected.
+func convergeFailPodCreate(name string, injected error) error {
+	GinkgoHelper()
+	base, err := client.NewWithWatch(cfg, client.Options{Scheme: k8sClient.Scheme()})
+	Expect(err).NotTo(HaveOccurred())
+	attempts := 0
+	failing := interceptor.NewClient(base, interceptor.Funcs{
+		Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
+			if _, ok := obj.(*corev1.Pod); ok {
+				attempts++
+				return injected
+			}
+			return c.Create(ctx, obj, opts...)
+		},
+	})
+	result := convergeRun(convergeReconciler(failing), name)
+	Expect(attempts).To(BeNumerically(">", 0), "the pod create failure was never injected")
+	return result
+}
+
+// convergeSeeded creates a Koolna without a pod and gives it an observed status.
+func convergeSeeded(name string, phase koolnav1alpha1.KoolnaPhase, podName, ip string) koolnav1alpha1.KoolnaStatus {
+	GinkgoHelper()
+	createOwnershipKoolna(newOwnershipKoolna(name))
+	return convergeSeedStatus(name, phase, podName, ip)
+}
+
+var _ = Describe("Koolna status on a reconcile error", func() {
+	pods := corev1.Resource("pods")
+
+	DescribeTable("keeps the last observed status and returns a transient error",
+		func(name string, phase koolnav1alpha1.KoolnaPhase, podName, ip string, injected error) {
+			before := convergeSeeded(name, phase, podName, ip)
+
+			err := convergeFailPodCreate(name, injected)
+
+			Expect(err).To(MatchError(injected))
+			after := convergeStatus(name)
+			Expect(after.Phase).To(Equal(phase))
+			Expect(after.PodName).To(Equal(podName))
+			Expect(after.IP).To(Equal(ip))
+			Expect(after).To(Equal(before))
+		},
+		Entry("on a conflict", "transient-conflict", koolnav1alpha1.KoolnaPhaseRunning, "pod-one", "10.0.0.1",
+			apierrors.NewConflict(pods, "pod-one", errors.New("object has been modified"))),
+		Entry("on a server timeout", "transient-servertimeout", koolnav1alpha1.KoolnaPhaseBootstrapping,
+			"pod-two", "10.0.0.2", apierrors.NewServerTimeout(pods, "create", 1)),
+		Entry("on too many requests", "transient-throttled", koolnav1alpha1.KoolnaPhaseRunning,
+			"pod-three", "10.0.0.3", apierrors.NewTooManyRequests("slow down", 2)),
+		Entry("on a timeout", "transient-timeout", koolnav1alpha1.KoolnaPhaseRunning,
+			"pod-four", "10.0.0.4", apierrors.NewTimeoutError("took too long", 3)),
+	)
+
+	DescribeTable("marks the Koolna Failed on a terminal pod create error",
+		func(name, message string, injected error) {
+			convergeSeeded(name, koolnav1alpha1.KoolnaPhaseRunning, name+"-pod", "10.0.1.1")
+
+			err := convergeFailPodCreate(name, injected)
+
+			Expect(err).To(MatchError(injected))
+			status := convergeStatus(name)
+			Expect(status.Phase).To(Equal(koolnav1alpha1.KoolnaPhaseFailed))
+			Expect(status.LastError).To(ContainSubstring(message))
+		},
+		Entry("when the pod is forbidden", "terminal-forbidden", "quota exhausted",
+			apierrors.NewForbidden(pods, "terminal-forbidden", errors.New("quota exhausted"))),
+		Entry("when a plain error only mentions a conflict", "terminal-lookalike", "conflict timeout",
+			errors.New("conflict timeout")),
+	)
+
+	It("marks the Koolna Failed when a same-named Service is foreign", func() {
+		const name = "terminal-foreign-svc"
+		DeferCleanup(cleanupKoolna, name, "default")
+		convergeForeignService(name, func(metav1.OwnerReference) []metav1.OwnerReference { return nil })
+		convergeSeedStatus(name, koolnav1alpha1.KoolnaPhaseRunning, name+"-pod", "10.0.2.1")
+
+		err := convergeRun(convergeReconciler(k8sClient), name)
+
+		Expect(err).To(MatchError(ContainSubstring("is not controlled by this Koolna")))
+		Expect(convergeStatus(name).Phase).To(Equal(koolnav1alpha1.KoolnaPhaseFailed))
+	})
 })

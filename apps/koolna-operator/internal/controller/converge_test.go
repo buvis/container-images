@@ -1,12 +1,24 @@
 package controller
 
 import (
+	"context"
+	"errors"
+	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
+	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 )
 
 var sha256Hex = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -175,5 +187,83 @@ func TestPodInputHash_IgnoresExcludedFields(t *testing.T) {
 func TestPodInputHashAnnotation_UsesTheKoolnaKey(t *testing.T) {
 	if want := "koolna.buvis.net/pod-input-hash"; podInputHashAnnotation != want {
 		t.Errorf("annotation key = %q, want %q", podInputHashAnnotation, want)
+	}
+}
+
+func TestIsTransientError(t *testing.T) {
+	pods := schema.GroupResource{Resource: "pods"}
+	claims := schema.GroupResource{Resource: "persistentvolumeclaims"}
+	cause := errors.New("object has been modified")
+	transient := map[string]error{
+		"conflict":          apierrors.NewConflict(pods, "one", cause),
+		"already exists":    apierrors.NewAlreadyExists(claims, "two"),
+		"server timeout":    apierrors.NewServerTimeout(pods, "create", 1),
+		"too many requests": apierrors.NewTooManyRequests("slow down", 2),
+		"timeout":           apierrors.NewTimeoutError("took too long", 3),
+	}
+	for name, err := range transient {
+		wrapped := fmt.Errorf("reconcile pod: %w", fmt.Errorf("create: %w", err))
+		joined := errors.Join(errors.New("first failure"), err)
+		for form, candidate := range map[string]error{"bare": err, "wrapped": wrapped, "joined": joined} {
+			if !isTransientError(candidate) {
+				t.Errorf("%s %s error is not transient: %v", form, name, candidate)
+			}
+		}
+	}
+
+	terminal := map[string]error{
+		"nil":       nil,
+		"plain":     fmt.Errorf("boom"),
+		"lookalike": fmt.Errorf("conflict: already exists, timeout, too many requests"),
+		"flattened": fmt.Errorf("create: %v", apierrors.NewConflict(pods, "one", cause)),
+		"invalid":   apierrors.NewInvalid(schema.GroupKind{Kind: "Pod"}, "one", nil),
+		"not found": apierrors.NewNotFound(pods, "one"),
+		"forbidden": apierrors.NewForbidden(pods, "one", cause),
+		"internal":  apierrors.NewInternalError(cause),
+	}
+	for name, err := range terminal {
+		if isTransientError(err) {
+			t.Errorf("%s error is transient: %v", name, err)
+		}
+	}
+}
+
+// validationError returns what Reconcile reports for a spec that validateSpec rejects.
+func validationError(t *testing.T, spec koolnav1alpha1.KoolnaSpec) error {
+	t.Helper()
+	scheme := runtime.NewScheme()
+	if err := errors.Join(clientgoscheme.AddToScheme(scheme), koolnav1alpha1.AddToScheme(scheme)); err != nil {
+		t.Fatalf("build scheme: %v", err)
+	}
+	koolna := &koolnav1alpha1.Koolna{
+		ObjectMeta: metav1.ObjectMeta{Name: "invalid", Namespace: "default"},
+		Spec:       spec,
+	}
+	r := &KoolnaReconciler{
+		Client: fake.NewClientBuilder().WithScheme(scheme).WithObjects(koolna).WithStatusSubresource(koolna).Build(),
+		Scheme: scheme,
+	}
+	_, err := r.Reconcile(context.Background(), reconcile.Request{
+		NamespacedName: types.NamespacedName{Name: "invalid", Namespace: "default"},
+	})
+	return err
+}
+
+func TestIsTransientError_RejectsSpecValidationErrors(t *testing.T) {
+	valid := koolnav1alpha1.KoolnaSpec{
+		Repo: "https://github.com/owner/repo", Branch: "main",
+		Image: "ghcr.io/buvis/koolna-base:v1", Storage: resource.MustParse("1Gi"),
+	}
+	badBranch, badRepo := valid, valid
+	badBranch.Branch = "main; rm -rf /"
+	badRepo.Repo = "invalid repo$(evil)"
+	for want, spec := range map[string]koolnav1alpha1.KoolnaSpec{"invalid branch": badBranch, "invalid repo": badRepo} {
+		err := validationError(t, spec)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("expected a %q validation error, got %v", want, err)
+		}
+		if isTransientError(err) {
+			t.Errorf("validation error is transient: %v", err)
+		}
 	}
 }
