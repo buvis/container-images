@@ -174,5 +174,109 @@
     "issue": "The off-volume copy depends on the external Kyverno policy. After the deployment, confirm that the snapshot job succeeds, and check one nightly archive from Kopia with `gzip -t`.",
     "file": "apps/exchanger/k8s/deployment.yaml:80",
     "reason": "Needs the live cluster after the deployment. The README tells the owner to do it once."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The rework added a module-level `from pathlib import Path` (apps/exchanger/tests/test_routes.py:9), which makes the three function-local copies of that import redundant (lines 359, 378 and 463). Delete the three local imports; behavior stays the same",
+    "file": "apps/exchanger/tests/test_routes.py:359",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Unrequested change: startup now ignores the stored `length` after a failed run. A failed manual `length=3650` backfill is re-run after a restart with `auto_backfill_days` (31). If that succeeds, the checkpoint is cleared and the rest of the range is never fetched. Manual runs have no in-memory retry, so this checkpoint was their only record",
+    "file": "apps/exchanger/app/main.py:237",
+    "reason": "single-voice; cycle 1 asked for this change (its R2, raised by Alice and Blake)."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Unrequested retention: every `POST /api/backup` deletes all but the newest 30 backups, by count only, with no minimum age. With the token unset (the current deployment), 30 calls from any in-cluster client evict all older backups. Nightly backups of an emptied or corrupted DB also rotate out the good ones within 30 days",
+    "file": "apps/exchanger/app/routes.py:625",
+    "reason": "Settled in cycle 1 (its R10) and in the reviewed design: daily files without a limit fill the database volume."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A killed process cannot execute `finally`. Its `.backup_*.tmp` files remain on the PVC indefinitely because retention ignores them. Remove abandoned application-owned temporary files at startup before accepting backup requests. Test that unrelated temporary files survive.",
+    "file": "apps/exchanger/app/routes.py:617",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Cleanup runs even after successful publication. An unlink failure can also replace the original write or publication exception. Clean up only on failure and preserve the original exception if cleanup fails. Add a combined failure test.",
+    "file": "apps/exchanger/app/routes.py:622",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The two-provider startup test treats CNB as resumable with one symbol and `last_symbol_idx=0`. The service rejects that resume index because it equals the symbol count. Give both providers at least two symbols so both parameter combinations represent valid resumptions.",
+    "file": "apps/exchanger/tests/test_backfill_retry.py:177",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The curl stub overwrites its argument log on each invocation. A script that sends the backup request twice can pass every argument assertion. Append each invocation to the log so the existing exact comparison detects duplicate requests.",
+    "file": "tests/shell/exchanger_backup_cronjob.bats:11",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Six startup parameter cases pass against the previous revision. These preserve existing resume and no-checkpoint behavior required by Task 7. The failed-checkpoint cases distinguish the fix.",
+    "file": "apps/exchanger/tests/test_backfill_retry.py:160",
+    "reason": "By design: these cases keep the existing resume behavior; the failed-checkpoint cases fail on the old code."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`test_settings` has no assertion.",
+    "file": "apps/exchanger/tests/test_routes.py:22",
+    "reason": "False positive, settled in cycle 1: it is a pytest fixture, not a test."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`Application.startup` now spans 55 lines. It already exceeded the limit before this rework, and restructuring startup exceeds the bounded checkpoint correction.",
+    "file": "apps/exchanger/app/main.py:203",
+    "reason": "Over the limit before this PRD (54 lines); both reviewers ask for no change."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The checkpoint is shared per provider, so any later failure-free run over fewer symbols (manual `symbols=` run, or the favorites-only auto run) clears the checkpoint of a failed run. The \"next run fetches all symbols again\" rule then does not hold, and the failed symbols are forgotten",
+    "file": "apps/exchanger/app/services/backfill.py:258",
+    "reason": "single-voice; settled in cycle 1 (its R22) and accepted in the design."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The spec says the kept checkpoint points at the last symbol, but the code writes `last_symbol_idx: -1` once any symbol has failed. A full refetch still happens and the stored fields are unchanged",
+    "file": "apps/exchanger/app/services/backfill.py:204",
+    "reason": "single-voice; the reviewed design sets -1 so that the next run fetches every symbol."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The new successful-backup test should also pass against the previous direct-write implementation, yet the replay lists only startup cases as passing. Replay `test_successful_backup_adds_only_one_readable_backup_file` against `a33119c3e4f4` with `app/static` present and inspect the first failure before crediting it as regression coverage.",
+    "file": "apps/exchanger/tests/test_routes.py:432",
+    "reason": "Resolved in this cycle: the replay ran. The test passes on the old code; the 10 interrupted-backup cases carry the regression coverage and fail there."
   }
 ]
