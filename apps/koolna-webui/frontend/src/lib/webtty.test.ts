@@ -16,7 +16,7 @@ class FakeWebSocket {
     FakeWebSocket.instances.push(this)
   }
 
-  send(_data: unknown) {}
+  send() {}
 
   close() {
     this.readyState = 3
