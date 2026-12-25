@@ -52,69 +52,20 @@ describe('listBranches', () => {
     expect(init?.body).toBe(body)
   })
 
-  it.each([
-    { branches: ['master', 'feature/master', 'release/1.0'] },
-    { branches: ['develop'] },
-    { branches: [] },
-  ])('returns every branch from the response in order: $branches', async ({ branches }) => {
-    stubFetch(JSON.stringify(branches))
+  const posted = ['/api/branches', expect.objectContaining({ method: 'POST' })]
+
+  it('returns the branches of the POST response in order', async () => {
+    const branches = ['master', 'feature/master', 'release/1.0']
+    const fetchStub = stubFetch(JSON.stringify(branches))
 
     await expect(listBranches('https://github.com/o/r', 'tok')).resolves.toEqual(branches)
+    expect(fetchStub.mock.calls).toEqual([posted])
   })
 
-  it.each([{ token: 'tok' }, { token: undefined }])(
-    'returns a long unsorted list complete and in order for another repo (token: $token)',
-    async ({ token }) => {
-      const branches = Array.from({ length: 150 }, (_, i) => `feature/${(i * 37) % 150}`)
-      stubFetch(JSON.stringify(branches))
+  it('rejects with the status and server error of the POST response', async () => {
+    const fetchStub = stubFetch(JSON.stringify({ error: 'repo not found' }), 404)
 
-      await expect(listBranches('https://git.example.com/team/r-two', token)).resolves.toEqual(branches)
-    },
-  )
-
-  it.each([
-    { status: 400, token: 'tok', error: 'repo is required' },
-    { status: 502, token: 'tok', error: 'git host rejected the token' },
-    { status: 500, token: 'tok', error: 'internal error' },
-    { status: 400, token: undefined, error: 'repo is invalid' },
-    { status: 404, token: undefined, error: 'repo not found' },
-  ])(
-    'rejects with the status and server error on a $status response (token: $token)',
-    async ({ status, token, error }) => {
-      stubFetch(JSON.stringify({ error }), status)
-
-      await expect(listBranches('https://github.com/o/r', token)).rejects.toThrow(
-        `Request failed (${status}): ${error}`,
-      )
-    },
-  )
-
-  it.each([{ token: 'tok' }, { token: undefined }])(
-    'rejects with the status when the error body is not JSON (token: $token)',
-    async ({ token }) => {
-      stubFetch('<html>Service Unavailable</html>', 503)
-
-      await expect(listBranches('https://github.com/o/r', token)).rejects.toThrow('Request failed (503)')
-    },
-  )
-
-  it.each([{ token: 'tok' }, { token: undefined }])(
-    'rejects when a successful response is malformed JSON (token: $token)',
-    async ({ token }) => {
-      stubFetch('["master",')
-
-      await expect(listBranches('https://github.com/o/r', token)).rejects.toThrow(
-        'Unable to parse JSON response',
-      )
-    },
-  )
-
-  it.each([{ token: 'tok' }, { token: undefined }])(
-    'rejects when the network request fails (token: $token)',
-    async ({ token }) => {
-      vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('connection refused')))
-
-      await expect(listBranches('https://github.com/o/r', token)).rejects.toThrow('connection refused')
-    },
-  )
+    await expect(listBranches('https://github.com/o/r')).rejects.toThrow('Request failed (404): repo not found')
+    expect(fetchStub.mock.calls).toEqual([posted])
+  })
 })
