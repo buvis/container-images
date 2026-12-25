@@ -314,3 +314,13 @@
 {"id":"9740e24f","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"id":"46bcc64f","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798230848,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798230862,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"8ff07ec8","kind":"bob","task":"review-00036-c1","queued_at":1798230957,"prompt_bytes":13584}
+{"id":"21b85821","kind":"carl","task":"review-00036-c1","queued_at":1798230957,"prompt_bytes":6633}
+{"id":"21b85821","ended_at":1798231102,"elapsed_s":145,"outcome":"error","detail":"exit 1"}
+{"id":"8ff07ec8","ended_at":1798231102,"elapsed_s":145,"outcome":"ok","detail":null}
+{"id":"09486648","kind":"carl","task":"review-00036-c1","queued_at":1798231103,"detail":"retry of 21b85821"}
+{"id":"09486648","ended_at":1798231111,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"8ff07ec8","ended_at":1798231307,"elapsed_s":350,"outcome":"ok","detail":null}
+{"id":"09486648","ended_at":1798231307,"elapsed_s":204,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798231318,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}

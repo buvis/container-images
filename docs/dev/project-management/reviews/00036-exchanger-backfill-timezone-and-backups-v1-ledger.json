@@ -1,0 +1,178 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "FCS network and API errors never count as failures. The client returns a code-0 dict on a request error and `_fetch_symbol_history` just breaks, so `failures` stays empty. An FCS outage clears the checkpoint, marks the provider done and schedules no retry.",
+    "file": "apps/exchanger/app/sources/fcs.py:129",
+    "reason": "Real (read in the client library and in fcs.py) but there before this PRD: the reviewed design lists it as unchanged, and a fix must first tell FCS error codes from codes that mean no data. Needs its own PRD."
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "`populate_symbols` can delete data. A non-200 FCS reply gives a short or empty symbol list, and the database then deletes every missing symbol with its rates and favorites. The scheduled symbol refresh takes the same path, and the README exposure steps leave this route open. Reported as medium; raised to high in consolidation after the code was read.",
+    "file": "apps/exchanger/app/database.py:600",
+    "reason": "Real data-loss path, there before this PRD and not touched by it. The PRD keeps this route open by name. The nightly backup of this PRD limits the damage. Needs its own PRD: refuse a populate from a failed or empty provider reply."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "high",
+    "issue": "Retention is not in the PRD: each `POST /api/backup` deletes all but the newest 30 backups. The first scheduled run can prune old files before the first snapshot, and with the token unset 30 open calls replace the whole history.",
+    "file": "apps/exchanger/app/routes.py:618",
+    "reason": "Settled in the reviewed design (Risks and dispatch 3): daily files without a limit fill the database volume, and the first-prune case is accepted. Recorded in autonomous_decisions. Alice asks for no code change. The wrong README claim is R3."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The nightly backup answers 409 while a populate or backfill task runs, and three retries with back-off end after about 70 s, so `activeDeadlineSeconds: 900` is never reached and the 03:00 snapshot has no fresh backup.",
+    "file": "apps/exchanger/k8s/backup-cronjob.yaml:11",
+    "reason": "single-voice; the reviewed design accepts a visibly failed Job and the previous day's file."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Timestamps with a resolution of one second let two backups overwrite each other, also in the repeated autumn hour.",
+    "file": "apps/exchanger/app/routes.py:609",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Retention counts a matching directory and can then raise `IsADirectoryError`. Filter regular files.",
+    "file": "apps/exchanger/app/routes.py:619",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The recovery steps assume that `/data/backups` exists on a fresh volume, but the application creates it lazily. Add a step that creates it.",
+    "file": "apps/exchanger/README.md:94",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The recovery test compares two snapshots but does not assert that the original holds every seeded symbol, rate and favorite.",
+    "file": "apps/exchanger/tests/test_routes.py:360",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The missing-header and wrong-header tests repeat the loop that `assert_all_gated` already holds.",
+    "file": "apps/exchanger/tests/test_auth.py:158",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No automated test binds the manifest values: the container TZ, the snapshot labels and the schedule.",
+    "file": "apps/exchanger/tests/test_scheduler_tz.py:47",
+    "reason": "single-voice; the PRD checks these values with its yamllint and rg commands."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`test_no_slots_means_no_next_run` and `test_out_of_range_slot_is_rejected` pin nothing in this change. Delete both.",
+    "file": "apps/exchanger/tests/test_scheduler_tz.py:73",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "All 4 scheduler tests pass against the pre-change code.",
+    "file": "apps/exchanger/tests/test_scheduler_tz.py:47",
+    "reason": "Required by the PRD: the test pins the library behavior and passes on the old code too."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`test_run_without_failures_is_marked_done_for_its_provider_only` passes against the pre-change code.",
+    "file": "apps/exchanger/tests/test_backfill_retry.py:85",
+    "reason": "The PRD acceptance asks for this success case; the failure cases beside it fail on the old code."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`test_settings` has no assertion.",
+    "file": "apps/exchanger/tests/test_routes.py:17",
+    "reason": "False positive: it is a pytest fixture, not a test."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A successful smaller backfill can clear the pending retry of a larger symbol set.",
+    "file": "apps/exchanger/app/services/backfill.py:256",
+    "reason": "single-voice; accepted in the design, because the PRD limits the checkpoint to two fields."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Startup skips a provider with a pending checkpoint when another provider needs symbol population.",
+    "file": "apps/exchanger/app/main.py:220",
+    "reason": "single-voice; there before this PRD."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`create_router` (640 lines) and `_backfill_source` (132 lines) are over the 50-line limit.",
+    "file": "apps/exchanger/app/routes.py:70",
+    "reason": "Both were over the limit before this change; a split is outside this PRD."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The comment `# TZ: Europe/Prague - ...` repeats the two env lines below it.",
+    "file": "apps/exchanger/k8s/deployment.yaml:31",
+    "reason": "single-voice; the PRD acceptance greps for that literal string."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The fail-first replay overstates failures for the tests that build the app, because the ignored `app/static` directory is missing in the base worktree.",
+    "file": "N/A",
+    "reason": "Confirmed and resolved in this cycle: a second replay with that directory present shows the auth-gate tests and the retention test failing on the old code."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The CronJob has options that the PRD did not ask for: `backoffLimit`, `activeDeadlineSeconds`, `--max-time 300` and resource limits.",
+    "file": "apps/exchanger/k8s/backup-cronjob.yaml:11",
+    "reason": "single-voice; the reviewed design sets them."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Manifest lint cannot be verified by reading.",
+    "file": "apps/exchanger/k8s/backup-cronjob.yaml:1",
+    "reason": "Resolved in this cycle: yamllint with the repo config exits 0."
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "The off-volume copy depends on the external Kyverno policy. After the deployment, confirm that the snapshot job succeeds, and check one nightly archive from Kopia with `gzip -t`.",
+    "file": "apps/exchanger/k8s/deployment.yaml:80",
+    "reason": "Needs the live cluster after the deployment. The README tells the owner to do it once."
+  }
+]
