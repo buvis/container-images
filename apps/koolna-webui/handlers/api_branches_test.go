@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -24,21 +25,38 @@ import (
 	kubefake "k8s.io/client-go/kubernetes/fake"
 )
 
+// TestMain removes the GIT_CONFIG_* variables of the shell that runs the tests,
+// so that only the values a test sets itself can reach the handler.
+func TestMain(m *testing.M) {
+	for _, entry := range gitConfigEntries(os.Environ()) {
+		name, _, _ := strings.Cut(entry, "=")
+		if err := os.Unsetenv(name); err != nil {
+			log.Fatalf("Unsetenv %s: %v", name, err)
+		}
+	}
+	os.Exit(m.Run())
+}
+
 // lsRemoteCall is what one gitLsRemote call received. The credential file is
 // read during the call, because the handler removes it before it returns.
 type lsRemoteCall struct {
 	repoURL     string
 	env         []string
+	ctxErr      error
 	timeLeft    time.Duration
 	credPath    string
 	credContent string
+	credMode    os.FileMode
 }
 
 type branchesFixture struct {
 	router *mux.Router
 	kube   *kubefake.Clientset
 	tmpDir string
-	calls  []lsRemoteCall
+	// duringGit, when set, runs in each git call before the credential file is read.
+	duringGit func()
+	mu        sync.Mutex
+	calls     []lsRemoteCall
 }
 
 // setupBranchesTest replaces the git boundary with a recorder that returns out
@@ -51,19 +69,21 @@ func setupBranchesTest(t *testing.T, out string, lsErr error) *branchesFixture {
 		map[schema.GroupVersionResource]string{k8s.KoolnaGVR: "KoolnaList"})
 	handler := NewAPIHandler(dynClient, f.kube, nil, testNS)
 	handler.gitLsRemote = func(ctx context.Context, repoURL string, env []string) ([]byte, error) {
-		call := lsRemoteCall{repoURL: repoURL, env: slices.Clone(env)}
+		call := lsRemoteCall{repoURL: repoURL, env: slices.Clone(env), ctxErr: ctx.Err()}
 		if deadline, ok := ctx.Deadline(); ok {
 			call.timeLeft = time.Until(deadline)
 		}
+		if f.duringGit != nil {
+			f.duringGit()
+		}
 		for _, value := range envValues(env, "GIT_CONFIG_VALUE_0") {
 			if path, ok := strings.CutPrefix(value, "store --file="); ok {
-				content, err := os.ReadFile(path)
-				if err != nil {
-					t.Errorf("credential file is not readable during the git call: %v", err)
-				}
-				call.credPath, call.credContent = path, string(content)
+				call.credPath = path
+				call.credContent, call.credMode = readCredentialFile(t, path)
 			}
 		}
+		f.mu.Lock()
+		defer f.mu.Unlock()
 		f.calls = append(f.calls, call)
 		return []byte(out), lsErr
 	}
@@ -71,8 +91,28 @@ func setupBranchesTest(t *testing.T, out string, lsErr error) *branchesFixture {
 	return f
 }
 
+// readCredentialFile runs inside a git call, which can be on another goroutine,
+// so it reports a failure without stopping the test.
+func readCredentialFile(t *testing.T, path string) (string, os.FileMode) {
+	t.Helper()
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Errorf("credential file does not exist during the git call: %v", err)
+		return "", 0
+	}
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Errorf("credential file is not readable during the git call: %v", err)
+	}
+	return string(content), info.Mode().Perm()
+}
+
 func (f *branchesFixture) post(target, body string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest("POST", target, strings.NewReader(body))
+	return f.postContext(context.Background(), target, body)
+}
+
+func (f *branchesFixture) postContext(ctx context.Context, target, body string) *httptest.ResponseRecorder {
+	req := httptest.NewRequestWithContext(ctx, "POST", target, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 	f.router.ServeHTTP(w, req)
@@ -165,6 +205,10 @@ func TestListBranches_NonHTTPS(t *testing.T) {
 		"empty host":           "https:///owner/s3kret",
 		"port does not parse":  "https://github.com:s3kret/owner/repo",
 		"bracket is not close": "https://[s3kret/owner/repo",
+		"file scheme":          "file:///srv/s3kret.git",
+		"ssh scheme":           "ssh://git@github.com/owner/s3kret.git",
+		"bare local path":      "/srv/s3kret.git",
+		"git option":           "--upload-pack=s3kret-cmd",
 	}
 	for name, repo := range repos {
 		t.Run(name, func(t *testing.T) {
@@ -222,16 +266,32 @@ func TestListBranches_ReturnsSortedBranchNames(t *testing.T) {
 			if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 				t.Fatalf("expected JSON array, got: %s", w.Body.String())
 			}
-			if !slices.Equal(got, tc.want) {
-				t.Errorf("branches = %v, want %v", got, tc.want)
+			// JSON null decodes to a nil slice, [] does not.
+			if got == nil || !slices.Equal(got, tc.want) {
+				t.Errorf("body = %s, want the array %v", w.Body.String(), tc.want)
 			}
 			if len(f.calls) != 1 || f.calls[0].repoURL != tc.repo {
 				t.Fatalf("git calls = %+v, want one for %s", f.calls, tc.repo)
 			}
-			if left := f.calls[0].timeLeft; left <= 0 || left > 15*time.Second {
-				t.Errorf("git call has %v left on its context, want a deadline within 15s", left)
+			if left := f.calls[0].timeLeft; left <= 14*time.Second || left > 15*time.Second {
+				t.Errorf("git call has %v left on its context, want a deadline of 15s", left)
 			}
 		})
+	}
+}
+
+func TestListBranches_CancelledRequestCancelsGitContext(t *testing.T) {
+	f := setupBranchesTest(t, "", nil)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	f.postContext(ctx, "/api/branches", `{"repo":"https://github.com/owner/repo"}`)
+
+	if len(f.calls) != 1 {
+		t.Fatalf("expected 1 git call, got %d", len(f.calls))
+	}
+	if f.calls[0].ctxErr == nil {
+		t.Error("git context is still live after the request was cancelled")
 	}
 }
 
@@ -265,6 +325,7 @@ func TestListBranches_TokenUsedOnlyForThatRequest(t *testing.T) {
 	cases := []struct{ name, host, token string }{
 		{"plain token", "github.com", "ghp_firstToken123"},
 		{"token with URL delimiters, host with port", "git.example.com:8443", "p@ss/w:rd?#%41"},
+		{"token with a second credential line", "github.com", "ghp a\nhttps://x-access-token:b@evil.example.com"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -315,10 +376,16 @@ func assertTokenCall(t *testing.T, f *branchesFixture, host, token string) {
 	if got := gitConfigEntries(call.env); !slices.Equal(got, want) {
 		t.Errorf("git config env = %v, want %v", got, want)
 	}
+	if call.credMode != 0o600 {
+		t.Errorf("credential file mode = %o, want 600", call.credMode)
+	}
 	line, terminated := strings.CutSuffix(call.credContent, "\n")
+	if !terminated || strings.Contains(line, "\n") {
+		t.Fatalf("credential file = %q, want exactly one line", call.credContent)
+	}
 	cred, err := url.Parse(line)
-	if err != nil || !terminated {
-		t.Fatalf("credential file is not one URL line (parse err: %v)", err)
+	if err != nil {
+		t.Fatalf("credential line is not a URL: %v", err)
 	}
 	password, _ := cred.User.Password()
 	if cred.Scheme != "https" || cred.Host != host || cred.User.Username() != "x-access-token" || password != token {
@@ -332,8 +399,67 @@ func assertTokenCall(t *testing.T, f *branchesFixture, host, token string) {
 	}
 }
 
+func TestListBranches_OverlappingRequestsKeepTheirOwnToken(t *testing.T) {
+	f := setupBranchesTest(t, "", nil)
+	var inGit sync.WaitGroup
+	inGit.Add(2)
+	bothInGit := make(chan struct{})
+	go func() {
+		inGit.Wait()
+		close(bothInGit)
+	}()
+	// Both credential files are written before either one is read.
+	f.duringGit = func() {
+		inGit.Done()
+		select {
+		case <-bothInGit:
+		case <-time.After(5 * time.Second):
+			t.Error("the two requests did not overlap")
+		}
+	}
+
+	tokens := map[string]string{"https://github.com/owner/repo-a": "alpha", "https://github.com/owner/repo-b": "bravo"}
+	var requests sync.WaitGroup
+	for repo, token := range tokens {
+		body := branchesBody(t, map[string]string{"repo": repo, "token": token})
+		requests.Go(func() { f.post("/api/branches", body) })
+	}
+	requests.Wait()
+
+	if len(f.calls) != 2 || f.calls[0].repoURL == f.calls[1].repoURL {
+		t.Fatalf("git calls = %+v, want one for each repo", f.calls)
+	}
+	if f.calls[0].credPath == f.calls[1].credPath {
+		t.Errorf("both requests used the credential file %q", f.calls[0].credPath)
+	}
+	for _, call := range f.calls {
+		if want := "https://x-access-token:" + tokens[call.repoURL] + "@github.com\n"; call.credContent != want {
+			t.Errorf("credential for %s = %q, want %q", call.repoURL, call.credContent, want)
+		}
+	}
+	f.assertNoTempFiles(t)
+}
+
+func TestListBranches_NoCredentialFileMeansNoGitCall(t *testing.T) {
+	f := setupBranchesTest(t, "", nil)
+	t.Setenv("TMPDIR", filepath.Join(f.tmpDir, "missing"))
+
+	w := f.post("/api/branches", branchesBody(t, map[string]string{"repo": "https://github.com/owner/repo", "token": "charlie"}))
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500, got %d: %s", w.Code, w.Body.String())
+	}
+	if len(f.calls) != 0 {
+		t.Error("git ran without a credential file for the token")
+	}
+	if strings.Contains(w.Body.String(), "charlie") {
+		t.Errorf("500 body holds the token: %s", w.Body.String())
+	}
+}
+
 func TestListBranches_DropsServerGitConfigFromEnv(t *testing.T) {
-	dropped := []string{"GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0", "GIT_CONFIG_KEY_1", "GIT_CONFIG_PARAMETERS", "GIT_DIR"}
+	dropped := []string{"GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0", "GIT_CONFIG_KEY_1", "GIT_CONFIG_KEY_7",
+		"GIT_CONFIG_VALUE_7", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_PARAMETERS", "GIT_DIR"}
 	kept := []string{"GIT_CONFIGURED", "GIT_DIRECTORY", "MY_GIT_CONFIG_COUNT", "KOOLNA_PROBE"}
 	for _, name := range slices.Concat(dropped, kept) {
 		t.Setenv(name, "server-"+name)
@@ -412,7 +538,8 @@ func installFakeGit(t *testing.T, script string) (string, []string) {
 
 func TestGitLsRemoteDefault_RunsGitWithGivenURLEnvAndRootDir(t *testing.T) {
 	record, env := installFakeGit(t, `printf '%s|' "$(pwd)" "$PROBE" "$SERVER_ONLY" "$@" > "$RECORD/call"
-case "$3" in *missing*) exit 3 ;; esac
+echo 'noise on stderr' >&2
+case "$3" in *missing*) exit 3 ;; *denied*) exit 128 ;; esac
 printf 'out for %s' "$3"
 `)
 	t.Setenv("SERVER_ONLY", "leaked")
@@ -432,20 +559,43 @@ printf 'out for %s' "$3"
 		}
 	}
 
-	_, err := h.gitLsRemote(context.Background(), "https://github.com/owner/missing", env)
-	if err == nil || err.Error() != "exit status 3" {
-		t.Errorf("error of a failing git = %v, want exit status 3", err)
+	for name, want := range map[string]string{"missing": "exit status 3", "denied": "exit status 128"} {
+		_, err := h.gitLsRemote(context.Background(), "https://github.com/owner/"+name, env)
+		if err == nil || err.Error() != want {
+			t.Errorf("error of a failing git = %v, want %s", err, want)
+		}
 	}
 }
 
 func TestGitLsRemoteDefault_CancelKillsGitChildren(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	record, done := startHangingGit(t, ctx)
+
+	cancel()
+
+	assertGitChildrenKilled(t, record, done)
+}
+
+func TestGitLsRemoteDefault_DeadlineKillsGitChildren(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	record, done := startHangingGit(t, ctx)
+
+	<-ctx.Done()
+
+	assertGitChildrenKilled(t, record, done)
+}
+
+// startHangingGit runs gitLsRemote on a git whose child works for 2 seconds,
+// and returns when that child has started.
+func startHangingGit(t *testing.T, ctx context.Context) (string, <-chan error) {
+	t.Helper()
 	// The background child stands for git-remote-https.
 	record, env := installFakeGit(t, `(: > "$RECORD/started"; sleep 2; : > "$RECORD/survived") &
 wait
 `)
 	h := NewAPIHandler(nil, nil, nil, testNS)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
 	done := make(chan error, 1)
 	go func() {
 		_, err := h.gitLsRemote(ctx, "https://github.com/owner/repo", env)
@@ -462,18 +612,23 @@ wait
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	cancel()
+	return record, done
+}
 
+// assertGitChildrenKilled is called right after the context of the git call
+// ended. It waits longer than the child works, so a live child leaves its mark.
+func assertGitChildrenKilled(t *testing.T, record string, done <-chan error) {
+	t.Helper()
 	select {
 	case err := <-done:
 		if err == nil {
-			t.Error("cancelled git call returned no error")
+			t.Error("git call returned no error after its context ended")
 		}
-	case <-time.After(10 * time.Second):
-		t.Fatal("cancelled git call did not return")
+	case <-time.After(1500 * time.Millisecond):
+		t.Error("git call did not return soon after its context ended")
 	}
 	time.Sleep(2500 * time.Millisecond)
 	if _, err := os.Stat(filepath.Join(record, "survived")); !os.IsNotExist(err) {
-		t.Errorf("child of git outlived the cancelled call (stat err: %v)", err)
+		t.Errorf("child of git outlived the call (stat err: %v)", err)
 	}
 }
