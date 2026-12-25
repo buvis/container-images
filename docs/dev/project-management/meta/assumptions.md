@@ -1,31 +1,26 @@
 # Assumption ledger
 
-## 1: Add podInputHash helper and annotation key (PRD 00034)
+## 1: Add ingress-only NetworkPolicy for koolna-webui (PRD 00035)
 
-- Tess: `spec.images` overrides do not affect the hash; the resolved `images` argument carries them.
-- Ivan: the hashed struct's JSON keys are its Go field names; renaming one later changes every stored hash.
+- Ivan: the wording of the changelog bullet is free.
+- Ivan: the policy needs no labels or annotations.
 
-## 2: Recreate the pod when its input hash drifts (PRD 00034)
+## 3: Make ListBranches POST with a request-scoped token (PRD 00035)
 
-- Tess: a failed delete during drift makes Reconcile return an error carrying the underlying message.
-- Tess: a change to the operator-level sidecar image counts as drift.
-- Ivan: only the first listed pod is checked for termination and drift, as before.
-- Ivan: a terminating pod returns before image resolution, so an image error does not surface until it is gone.
+- Tess: a token holding a newline is accepted and percent-encoded, not rejected.
+- Tess: the handler still calls git when the request context is already cancelled; overlapping requests run in parallel.
+- Ivan: a port-only host gets 400; bad JSON gets a fixed message; all bad-URL cases share one 400 message.
+- Ivan: the changelog bullet also says that `GET /api/branches` is gone.
+- Review (LOW, not fixed): `ListBranches` is over 50 lines; the request body has no size limit.
 
-## 3: Converge the Service with CreateOrUpdate (PRD 00034)
+## 4: Send the typed git token from the Create form (PRD 00035)
 
-- Tess: an extra selector key or port is removed on repair.
-- Tess: an owner reference to this Koolna without `controller: true`, or with a stale UID, counts as not controlled.
-- Note (Ivan): the controller does not watch Services, so drift is repaired on the next reconcile.
+- Tess: `listBranches` sends the token unchanged; only `fetchBranches` trims it.
+- Ivan: a blur with an invalid repo also discards an in-flight listing response.
+- Review (LOW, rejected): the extra test rows stay; each closes a gap the adversary showed.
+- Not tested: the `KoolnaCreate.tsx` changes (vitest has no DOM).
 
-## 4: Keep last-observed status on transient errors (PRD 00034)
+## 5: Show server WebSocket error frames in the terminal (PRD 00035)
 
-- Tess: "writes nothing" means the whole status is unchanged, including LastReconciled.
-- Tess: an error flattened with `%v` is not transient; one inside `errors.Join` is.
-
-## 6: Safe drift delete (PRD 00034 rework)
-
-- Tess: a dry run that fails with anything but Invalid deletes the pod and Reconcile returns nil.
-- Ivan: a labelled, uncontrolled pod that has the Koolna's own name stays; create fails AlreadyExists (transient, status not updated). Untested.
-- Ivan: a failed UID precondition is returned as is (Conflict, transient).
-- Orchestrator: suspended still deletes every labelled pod, including foreign ones (unchanged behavior).
+- Ivan: the wording of the `### Fixed` bullet is free.
+- Tess: the socket is wired through `onmessage`; binary frames got no new test.
