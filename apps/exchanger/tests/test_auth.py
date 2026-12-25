@@ -1,6 +1,5 @@
 import secrets
 import string
-import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Callable, ContextManager, Iterator
@@ -59,14 +58,6 @@ OPEN_REQUESTS = (
 StartApp = Callable[[str | None], ContextManager[TestClient]]
 
 
-class MockFcsApi:
-    def __init__(self, key: str):
-        self.key = key
-
-    def request(self, endpoint: str, params: dict) -> dict | None:
-        return {"code": 200, "response": []}
-
-
 @pytest.fixture
 def db_path(tmp_path: Path) -> str:
     return str(tmp_path / "exchanger.db")
@@ -80,9 +71,8 @@ def backup_dir(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def start_app(db_path: str, backup_dir: Path, monkeypatch: pytest.MonkeyPatch) -> StartApp:
+def start_app(db_path: str, backup_dir: Path, monkeypatch: pytest.MonkeyPatch, mock_fcs_api: None) -> StartApp:
     """Start the app from its environment, as the deployment does. None leaves the token unset."""
-    monkeypatch.setattr("app.sources.fcs.FcsApi", MockFcsApi)
     monkeypatch.setattr("app.sources.cnb._default_http_get", lambda url: "")  # No network
     monkeypatch.setenv("PROVIDER_FCS_API_KEY", "test-key")
     monkeypatch.setenv("DB_PATH", db_path)
@@ -100,7 +90,6 @@ def start_app(db_path: str, backup_dir: Path, monkeypatch: pytest.MonkeyPatch) -
         else:
             monkeypatch.setenv("EXCHANGER_API_TOKEN", token)
         with TestClient(create_app(load_settings()), raise_server_exceptions=False) as client:
-            time.sleep(0.5)
             yield client
 
     return start

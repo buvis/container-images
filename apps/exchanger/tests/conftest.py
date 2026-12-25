@@ -17,6 +17,19 @@ def clear_shutdown_event() -> Generator[None, None, None]:
     _shutdown_event.clear()
 
 
+class MockFcsApi:
+    def __init__(self, key: str):
+        self.key = key
+
+    def request(self, endpoint: str, params: dict) -> dict | None:
+        return {"code": 200, "response": []}
+
+
+@pytest.fixture
+def mock_fcs_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.sources.fcs.FcsApi", MockFcsApi)
+
+
 @pytest.fixture
 def temp_db() -> Generator[SQLiteDatabase, None, None]:
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:

@@ -41,18 +41,8 @@ def test_settings() -> Generator[Settings, None, None]:
     shutil.rmtree(backup_dir, ignore_errors=True)
 
 
-class MockFcsApi:
-    def __init__(self, key: str):
-        pass
-
-    def request(self, endpoint: str, params: dict) -> dict | None:
-        return {"code": 200, "response": []}
-
-
 @pytest.fixture
-def client(test_settings: Settings, monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
-    monkeypatch.setattr("app.sources.fcs.FcsApi", MockFcsApi)
-
+def client(test_settings: Settings, mock_fcs_api: None) -> Generator[TestClient, None, None]:
     app = create_app(test_settings)
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c
@@ -427,7 +417,7 @@ class TestBackupRestoreEndpoints:
         existing |= {"backup_x.json.gz", "notes.tmp"}
         for name in existing:
             (backup_dir / name).write_bytes(b"old")
-        seen_at_fault =_inject_backup_fault(monkeypatch, fault, error, backup_dir)
+        seen_at_fault = _inject_backup_fault(monkeypatch, fault, error, backup_dir)
 
         response = client.post("/api/backup")
 
