@@ -180,3 +180,13 @@
 {"id":"253a8995","ended_at":1798220516,"elapsed_s":276,"outcome":"ok","detail":null}
 {"id":"dd9c3cc5","ended_at":1798220517,"elapsed_s":104,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798220542,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798220563,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"id":"328f6c1d","kind":"tess","task":"6","queued_at":1798220591,"prompt_bytes":34014}
+{"id":"328f6c1d","ended_at":1798220699,"elapsed_s":108,"outcome":"ok","detail":null}
+{"id":"52139ff7","kind":"ivan","task":"6","queued_at":1798220802,"prompt_bytes":11808}
+{"id":"52139ff7","ended_at":1798224776,"elapsed_s":3974,"outcome":"ok","detail":null}
+{"id":"3301ee11","kind":"deslop","task":"6","queued_at":1798224789,"prompt_bytes":1126}
+{"id":"3301ee11","ended_at":1798224809,"elapsed_s":20,"outcome":"ok","detail":null}
+{"id":"0728895a","kind":"pat","task":"6","queued_at":1798224819,"prompt_bytes":22232}
+{"id":"0728895a","ended_at":1798224866,"elapsed_s":47,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798224927,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}

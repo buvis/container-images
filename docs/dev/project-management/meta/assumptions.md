@@ -22,3 +22,10 @@
 
 - Tess: "writes nothing" means the whole status is unchanged, including LastReconciled.
 - Tess: an error flattened with `%v` is not transient; one inside `errors.Join` is.
+
+## 6: Safe drift delete (PRD 00034 rework)
+
+- Tess: a dry run that fails with anything but Invalid deletes the pod and Reconcile returns nil.
+- Ivan: a labelled, uncontrolled pod that has the Koolna's own name stays; create fails AlreadyExists (transient, status not updated). Untested.
+- Ivan: a failed UID precondition is returned as is (Conflict, transient).
+- Orchestrator: suspended still deletes every labelled pod, including foreign ones (unchanged behavior).
