@@ -1,4 +1,5 @@
 import time
+from dataclasses import replace
 from typing import Callable
 from unittest.mock import Mock
 
@@ -122,6 +123,68 @@ def test_no_retry_when_not_requested(application: Application) -> None:
     run_backfill_and_wait(application, retry_on_failure=False)
 
     assert application.scheduler.once == []
+
+
+def startup_backfill_lengths(
+    settings: Settings, checkpoints: dict[str, dict[str, int]]
+) -> dict[str, int]:
+    """Run startup with stored checkpoints; return the backfill length per provider."""
+    app = Application(settings)
+    app.scheduler = Mock()
+    app.symbols_service.needs_population = Mock(return_value=False)
+    app.backfill_service.needs_backfill = Mock(return_value=True)
+    app.start_backfill_if_idle = Mock(return_value=True)
+    try:
+        for provider, checkpoint in checkpoints.items():
+            app.db.set_backfill_checkpoint(provider, checkpoint)
+        app.startup()
+        calls = app.start_backfill_if_idle.call_args_list
+        assert all(call.kwargs == {"retry_on_failure": True} for call in calls)
+        return {call.args[0]: call.args[2] for call in calls}
+    finally:
+        app.task_manager.shutdown()
+        app.db.close()
+
+
+@pytest.mark.parametrize("default_days", [7, 12])
+@pytest.mark.parametrize(
+    ("checkpoint", "resumed_length"),
+    [
+        ({"last_symbol_idx": 0, "length": 90}, 90),
+        ({"last_symbol_idx": 1, "length": 3}, 3),
+        ({"last_symbol_idx": -1, "length": 90}, None),
+        (None, None),
+    ],
+    ids=["resume_first_symbol", "resume_shorter_than_default", "failed_run", "no_checkpoint"],
+)
+def test_startup_uses_checkpoint_length_only_when_resuming(
+    settings: Settings,
+    default_days: int,
+    checkpoint: dict[str, int] | None,
+    resumed_length: int | None,
+) -> None:
+    settings = replace(settings, auto_backfill_days=default_days)
+
+    lengths = startup_backfill_lengths(settings, {"fcs": checkpoint} if checkpoint else {})
+
+    assert lengths == {"fcs": resumed_length or default_days}
+
+
+@pytest.mark.parametrize(("resuming", "failed"), [("fcs", "cnb"), ("cnb", "fcs")])
+def test_startup_picks_each_providers_length_from_its_own_checkpoint(
+    settings: Settings, resuming: str, failed: str
+) -> None:
+    settings = replace(settings, symbols={"fcs": ["EURUSD", "BTCUSD"], "cnb": ["EURCZK"]})
+
+    lengths = startup_backfill_lengths(
+        settings,
+        {
+            resuming: {"last_symbol_idx": 0, "length": 90},
+            failed: {"last_symbol_idx": -1, "length": 45},
+        },
+    )
+
+    assert lengths == {resuming: 90, failed: settings.auto_backfill_days}
 
 
 def test_schedule_once_runs_job_exactly_once() -> None:

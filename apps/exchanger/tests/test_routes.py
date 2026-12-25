@@ -1,7 +1,12 @@
+import gc
+import gzip
+import json
 import os
 import tempfile
 import time
 from datetime import date
+from fnmatch import fnmatch
+from pathlib import Path
 from typing import Generator
 
 import pytest
@@ -51,6 +56,49 @@ def client(test_settings: Settings, monkeypatch: pytest.MonkeyPatch) -> Generato
     app = create_app(test_settings)
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c
+
+
+def _inject_backup_fault(
+    monkeypatch: pytest.MonkeyPatch, fault: str, error: type[Exception], backup_dir: Path
+) -> list[set[str]]:
+    """Break one step of the backup write; record the dir listing at that moment."""
+    # A handle left open by an earlier case must not be finalized into this fault
+    gc.collect()
+    seen: list[set[str]] = []
+    real_write = gzip.GzipFile.write
+    real_close = gzip.GzipFile.close
+
+    def fail() -> None:
+        seen.append({path.name for path in backup_dir.iterdir()})
+        raise error("interrupted")
+
+    def dump(obj, fp, **kwargs) -> None:
+        fp.write('{"rates": [')
+        fail()
+
+    def write(self: gzip.GzipFile, data) -> int:
+        real_write(self, bytes(data)[: len(data) // 2])
+        fail()
+
+    def close(self: gzip.GzipFile) -> None:
+        was_open = self.fileobj is not None
+        real_close(self)
+        if was_open:
+            fail()
+
+    def publish(src, dst, **kwargs) -> None:
+        fail()
+
+    if fault == "serialize":
+        monkeypatch.setattr(json, "dump", dump)
+    elif fault == "gzip_write":
+        monkeypatch.setattr(gzip.GzipFile, "write", write)
+    elif fault == "gzip_close":
+        monkeypatch.setattr(gzip.GzipFile, "close", close)
+    else:
+        monkeypatch.setattr(os, "replace", publish)
+        monkeypatch.setattr(os, "rename", publish)
+    return seen
 
 
 class TestHealthEndpoint:
@@ -349,6 +397,73 @@ class TestBackupRestoreEndpoints:
 
         remaining = {path.name for path in backup_dir.iterdir()}
         assert remaining == {response.json()["filename"], *older}
+
+    @pytest.mark.parametrize("existing_count", [0, 35], ids=["empty_dir", "over_30_backups"])
+    @pytest.mark.parametrize(
+        ("fault", "error"),
+        [
+            ("serialize", OSError),
+            ("serialize", ValueError),
+            ("gzip_write", OSError),
+            ("gzip_close", OSError),
+            ("publish", OSError),
+        ],
+    )
+    def test_interrupted_backup_leaves_backup_dir_untouched(
+        self,
+        client: TestClient,
+        test_settings: Settings,
+        monkeypatch: pytest.MonkeyPatch,
+        fault: str,
+        error: type[Exception],
+        existing_count: int,
+    ) -> None:
+        backup_dir = Path(test_settings.backup_dir)
+        existing = {
+            f"backup_2020{1 + i // 28:02d}{1 + i % 28:02d}_000000.json.gz"
+            for i in range(existing_count)
+        }
+        # Files this request did not create must survive its cleanup
+        existing |= {"backup_x.json.gz", "notes.tmp"}
+        for name in existing:
+            (backup_dir / name).write_bytes(b"old")
+        seen_at_fault =_inject_backup_fault(monkeypatch, fault, error, backup_dir)
+
+        response = client.post("/api/backup")
+
+        assert response.status_code == 500
+        assert {path.name for path in backup_dir.iterdir()} == existing
+        assert all((backup_dir / name).read_bytes() == b"old" for name in existing)
+        # Mid-write the only new file is a temporary one that is not a backup name
+        temporary = seen_at_fault[0] - existing
+        assert len(temporary) == 1
+        assert not fnmatch(temporary.pop(), "backup_*.json.gz")
+
+    def test_successful_backup_adds_only_one_readable_backup_file(
+        self, client: TestClient, test_settings: Settings
+    ) -> None:
+        backup_dir = Path(test_settings.backup_dir)
+        existing = {"backup_20200101_000000.json.gz", "notes.tmp"}
+        for name in existing:
+            (backup_dir / name).write_bytes(b"old")
+        db = SQLiteDatabase(test_settings.db_path)
+        db.populate_symbols("fcs", [Symbol(provider="fcs", symbol="EURUSD", provider_symbol="EURUSD", type="forex", name="Euro")])
+        db.populate_symbols("cnb", [Symbol(provider="cnb", symbol="EURCZK", provider_symbol="EURCZK", type="forex", name="Euro CZK")])
+        db.commit()
+        db.upsert_rate("2024-01-15", "EURUSD", "fcs", 1.0850)
+        db.upsert_rate("2024-01-15", "EURCZK", "cnb", 25.5)
+        db.commit()
+        db.close()
+
+        response = client.post("/api/backup")
+
+        assert response.status_code == 200
+        filename = response.json()["filename"]
+        assert filename == f"backup_{response.json()['timestamp']}.json.gz"
+        assert {path.name for path in backup_dir.iterdir()} == existing | {filename}
+        with gzip.open(backup_dir / filename, "rt", encoding="utf-8") as f:
+            rates = json.load(f)["rates"]
+        assert sorted(rate["provider"] for rate in rates) == ["cnb", "fcs"]
 
     def test_restore_into_empty_database_recovers_symbols_rates_and_favorites(
         self, client: TestClient, test_settings: Settings, tmp_path
