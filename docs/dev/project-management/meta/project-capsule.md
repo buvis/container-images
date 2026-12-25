@@ -64,16 +64,15 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 - [x] 00030-ci-fail-closed-test-gate-v1 (1 cycle; gate behavior is confirmed only by the next real CI run, note it in the PR)
 - [ ] 00032-koolna-bootstrap-silent-failure-resilience-v1 (hold: cap_regression, open lib.sh:240 empty-hash regression; its commits stay on the branch; stubs 00046-00048 in hold)
 - [ ] 00033-koolna-sidecar-self-healing-v1 (hold: plan_expansion module_drift; design doc ready, no code written; resume with `plan_expansion: allow`)
-- [ ] 00034-operator-converging-reconcile-v1 (wip)
-- [ ] 00035-00044 (backlog)
+- [ ] 00034-operator-converging-reconcile-v1 (wip, task 1 of 5 done; next: drift recreate in reconcilePod)
+- [ ] 00035-00044, 00049 (backlog)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them.
 
 ## Related context
 
-- Repo: `prds/backlog/00030-...md:1` (0.0164) and `00041-release-automation-stranded-releases-and-guards-v1.md:56` (0.0159, release guards touch the same CI area).
-- Portfolio: `claude-git-ferry/docs/dev/project-management/prds/done/00009-gate-dep-merges-on-ci-v1.md:23` (0.0159, gating merges on CI).
-- Topic: "backlog batch: Make the CI Test summary gate fail-closed". `engram status --scope portfolio`: stale=24 memory, 66 prd, 267 code rows (exit 1).
+- Repo hits for 00034 are only the PRD's own backlog copy in the main checkout; nothing else related surfaced. Portfolio not queried on 2026-12-25.
+- Topic: "backlog batch Operator: converge Pod/Service/Secret on spec drift".
 
 ## Earlier Work
 
@@ -137,10 +136,10 @@ Post-PRD landings since 2026-04-28 (not in any open batch):
 - click-based CLIs without `@click.version_option` reject `--version`; goss should use `--help`.
 - mise pipx backend's `extras = "all"` syntax is the inline-table form.
 
-## GitHub State (refreshed 2026-12-24)
+## GitHub State (refreshed 2026-12-25)
 
-- Open: issue #424; PRs #739/#738 (Dependabot), #582 (ubuntu 26 runner, unmerged), #580 (TS 7, held on purpose).
-- Test and CodeQL on master green 2026-12-24 (a Release run in progress); several Release failures 2026-12-13..20, latest release koolna-session-manager/v0.5.0.
+- Open: issue #424; PRs #782/#781 (Dependabot), #582 (ubuntu 26 runner, unmerged), #580 (TS 7, held on purpose).
+- Release, Test and CodeQL on master green 2026-12-25; latest release koolna-session-manager/v0.5.0.
 
 ## GitHub State (2026-07-09, historical)
 
