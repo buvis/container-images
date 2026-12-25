@@ -2,65 +2,65 @@
 catchup: force
 ---
 
-# Eliminate operator↔webui type and phase drift
+# Delete the dead webui type mirror and bind the phase union to the operator
 
 ## Problem
 
-koolna-webui hand-mirrors the operator's CRD schema and phase constants, and the copies have already diverged:
+koolna-webui hand-mirrors the operator's CRD schema and phase constants, and both copies have drifted:
 
-- `apps/koolna-webui/k8s/types.go:17` still declares the **flat pre-rename** `Resources` `corev1.ResourceRequirements` shape, not the current `{koolna, sessionManager}` structure, and `:24` declares a phantom `status.message` field the operator never writes. When the unreleased `session-manager`→`sessionManager` rename ships, this copy breaks the create/patch path.
-- The frontend TS phase union `KoolnaPhase` (`apps/koolna-webui/frontend/src/api/koolna.ts:1`) omits `Bootstrapping`, one of the operator's six phases (`apps/koolna-operator/api/v1alpha1/koolna_types.go:125-130`). It survives only because `badgeStyle` (`apps/koolna-webui/frontend/src/components/KoolnaList.tsx:27`) falls back to `bootstrappingStyle` for any unknown phase — so a future new phase silently renders blue.
-
-Every CRD change costs a hand-edit in webui that nobody checks, and the drift is invisible until runtime.
+- `apps/koolna-webui/k8s/types.go` declares `KoolnaSpec`, `KoolnaStatus`, `Koolna` and `KoolnaList` with a flat `Resources` field and a phantom `status.message` that the operator never writes. No webui code uses these four types: the handlers read and write the CR through unstructured maps (`apps/koolna-webui/handlers/api.go:85-88`, and the `spec` map at `apps/koolna-webui/handlers/api.go:712-733`), and the only name they take from the package is `k8s.KoolnaGVR` (`apps/koolna-webui/k8s/client.go:15`). The file is dead code that looks like a contract, so it cannot break a create or patch path; it only misleads.
+- The frontend TS phase union `KoolnaPhase` (`apps/koolna-webui/frontend/src/api/koolna.ts:1`) omits `Bootstrapping`, one of the operator's six named phases (`apps/koolna-operator/api/v1alpha1/koolna_types.go:125-130`). `phaseBadgeStyles` (`apps/koolna-webui/frontend/src/components/KoolnaList.tsx:16`) is a `Record<string, string>`, so a missing named phase compiles, and `badgeStyle` (`apps/koolna-webui/frontend/src/components/KoolnaList.tsx:26-28`) gives every unknown phase the bootstrapping style. That fallback is needed: while a pod boots, the operator reports the current bootstrap step as the phase (`phaseFromPodStatus` returns the pod annotation `koolna.buvis.net/bootstrap-step`, for example "Installing dotfiles"), so the type must keep its open string member. But a new named operator phase then also renders as bootstrapping, with no build error.
 
 ## Solution
 
-The drift is structural, not cosmetic. Keep a committed copy of the operator API types inside the webui module: `apps/koolna-webui/k8s/koolna_types.go` is `apps/koolna-operator/api/v1alpha1/koolna_types.go` with only the package clause changed to `package k8s`, and the hand-mirrored `apps/koolna-webui/k8s/types.go` is deleted. The test file `apps/koolna-webui/k8s/koolna_types_sync_test.go` fails when the copy differs from the operator source and prints the refresh command, run from the repo root: `sed 's/^package v1alpha1/package k8s/' apps/koolna-operator/api/v1alpha1/koolna_types.go > apps/koolna-webui/k8s/koolna_types.go`. This needs no Dockerfile, build-context or workflow change: the webui image builds from `apps/koolna-webui` alone and its Dockerfile copies `k8s/`, so a go.mod `replace` to `../koolna-operator` could not build there, while the copy can. The copy also avoids the Go version gap: webui is `go 1.25.5` and the operator module is `go 1.26.0`, so importing the operator module would force webui to `go 1.26.0` and pull the operator's dependency graph into webui's `go.mod`; the copy compiles under webui's own `go.mod` with the `k8s.io/api` and `k8s.io/apimachinery` versions webui already requires. CI has no webui Go test job (`.github/workflows/test.yaml` runs `go test` only for the operator), so the drift test runs in the loop and locally, not in CI. For the TS side, generate the phase union from the operator's Go constants (or a single shared JSON) at build time so it cannot drift.
+Decided 2026-12-25: delete the dead types, keep no copy and add no Go drift test. Delete `apps/koolna-webui/k8s/types.go`. The handlers keep their string paths into the CR; a typed client would need the operator module (a different Go version and dependency graph) or a copy that nothing uses.
+
+For the phases, commit a generated file `apps/koolna-webui/frontend/src/api/phases.gen.ts` that holds the six named operator phases, and a Go test in `apps/koolna-webui/k8s/` that reads the operator's phase constants and fails when the file differs; with the flag `-update` the same test writes the file. `KoolnaPhase` becomes the generated union plus the open string member (for the dynamic bootstrap steps). `phaseBadgeStyles` becomes a `Record` over the generated union, so a named phase with no style fails `npm run build`, which the image build runs. A build-time generator cannot work: the frontend Docker stage copies only `frontend/` (`apps/koolna-webui/Dockerfile:5-9`), so the operator source is not there.
+
+CI has no webui Go test job (`.github/workflows/test.yaml` runs `go test` only for the operator), so the phase test runs in the loop and locally, not in CI. The missing-style check runs in CI through the image build.
 
 ## Requirements
 
 ### Must have
-- webui no longer hand-declares `KoolnaSpec`/`KoolnaStatus`: `apps/koolna-webui/k8s/types.go` is deleted, and the types come from `apps/koolna-webui/k8s/koolna_types.go`, a committed copy of the operator's `v1alpha1` types file with only the package clause changed.
-- The phantom `status.message` and the stale flat `Resources` shape are gone (they come from the copied operator types, which are correct).
-- The frontend phase union is generated from the operator's phase constants (codegen step or a committed generated file with a check), covering all six phases including `Bootstrapping`.
-- An operator CRD change that is not copied makes `go test ./k8s/` in `apps/koolna-webui` fail; after the refresh, webui code that uses a field that no longer exists fails to compile. Drift becomes a test or build failure, not a runtime surprise.
+- `apps/koolna-webui/k8s/types.go` is deleted; no copy of the operator types exists in the webui module.
+- `apps/koolna-webui/frontend/src/api/phases.gen.ts` holds exactly the operator's named phases, in the order of the constants: `Pending`, `PullingImage`, `Bootstrapping`, `Running`, `Suspended`, `Failed`.
+- `go test -count=1 ./k8s/` in `apps/koolna-webui` fails when the operator's phase constants and the generated file differ, and prints the expected file content.
+- A named phase with no entry in `phaseBadgeStyles` fails `npm run build`. A dynamic bootstrap step (any other string) still gets the bootstrapping style.
 
 ### Nice to have
-- A tiny CI check or Makefile target that regenerates the TS union and fails if it is stale.
+- None.
 
 ## Implementation
 
-### Module: webui Go types copy
-- **Location**: `apps/koolna-webui/k8s/koolna_types.go` (new committed copy), `apps/koolna-webui/k8s/koolna_types_sync_test.go` (new drift test), `apps/koolna-webui/k8s/types.go` (deleted), call sites
-- **Responsibility**: keep a committed copy of the operator `v1alpha1` types file in the webui module and fail a test when it drifts from `apps/koolna-operator/api/v1alpha1/koolna_types.go`.
-- **Exports**: the shared `Koolna`/`KoolnaSpec`/`KoolnaStatus` types.
-- New symbols: `TestKoolnaTypesCopyMatchesOperator`
+### Module: webui dead type removal
+- **Location**: `apps/koolna-webui/k8s/types.go` (deleted)
+- **Responsibility**: remove the unused hand-mirrored types.
+- **Exports**: none; `apps/koolna-webui/k8s/client.go` keeps `KoolnaGVR` and `NewClient`.
 
-### Module: webui TS phase union codegen
-- **Location**: `apps/koolna-webui/frontend/` build + `src/api/koolna.ts`
-- **Responsibility**: derive the phase union from operator constants.
-- **Exports**: the generated `KoolnaPhase` TS type.
+### Module: generated phase union
+- **Location**: `apps/koolna-webui/frontend/src/api/phases.gen.ts` (new, committed), `apps/koolna-webui/k8s/phases_sync_test.go` (new), `apps/koolna-webui/frontend/src/api/koolna.ts`, `apps/koolna-webui/frontend/src/components/KoolnaList.tsx`
+- **Responsibility**: bind the frontend's named phases to the operator constants. `phases.gen.ts` has exactly four lines: `// Code generated from apps/koolna-operator/api/v1alpha1/koolna_types.go. DO NOT EDIT.`, then `// Refresh in apps/koolna-webui: go test -count=1 ./k8s/ -run TestKoolnaPhaseUnionMatchesOperator -update`, then `export const KNOWN_KOOLNA_PHASES = ['Pending', 'PullingImage', 'Bootstrapping', 'Running', 'Suspended', 'Failed'] as const`, then `export type KnownKoolnaPhase = (typeof KNOWN_KOOLNA_PHASES)[number]`. The test `TestKoolnaPhaseUnionMatchesOperator` reads `../../koolna-operator/api/v1alpha1/koolna_types.go` (relative to the package directory), collects the string value of each constant declared as `KoolnaPhase<Name> KoolnaPhase = "<value>"` in file order, renders the four lines and compares them with `../frontend/src/api/phases.gen.ts`. On a difference it fails and prints the expected content; with the test flag `-update` it writes the file and passes.
+- **Exports**: `KNOWN_KOOLNA_PHASES`, `KnownKoolnaPhase`; `KoolnaPhase` in `koolna.ts` as `KnownKoolnaPhase | (string & {})`.
+- New symbols: `KNOWN_KOOLNA_PHASES`, `KnownKoolnaPhase`, `TestKoolnaPhaseUnionMatchesOperator`
 
 ### Dependencies
-- webui Go types copy: No dependencies (foundation).
-- webui TS phase union codegen: No dependencies; independent of the Go change.
+- webui dead type removal: No dependencies (foundation).
+- generated phase union: No dependencies; independent of the Go deletion.
 
 ## Tasks
 
 ### Phase 0: Foundation
-- [ ] Add `apps/koolna-webui/k8s/koolna_types.go`, a committed copy of `apps/koolna-operator/api/v1alpha1/koolna_types.go` with only the package clause changed to `package k8s`. Create it, and refresh it later, from the repo root with `sed 's/^package v1alpha1/package k8s/' apps/koolna-operator/api/v1alpha1/koolna_types.go > apps/koolna-webui/k8s/koolna_types.go` (depends on: none) - Acceptance: `diff <(sed 's/^package v1alpha1/package k8s/' apps/koolna-operator/api/v1alpha1/koolna_types.go) apps/koolna-webui/k8s/koolna_types.go` prints nothing.
-- [ ] Delete `apps/koolna-webui/k8s/types.go`: its four hand-mirrored types (`KoolnaSpec`, `KoolnaStatus`, `Koolna`, `KoolnaList`), with the phantom `status.message` and the flat `Resources`, now come from the copy; fix any call sites. Premise: `apps/koolna-webui/k8s/types.go` declares only these four types; re-check with `rg -n '^(type|func|var|const)' apps/koolna-webui/k8s/types.go` before deleting, and skip and report when it holds anything else (depends on: the copy) - Acceptance: `rg -n 'type KoolnaSpec' apps/koolna-webui/k8s` shows only `apps/koolna-webui/k8s/koolna_types.go`; `rg -n Message apps/koolna-webui/k8s/koolna_types.go` returns nothing; `go build ./...` in `apps/koolna-webui` passes.
-- [ ] Add `apps/koolna-webui/k8s/koolna_types_sync_test.go` with `TestKoolnaTypesCopyMatchesOperator`: it reads `../../koolna-operator/api/v1alpha1/koolna_types.go` (relative to the package directory), replaces the package clause with `package k8s`, and fails when the result differs from `koolna_types.go`; the failure message prints the refresh command (depends on: the copy) - Acceptance: `go test ./k8s/` in `apps/koolna-webui` passes; with one field renamed in the copy it fails (the rename is reverted after the check).
+- [ ] Delete `apps/koolna-webui/k8s/types.go`. Premise: the file declares only `KoolnaSpec`, `KoolnaStatus`, `Koolna` and `KoolnaList`, and no code outside it names them; re-check with `rg -n '^(type|func|var|const)' apps/koolna-webui/k8s/types.go` (only the four types) and `rg -n 'k8s\.(KoolnaSpec|KoolnaStatus|KoolnaList|Koolna)\b' apps/koolna-webui -g '*.go'` (no line); skip and report when false (depends on: none) - Acceptance: `rg --files apps/koolna-webui/k8s` lists no `types.go`; `go build ./...` and `go vet ./...` pass in `apps/koolna-webui`; `go test ./handlers/` passes.
+- [ ] Add `apps/koolna-webui/k8s/phases_sync_test.go` with `TestKoolnaPhaseUnionMatchesOperator` and commit `apps/koolna-webui/frontend/src/api/phases.gen.ts` as the module block defines them (depends on: none) - Acceptance: `go test -count=1 ./k8s/` passes in `apps/koolna-webui` (`-count=1` because the test reads files outside the module, which the Go test cache does not track); with `'Bootstrapping', ` removed from `phases.gen.ts` the test fails and prints the expected content; `go test -count=1 ./k8s/ -run TestKoolnaPhaseUnionMatchesOperator -update` then restores the file, and `git diff --stat` shows no change.
 
 ### Phase 1: Core
-- [ ] Add a codegen step producing the TS phase union from the operator phase constants (or a shared JSON), covering all six phases (depends on: none) - Acceptance: `koolna.ts` `KoolnaPhase` includes `Bootstrapping`; regenerating is idempotent.
-- [ ] Verify `KoolnaList.tsx` styling still handles all phases explicitly where intended (depends on: Phase 1 union) - Acceptance: no phase renders via the unknown-fallback unintentionally.
+- [ ] In `apps/koolna-webui/frontend/src/api/koolna.ts:1`, import `KnownKoolnaPhase` from `./phases.gen` (a type import) and declare `export type KoolnaPhase = KnownKoolnaPhase | (string & {})`. In `apps/koolna-webui/frontend/src/components/KoolnaList.tsx`, type `phaseBadgeStyles` as `Record<KnownKoolnaPhase, string>`, add the entry `Bootstrapping: bootstrappingStyle` (declare `bootstrappingStyle` above the map), and keep the fallback in `badgeStyle` for a dynamic bootstrap step: `(phaseBadgeStyles as Record<string, string>)[phase] ?? bootstrappingStyle` (depends on: Phase 0 generated file) - Acceptance: `npm --prefix apps/koolna-webui/frontend run build` passes; with the `PullingImage` entry removed from `phaseBadgeStyles` the same command fails with a TypeScript error that names `PullingImage` (change reverted after the check); `npm --prefix apps/koolna-webui/frontend run lint` passes.
 
 ### Phase 2: Integration
-- [ ] Optional Makefile/CI staleness check for the TS union; CHANGELOG Changed entry (depends on: Phase 1) - Acceptance: entry added.
+- [ ] Run the checks of the whole change. This PRD changes nothing that a user sees (each phase keeps its badge style), so it adds no CHANGELOG entry (depends on: Phase 1) - Acceptance: `go build ./...`, `go vet ./...` and `go test -count=1 ./...` pass in `apps/koolna-webui`; `npm --prefix apps/koolna-webui/frontend run build` and `npm --prefix apps/koolna-webui/frontend run lint` pass; `rg -n "'Running' \| 'Pending'" apps/koolna-webui/frontend/src` returns nothing (the hand-written union is gone).
 
 ## Success Criteria
 
-- webui uses a tested copy of the operator's Go types; the flat-Resources and phantom-message drift is gone.
-- The TS phase union is generated and complete; a new operator phase can't silently render as bootstrapping.
-- The next CRD change fails `go test ./k8s/` in `apps/koolna-webui` until the copy is refreshed, instead of breaking at runtime.
+- `apps/koolna-webui/k8s/types.go` does not exist, and `go build ./...` passes in `apps/koolna-webui`.
+- A new named phase constant in the operator makes `go test -count=1 ./k8s/` fail in `apps/koolna-webui` until `phases.gen.ts` is refreshed; after the refresh `npm run build` fails until `phaseBadgeStyles` has a style for it.
+- Accepted limit: the handlers address CR fields by string path, so a renamed CRD field shows only in the handler tests or at run time. No type check covers it.
