@@ -7,9 +7,16 @@ import (
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 )
 
 const podInputHashAnnotation = "koolna.buvis.net/pod-input-hash"
+
+// isTransientError reports whether a retry is expected to clear err.
+func isTransientError(err error) bool {
+	return apierrors.IsConflict(err) || apierrors.IsAlreadyExists(err) || apierrors.IsServerTimeout(err) ||
+		apierrors.IsTooManyRequests(err) || apierrors.IsTimeout(err)
+}
 
 // podInputHash returns the hex SHA-256 of the inputs that shape the pod.
 func podInputHash(koolna *koolnav1alpha1.Koolna, images podImages) string {

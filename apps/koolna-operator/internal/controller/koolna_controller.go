@@ -189,6 +189,9 @@ func (r *KoolnaReconciler) Reconcile(ctx context.Context, req ctrl.Request) (res
 }
 
 func (r *KoolnaReconciler) updateStatus(ctx context.Context, koolna *koolnav1alpha1.Koolna, pod *corev1.Pod, pvcName, cachePVCName, svcName string, reconcileErr error) error {
+	if isTransientError(reconcileErr) {
+		return nil
+	}
 	koolna.Status.PVCName = pvcName
 	koolna.Status.CachePVCName = cachePVCName
 	koolna.Status.ServiceName = svcName

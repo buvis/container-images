@@ -11,6 +11,7 @@
 
 - **koolna-operator**: a live spec edit that affects the pod now restarts the environment with the new settings; upgrading the operator restarts every environment once.
 - **koolna-operator**: a drifted Service is now restored to the desired ports and selector; a same-named Service the Koolna does not control is left alone and reported as Failed.
+- **koolna-operator**: transient API errors (conflict, throttling, timeout) no longer flash Failed; the last observed status is kept while the reconcile retries.
 - **koolna-operator** (BREAKING): rename CRD JSON key `Spec.Resources.session-manager` to `Spec.Resources.sessionManager` for consistency with `Spec.Images.sessionManager` and idiomatic camelCase. CRs setting `spec.resources.session-manager` must update the key to `sessionManager`.
 - **koolna-operator**: extend the digest-pinned image reference pattern (CRD `Spec.Images.GitClone`/`SessionManager` and `KOOLNA_*_IMAGE` env-var validation) to accept an optional `host[:port]/` registry prefix, so refs like `localhost:5000/img:tag@sha256:<64hex>` validate. Refactor `resolveGitCloneImage` and `resolveSessionManagerImage` to share a common `resolveImage` helper.
 
