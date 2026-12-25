@@ -23,11 +23,10 @@ brew install bats-core
 | `credentials_upload.bats` | how `lib.sh` captures credential files and uploads them |
 | `lib/credentials.bash` | setup, stubs and helpers shared by the credential tests |
 | `wait_for_bootstrap.bats` | `apps/koolna-session-manager/lib.sh:wait_for_bootstrap` polling and FAILED-marker handling |
+| `markers_contract.bats` | the bootstrap marker contract: both `koolna-markers.env` copies, `markers.go`, their loading by the scripts, and writer/reader agreement between `bootstrap.sh` and `lib.sh` |
 | `lib/common.bash` | shared setup helpers (isolated tmpdirs, PATH stubs) |
 
 ## Test mode hooks
 
 - `bootstrap.sh` honours `BOOTSTRAP_TEST_MODE=1` to return after trap installation, skipping the tool-install pipeline.
 - `bootstrap.sh` and `lib.sh` parameterise their state-protocol paths via env vars (`KOOLNA_DIR`, `READY_MARKER`, `PHASE_FILE`, `FAILED_MARKER`, `LAST_SYNC_HASH_FILE`, `POLL_INTERVAL`) so each test runs in an isolated tmpdir.
-
-Some `upsert_secret` tests skip when `/var/run/secrets/kubernetes.io/serviceaccount/token` is not present (macOS dev) — they run in CI.
