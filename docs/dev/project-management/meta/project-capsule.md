@@ -62,8 +62,9 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 
 - [x] 00029-operator-retain-pvc-data-loss-v1 (2 cycles)
 - [x] 00030-ci-fail-closed-test-gate-v1 (1 cycle; gate behavior is confirmed only by the next real CI run, note it in the PR)
-- [ ] 00032-koolna-bootstrap-silent-failure-resilience-v1 (wip)
-- [ ] 00033-00044 (backlog)
+- [ ] 00032-koolna-bootstrap-silent-failure-resilience-v1 (hold: cap_regression, open lib.sh:240 empty-hash regression; its commits stay on the branch; stubs 00046-00048 in hold)
+- [ ] 00033-koolna-sidecar-self-healing-v1 (hold: plan_expansion module_drift; design doc ready, no code written; resume with `plan_expansion: allow`)
+- [ ] 00034-00044 (backlog)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them.
 

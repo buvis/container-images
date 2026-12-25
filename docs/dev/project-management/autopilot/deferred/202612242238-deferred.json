@@ -95,6 +95,20 @@
       "reason": "rework cap reached with this finding unresolved; reproduced in dash and bash: the second probe ran the broken binary. The boot fails loudly with a wrong cause, it does not reach Ready",
       "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
       "op_id": "b36d2c437a2e-dd6"
+    },
+    {
+      "type": "release-order",
+      "issue": "Merging the 00033 operator LivenessProbe before new session-manager and git-clone digests are deployed makes old sidecars restart forever.",
+      "action": "Merge everything except the operator probe commit first; after Renovate bumps both digests and they are deployed (check koolna-images ConfigMap and per-CR image overrides), merge the operator commit and verify the running operator image digest.",
+      "alternative": "Amend the PRD so the probe passes when /tmp/koolna-target-pid is absent; then merge order does not matter.",
+      "prd": "00033-koolna-sidecar-self-healing-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "plan_expansion",
+      "detail": "module_drift from PRD-required CHANGELOG and tests/shell README, only 4 tasks; to resume add plan_expansion: allow (and rework_cap: 3) to frontmatter and move back to backlog; design doc is ready; note docs/dev/project-management/autopilot/split-notes/00033-koolna-sidecar-self-healing-v1.md",
+      "op_id": "1e999c182543",
+      "prd": "00033-koolna-sidecar-self-healing-v1.md"
     }
   ]
 }

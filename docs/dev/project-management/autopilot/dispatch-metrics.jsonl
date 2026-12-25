@@ -134,3 +134,5 @@
 {"id":"da4a740b","kind":"carl","task":"review-20261225-00032-c2","queued_at":1798157543,"detail":"retry of 3570d8c2"}
 {"id":"da4a740b","ended_at":1798157562,"elapsed_s":19,"outcome":"error","detail":"retry: exit 1"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798157688,"phase":"build","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798157700,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798158254,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
