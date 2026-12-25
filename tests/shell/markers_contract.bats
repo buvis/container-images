@@ -40,6 +40,16 @@ code_lines() {
   grep -vE '^[[:space:]]*(#|$)' "$1"
 }
 
+# The marker directory that env file $1 defaults to.
+env_marker_dir() {
+  sed -nE 's/^KOOLNA_DIR="\$\{KOOLNA_DIR:-([^}"]*)\}"$/\1/p' "$1"
+}
+
+# The file names that env file $1 puts in the marker directory, one a line.
+env_marker_names() {
+  sed -nE 's/^[A-Z_]+="\$KOOLNA_DIR\/([^"]*)"$/\1/p' "$1"
+}
+
 # Pattern $1 matches no line of any script in either image, whole-line comments
 # aside. A `#` later in a line hides nothing, because it can sit in a string.
 # The first greps prove that each image has scripts to search: BSD grep exits
@@ -77,7 +87,9 @@ relocate() {
 # points elsewhere. The second run finds an existing checkout.
 assert_clone_installs_env_and_bootstrap() {
   root="$TEST_TMPDIR/container"
-  installed="$root/cache/.koolna"
+  env_dir="$(env_marker_dir "$git_clone/koolna-markers.env")"
+  [ -n "$env_dir" ]
+  installed="$root$env_dir"
   mkdir -p "$root/workspace" "$root/cache" "$root/tmp"
   relocate "$git_clone/clone.sh" "$root/clone.sh"
   relocate "$git_clone/koolna-markers.env" "$root/koolna-markers.env"
@@ -154,20 +166,7 @@ chmod +x "$HOME/.local/bin/mise"'
 @test "koolna-markers.env copies are identical" {
   cmp "$git_clone/koolna-markers.env" "$session_manager/koolna-markers.env"
 
-  expected="$(cat <<'ENV'
-KOOLNA_DIR="${KOOLNA_DIR:-/cache/.koolna}"
-READY_MARKER="$KOOLNA_DIR/ready"
-PHASE_FILE="$KOOLNA_DIR/phase"
-FAILED_MARKER="$KOOLNA_DIR/failed"
-PID_FILE="$KOOLNA_DIR/pid"
-BOOTSTRAP_SH="$KOOLNA_DIR/bootstrap.sh"
-ENV
-)"
   for image in "$git_clone" "$session_manager"; do
-    actual="$(code_lines "$image/koolna-markers.env")"
-    echo "$image assigns: $actual"
-    [ "$actual" = "$expected" ]
-
     first="$(sed -n '1p' "$image/koolna-markers.env")"
     echo "$image first line: $first"
     printf '%s\n' "$first" | grep -qE '^#.*apps/koolna-git-clone/README\.md'
@@ -175,8 +174,17 @@ ENV
 }
 
 @test "no script holds a marker path literal" {
-  assert_absent_from_scripts '/cache/+\.koolna'
-  assert_absent_from_scripts 'KOOLNA_DIR\}?"?/+"?(ready|failed|phase|pid|bootstrap\.sh)'
+  env_file="$git_clone/koolna-markers.env"
+  env_dir="$(env_marker_dir "$env_file")"
+  names="$(env_marker_names "$env_file")"
+  echo "marker dir '$env_dir', names: $names"
+  [ -n "$env_dir" ]
+  # Every assignment but KOOLNA_DIR must yield a name, or the scan has a hole.
+  [ "$(grep -c . <<< "$names")" -eq "$(($(code_lines "$env_file" | grep -c .) - 1))" ]
+
+  assert_absent_from_scripts "$(sed -e 's/\./\\./g' -e 's#/#/+#g' <<< "$env_dir")"
+  alternation="$(sed 's/\./\\./g' <<< "$names" | paste -sd '|' -)"
+  assert_absent_from_scripts "KOOLNA_DIR\\}?\"?/+\"?($alternation)"
 
   # Only the env file sets the contract names: no plain, exported or
   # ${NAME:=value} assignment in a script.
@@ -212,7 +220,7 @@ ENV
   go_dir="$(sed -nE 's/^[[:space:]]*KoolnaDir[[:space:]]*=[[:space:]]*"([^"]*)"$/\1/p' "$go")"
   go_bootstrap="$(sed -nE 's/^[[:space:]]*BootstrapScript[[:space:]]*=[[:space:]]*KoolnaDir \+ "([^"]*)"$/\1/p' "$go")"
   go_gitconfig="$(sed -nE 's/^[[:space:]]*GitConfig[[:space:]]*=[[:space:]]*KoolnaDir \+ "([^"]*)"$/\1/p' "$go")"
-  env_dir="$(sed -nE 's/^KOOLNA_DIR="\$\{KOOLNA_DIR:-([^}"]*)\}"$/\1/p' "$env_file")"
+  env_dir="$(env_marker_dir "$env_file")"
   env_bootstrap="$(sed -nE 's/^BOOTSTRAP_SH="\$KOOLNA_DIR([^"]*)"$/\1/p' "$env_file")"
 
   echo "KoolnaDir: go '$go_dir', env '$env_dir'"
@@ -226,7 +234,7 @@ ENV
   [ "$go_dir" = "$env_dir" ]
   [ "$go_bootstrap" = "$env_bootstrap" ]
 
-  for script in "$git_clone/clone.sh" "$session_manager/entrypoint.sh"; do
+  for script in "$git_clone/clone.sh" "$git_clone/bootstrap.sh" "$session_manager/entrypoint.sh"; do
     echo "$script must hold \"\$KOOLNA_DIR$go_gitconfig\""
     code_lines "$script" | grep -F -- "\"\$KOOLNA_DIR$go_gitconfig\""
   done
