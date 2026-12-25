@@ -5,8 +5,13 @@ load lib/common
 export BATS_TEST_TIMEOUT=60
 
 setup() {
+  setup_isolated_dirs
   git_clone="$REPO_ROOT/apps/koolna-git-clone"
   session_manager="$REPO_ROOT/apps/koolna-session-manager"
+}
+
+teardown() {
+  teardown_isolated_dirs
 }
 
 # Number of the first line of file $1 that equals $2, ignoring indentation.
@@ -28,16 +33,74 @@ assert_line_order() {
   [ "$earlier" -lt "$later" ]
 }
 
-# Pattern $1 matches no line of any script in either image. The first greps
-# prove that each image has scripts to search: BSD grep exits 1, not 2, on a
-# missing directory.
+# Lines of file $1 that are neither blank nor a whole-line comment.
+code_lines() {
+  grep -vE '^[[:space:]]*(#|$)' "$1"
+}
+
+# Pattern $1 matches no line of any script in either image, whole-line comments
+# aside. A `#` later in a line hides nothing, because it can sit in a string.
+# The first greps prove that each image has scripts to search: BSD grep exits
+# 1, not 2, on a missing directory.
 assert_absent_from_scripts() {
   grep -rqE --include='*.sh' -- '^' "$git_clone" || return 1
   grep -rqE --include='*.sh' -- '^' "$session_manager" || return 1
-  run grep -rnE --include='*.sh' -- "$1" "$git_clone" "$session_manager"
+  code="$(grep -rnE --include='*.sh' -- '^' "$git_clone" "$session_manager" \
+    | grep -vE '^[^:]*:[0-9]+:[[:space:]]*#')" || return 1
+  run grep -E -- "$1" <<< "$code"
   echo "grep status $status for $1"
   echo "$output"
   [ "$status" -eq 1 ]
+}
+
+# Dockerfile $1 copies the env file in its last stage, the one that ships.
+assert_final_stage_ships_env() {
+  echo "last stage of $1 must copy koolna-markers.env"
+  awk '
+    toupper($1) == "FROM" { shipped = 0 }
+    $0 == "COPY koolna-markers.env /koolna-markers.env" { shipped = 1 }
+    END { exit !shipped }
+  ' "$1"
+}
+
+# Copy file $1 to $2 with its absolute container paths moved below $root.
+relocate() {
+  sed -E "s#(^|[[:space:]\"'=-])/(workspace|cache|tmp|koolna-markers\.env|bootstrap\.sh)#\1$root/\2#g" \
+    "$1" > "$2"
+}
+
+# Run clone.sh with its container paths below a temp root and assert that it
+# installs both files in the default marker directory. That directory does not
+# exist beforehand, and the inherited KOOLNA_DIR (set by setup_isolated_dirs)
+# points elsewhere. The second run finds an existing checkout.
+assert_clone_installs_env_and_bootstrap() {
+  root="$TEST_TMPDIR/container"
+  installed="$root/cache/.koolna"
+  mkdir -p "$root/workspace" "$root/cache" "$root/tmp"
+  relocate "$git_clone/clone.sh" "$root/clone.sh"
+  relocate "$git_clone/koolna-markers.env" "$root/koolna-markers.env"
+  cp "$git_clone/bootstrap.sh" "$root/bootstrap.sh"
+
+  use_stubs
+  install_stub chown 'exit 0'
+  install_stub git 'if [ "$1" = clone ]; then mkdir -p "$3/.git"; fi'
+  # bootstrap.sh must never be installed without the env file it needs.
+  install_stub cp "case \"\$*\" in
+  *' $installed/bootstrap.sh')
+    [ -f '$installed/koolna-markers.env' ] || { echo 'bootstrap.sh copied first' >&2; exit 1; } ;;
+esac
+exec /bin/cp \"\$@\""
+
+  for checkout in fresh existing; do
+    rm -rf "$installed"
+    run env REPO_URL=https://example.com/repo.git REPO_BRANCH=master sh "$root/clone.sh"
+    echo "clone.sh, $checkout checkout: status $status, $output"
+    [ "$status" -eq 0 ]
+    cmp "$root/koolna-markers.env" "$installed/koolna-markers.env"
+    cmp "$root/bootstrap.sh" "$installed/bootstrap.sh"
+    [ -x "$installed/bootstrap.sh" ]
+    [ -d "$root/workspace/.git" ]
+  done
 }
 
 @test "koolna-markers.env copies are identical" {
@@ -53,7 +116,7 @@ BOOTSTRAP_SH="$KOOLNA_DIR/bootstrap.sh"
 ENV
 )"
   for image in "$git_clone" "$session_manager"; do
-    actual="$(grep -vE '^[[:space:]]*(#|$)' "$image/koolna-markers.env")"
+    actual="$(code_lines "$image/koolna-markers.env")"
     echo "$image assigns: $actual"
     [ "$actual" = "$expected" ]
 
@@ -64,21 +127,32 @@ ENV
 }
 
 @test "no script holds a marker path literal" {
-  assert_absent_from_scripts '^[^#]*/cache/\.koolna'
-  assert_absent_from_scripts '^[^#]*KOOLNA_DIR\}?/(ready|failed|phase|pid|bootstrap\.sh)'
+  assert_absent_from_scripts '/cache/+\.koolna'
+  assert_absent_from_scripts 'KOOLNA_DIR\}?"?/+"?(ready|failed|phase|pid|bootstrap\.sh)'
+
+  # Only the env file sets the contract names: no plain, exported or
+  # ${NAME:=value} assignment in a script.
+  assert_absent_from_scripts \
+    '(^|[^A-Za-z0-9_])(KOOLNA_DIR|READY_MARKER|PHASE_FILE|FAILED_MARKER|PID_FILE|BOOTSTRAP_SH):?='
 }
 
 @test "both images ship and load the env file" {
-  for image in "$git_clone" "$session_manager"; do
-    grep -nxF 'COPY koolna-markers.env /koolna-markers.env' "$image/Dockerfile"
-  done
+  assert_final_stage_ships_env "$git_clone/Dockerfile"
+  assert_final_stage_ships_env "$session_manager/Dockerfile"
 
-  assert_line_order "$git_clone/clone.sh" 'unset KOOLNA_DIR' '. /koolna-markers.env'
-  assert_line_order "$session_manager/entrypoint.sh" 'unset KOOLNA_DIR' '. /koolna-markers.env'
+  # entrypoint.sh cannot run here, so pin its first commands: nothing can use a
+  # marker name, exit or branch before the env file is loaded.
+  opening="$(code_lines "$session_manager/entrypoint.sh" | sed -n '1,3p')"
+  echo "entrypoint.sh opens with: $opening"
+  [ "$opening" = "$(printf '%s\n' 'set -eu' 'unset KOOLNA_DIR' '. /koolna-markers.env')" ]
+  code_lines "$session_manager/entrypoint.sh" | grep -E '\$\{?PID_FILE([^A-Za-z0-9_]|$)'
+  assert_absent_from_scripts 'KOOLNA_PID_FILE'
 
   line_of "$git_clone/bootstrap.sh" '. "$(dirname "$0")/koolna-markers.env"'
 
+  assert_line_order "$git_clone/clone.sh" 'unset KOOLNA_DIR' '. /koolna-markers.env'
   assert_line_order "$git_clone/clone.sh" \
     'cp /koolna-markers.env "$KOOLNA_DIR/koolna-markers.env"' \
     'cp /bootstrap.sh "$BOOTSTRAP_SH"'
+  assert_clone_installs_env_and_bootstrap
 }
