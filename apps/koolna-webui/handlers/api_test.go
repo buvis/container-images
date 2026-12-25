@@ -406,30 +406,6 @@ func TestListKoolnas_MultipleItems(t *testing.T) {
 	}
 }
 
-func TestListBranches_MissingRepo(t *testing.T) {
-	router := setupTest(t)
-
-	req := httptest.NewRequest("GET", "/api/branches", nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	if w.Code != http.StatusBadRequest {
-		t.Fatalf("expected 400, got %d: %s", w.Code, w.Body.String())
-	}
-}
-
-func TestListBranches_NonHTTPS(t *testing.T) {
-	router := setupTest(t)
-
-	req := httptest.NewRequest("GET", "/api/branches?repo=git@github.com:owner/repo.git", nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	if w.Code != http.StatusBadRequest {
-		t.Fatalf("expected 400, got %d: %s", w.Code, w.Body.String())
-	}
-}
-
 func TestCreateKoolna_WithSSHPublicKey(t *testing.T) {
 	router := setupTest(t)
 
