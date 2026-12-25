@@ -285,3 +285,32 @@
 {"id":"0e37049c","kind":"tess","task":"3","queued_at":1798229561,"prompt_bytes":34138}
 {"id":"26192a67","kind":"devon","task":"3","queued_at":1798229720,"prompt_bytes":2069}
 {"id":"26192a67","ended_at":1798229939,"elapsed_s":219,"outcome":"ok","detail":null}
+{"id":"41da9a18","kind":"ivan","task":"3","queued_at":1798230049,"prompt_bytes":22289}
+{"id":"6d00357c","kind":"deslop","task":"3","queued_at":1798230156,"prompt_bytes":2237}
+{"id":"6d00357c","ended_at":1798230170,"elapsed_s":14,"outcome":"ok","detail":null}
+{"id":"d56b0220","kind":"pat","task":"3","queued_at":1798230188,"prompt_bytes":26973}
+{"id":"c27a9371","kind":"tess","task":"4","queued_at":1798230230,"prompt_bytes":33695}
+{"id":"28e7a9c6","kind":"ivan","task":"4","queued_at":1798230321,"prompt_bytes":8967}
+{"id":"4e191008","kind":"ivan","task":"4","queued_at":1798230375,"prompt_bytes":6725}
+{"id":"9740e24f","kind":"pat","task":"4","queued_at":1798230402,"prompt_bytes":15542}
+{"id":"31a34284","kind":"tess","task":"5","queued_at":1798230442,"prompt_bytes":27849}
+{"id":"8f8d79ca","kind":"ivan","task":"5","queued_at":1798230520,"prompt_bytes":9531}
+{"id":"740e212b","kind":"ivan","task":"5","queued_at":1798230558,"prompt_bytes":6633}
+{"id":"46bcc64f","kind":"pat","task":"5","queued_at":1798230574,"prompt_bytes":19177}
+{"id":"4904ba00","kind":"ivan","task":"6","queued_at":1798230614,"prompt_bytes":7127}
+{"id":"4130da4f","kind":"ivan","task":"3","queued_at":1798230704,"prompt_bytes":7368}
+{"id":"d206c436","ended_at":1798230848,"elapsed_s":46,"outcome":"ok","detail":"closed-by: commit ca447c32d5aa427df9fda117d594d73b9afa9df2"}
+{"id":"0e37049c","ended_at":1798230848,"elapsed_s":1229,"outcome":"ok","detail":"closed-by: commit eacd4058872669ef61bc6ad19981a47cff1cda73"}
+{"id":"41da9a18","ended_at":1798230848,"elapsed_s":741,"outcome":"ok","detail":"closed-by: commit eacd4058872669ef61bc6ad19981a47cff1cda73"}
+{"id":"c27a9371","ended_at":1798230848,"elapsed_s":170,"outcome":"ok","detail":"closed-by: commit 48303109beb361ec656b7ca897a6e69ab61e9911"}
+{"id":"28e7a9c6","ended_at":1798230848,"elapsed_s":79,"outcome":"ok","detail":"closed-by: commit 48303109beb361ec656b7ca897a6e69ab61e9911"}
+{"id":"4e191008","ended_at":1798230848,"elapsed_s":25,"outcome":"ok","detail":"closed-by: commit 48303109beb361ec656b7ca897a6e69ab61e9911"}
+{"id":"31a34284","ended_at":1798230848,"elapsed_s":129,"outcome":"ok","detail":"closed-by: commit fd529343ad87a5c3a22372e0d83e9f2fcef467b3"}
+{"id":"8f8d79ca","ended_at":1798230848,"elapsed_s":51,"outcome":"ok","detail":"closed-by: commit fd529343ad87a5c3a22372e0d83e9f2fcef467b3"}
+{"id":"740e212b","ended_at":1798230848,"elapsed_s":13,"outcome":"ok","detail":"closed-by: commit fd529343ad87a5c3a22372e0d83e9f2fcef467b3"}
+{"id":"4904ba00","ended_at":1798230848,"elapsed_s":16,"outcome":"ok","detail":"closed-by: commit c1ff91f15c9ae89985d8720e9c41f4d0a992ae0b"}
+{"id":"4130da4f","ended_at":1798230848,"elapsed_s":86,"outcome":"ok","detail":"closed-by: commit eacd4058872669ef61bc6ad19981a47cff1cda73"}
+{"id":"d56b0220","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"9740e24f","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"46bcc64f","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798230848,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
