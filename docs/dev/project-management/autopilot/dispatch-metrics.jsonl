@@ -248,3 +248,15 @@
 {"id":"e5714485","ended_at":1798228007,"elapsed_s":714,"outcome":"ok","detail":null}
 {"id":"a13b462c","ended_at":1798228007,"elapsed_s":99,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798228023,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798228042,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"id":"3dcad039","kind":"pat","task":"6","queued_at":1798228133,"prompt_bytes":11188}
+{"id":"3dcad039","ended_at":1798228158,"elapsed_s":25,"outcome":"ok","detail":null}
+{"id":"0ce95aab","kind":"tess","task":"7","queued_at":1798228193,"prompt_bytes":10980}
+{"id":"0ce95aab","ended_at":1798228253,"elapsed_s":60,"outcome":"ok","detail":null}
+{"id":"14567d98","kind":"ivan","task":"7","queued_at":1798228263,"prompt_bytes":11090}
+{"id":"14567d98","ended_at":1798228310,"elapsed_s":47,"outcome":"ok","detail":null}
+{"id":"15876e52","kind":"pat","task":"7","queued_at":1798228324,"prompt_bytes":15804}
+{"id":"15876e52","ended_at":1798228343,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"2e0fcf50","kind":"pat","task":"8","queued_at":1798228383,"prompt_bytes":7721}
+{"id":"2e0fcf50","ended_at":1798228398,"elapsed_s":15,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798228433,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}

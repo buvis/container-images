@@ -24,3 +24,9 @@
 
 - Ivan: the wording of the `### Fixed` bullet is free.
 - Tess: the socket is wired through `onmessage`; binary frames got no new test.
+
+## 7: Branch loader that applies only the latest listing (PRD 00035 rework)
+
+- Tess: a valid load does not clear the branches before the listing returns.
+- Ivan: `useCallback` stays around `fetchBranches`.
+- Not tested: the form's blur wiring (vitest has no DOM).
