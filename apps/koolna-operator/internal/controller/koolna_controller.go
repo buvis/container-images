@@ -447,53 +447,42 @@ func (r *KoolnaReconciler) reconcileCachePVC(ctx context.Context, koolna *koolna
 }
 
 func (r *KoolnaReconciler) reconcileService(ctx context.Context, koolna *koolnav1alpha1.Koolna) (*corev1.Service, error) {
-	svcName := koolna.Name
-	svc := &corev1.Service{}
-
-	err := r.Get(ctx, types.NamespacedName{Name: svcName, Namespace: koolna.Namespace}, svc)
-	if err == nil {
-		return svc, nil
-	}
-
-	if !apierrors.IsNotFound(err) {
-		return nil, err
-	}
-
-	svc = &corev1.Service{
+	svc := &corev1.Service{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      svcName,
+			Name:      koolna.Name,
 			Namespace: koolna.Namespace,
-			Labels: map[string]string{
-				"koolna.buvis.net/name": koolna.Name,
-			},
-		},
-		Spec: corev1.ServiceSpec{
-			Type: corev1.ServiceTypeClusterIP,
-			Selector: map[string]string{
-				"koolna.buvis.net/name": koolna.Name,
-			},
-			Ports: []corev1.ServicePort{
-				{
-					Name:       "http",
-					Port:       3000,
-					TargetPort: intstr.FromInt(3000),
-					Protocol:   corev1.ProtocolTCP,
-				},
-				{
-					Name:       "ssh",
-					Port:       2222,
-					TargetPort: intstr.FromInt(2222),
-					Protocol:   corev1.ProtocolTCP,
-				},
-			},
 		},
 	}
 
-	if err := controllerutil.SetControllerReference(koolna, svc, r.Scheme); err != nil {
-		return nil, err
-	}
-
-	if err := r.Create(ctx, svc); err != nil {
+	_, err := controllerutil.CreateOrUpdate(ctx, r.Client, svc, func() error {
+		if svc.ResourceVersion != "" && !metav1.IsControlledBy(svc, koolna) {
+			return fmt.Errorf("service %q exists and is not controlled by this Koolna", svc.Name)
+		}
+		if svc.Labels == nil {
+			svc.Labels = map[string]string{}
+		}
+		svc.Labels["koolna.buvis.net/name"] = koolna.Name
+		svc.Spec.Type = corev1.ServiceTypeClusterIP
+		svc.Spec.Selector = map[string]string{
+			"koolna.buvis.net/name": koolna.Name,
+		}
+		svc.Spec.Ports = []corev1.ServicePort{
+			{
+				Name:       "http",
+				Port:       3000,
+				TargetPort: intstr.FromInt(3000),
+				Protocol:   corev1.ProtocolTCP,
+			},
+			{
+				Name:       "ssh",
+				Port:       2222,
+				TargetPort: intstr.FromInt(2222),
+				Protocol:   corev1.ProtocolTCP,
+			},
+		}
+		return controllerutil.SetControllerReference(koolna, svc, r.Scheme)
+	})
+	if err != nil {
 		return nil, err
 	}
 
