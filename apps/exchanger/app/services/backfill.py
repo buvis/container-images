@@ -199,6 +199,11 @@ class BackfillService:
         # Fetch and store one symbol at a time
         results: dict[str, int] = {}
         failures: list[str] = []
+
+        def save_checkpoint(i: int) -> None:
+            self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": -1 if failures else i - 1, "length": length})
+            self._db.commit()
+
         for i, provider_sym in enumerate(source_symbols[start_idx:], start_idx + 1):
             if on_progress:
                 pct = int((completed_units / total_units) * 100) if total_units > 0 else 0
@@ -230,22 +235,19 @@ class BackfillService:
             except Exception as e:
                 logger.error("failed to fetch %s from %s: %s", provider_sym, provider, e)
                 failures.append(provider_sym)
-                self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": -1 if failures else i - 1, "length": length})
-                self._db.commit()
+                save_checkpoint(i)
                 continue
 
             if not history or provider_sym not in history or not history[provider_sym]:
                 logger.debug("no history returned for %s from %s", provider_sym, provider)
                 # Still save checkpoint
-                self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": -1 if failures else i - 1, "length": length})
-                self._db.commit()
+                save_checkpoint(i)
                 continue
 
             logger.debug("received history for %s", provider_sym)
 
             # Save checkpoint after each symbol
-            self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": -1 if failures else i - 1, "length": length})
-            self._db.commit()
+            save_checkpoint(i)
             results[f"{provider}:{provider_sym}"] = count
             logger.debug("stored %d rates for %s:%s", count, provider, provider_sym)
 

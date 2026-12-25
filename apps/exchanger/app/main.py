@@ -234,7 +234,8 @@ class Application:
                 else:
                     # Use checkpoint length if resuming, otherwise auto_backfill_days
                     checkpoint = self.db.get_backfill_checkpoint(provider)
-                    length = checkpoint.get("length", self.settings.auto_backfill_days) if checkpoint else self.settings.auto_backfill_days
+                    resuming = checkpoint and checkpoint.get("last_symbol_idx", -1) >= 0
+                    length = checkpoint.get("length", self.settings.auto_backfill_days) if resuming else self.settings.auto_backfill_days
                     self.start_backfill_if_idle(provider, symbols, length, retry_on_failure=True)
 
         def scheduled_task() -> None:

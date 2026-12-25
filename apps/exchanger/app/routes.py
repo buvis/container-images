@@ -2,6 +2,7 @@ import asyncio
 import gzip
 import json
 import logging
+import os
 import re
 import secrets
 from datetime import date, datetime, timedelta
@@ -612,8 +613,14 @@ def create_router(
         filename = _backup_filename(timestamp)
         backup_path = backup_dir / filename
 
-        with gzip.open(backup_path, "wt", encoding="utf-8") as f:
-            json.dump(backup_data, f)
+        # Write aside and rename, so an interrupted write never appears as a backup
+        temporary_path = backup_dir / f".{filename}.{secrets.token_hex(8)}.tmp"
+        try:
+            with gzip.open(temporary_path, "wt", encoding="utf-8") as f:
+                json.dump(backup_data, f)
+            os.replace(temporary_path, backup_path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
 
         # Prune only names the app writes itself; they sort by timestamp
         ours = sorted(
