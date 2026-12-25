@@ -24,6 +24,8 @@ brew install bats-core
 | `lib/credentials.bash` | setup, stubs and helpers shared by the credential tests |
 | `wait_for_bootstrap.bats` | `apps/koolna-session-manager/lib.sh:wait_for_bootstrap` polling and FAILED-marker handling |
 | `markers_contract.bats` | the bootstrap marker contract: both `koolna-markers.env` copies, `markers.go`, their loading by the scripts, and writer/reader agreement between `bootstrap.sh` and `lib.sh` |
+| `koolna_attach.bats` | `apps/koolna-session-manager/koolna-attach.sh`: attach to or recreate the `web-remote` tmux session |
+| `renovate.bats` | dependency bot config: Dependabot owns the frontends' npm updates, Renovate holds Postgres majors |
 | `lib/common.bash` | shared setup helpers (isolated tmpdirs, PATH stubs) |
 
 ## Test mode hooks
