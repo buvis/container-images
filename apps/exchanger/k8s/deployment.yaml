@@ -24,6 +24,9 @@ spec:
               value: /data/exchanger.db
             - name: LOG_LEVEL
               value: INFO
+            # TZ: Europe/Prague - backfill slots fire at local time
+            - name: TZ
+              value: Europe/Prague
           envFrom:
             - secretRef:
                 name: exchanger-secrets

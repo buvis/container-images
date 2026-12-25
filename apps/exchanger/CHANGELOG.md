@@ -10,6 +10,7 @@
 ### Changed
 
 - **exchanger**: migrate the frontend to SvelteKit 3 (with adapter-static 4, svelte 5.57, vite 8.3): config moves from `svelte.config.js` into `sveltekit()` in `vite.config.ts`, `$lib` becomes the `#lib` subpath import, `$app/stores` becomes `$app/state` (the legacy-mode admin page wraps `page.url` with `toStore` so its tabs stay reactive), and `$app/environment` becomes `$app/env`
+- **exchanger**: the Kubernetes deployment sets `TZ=Europe/Prague`, so backfill slots fire at local time instead of UTC
 
 ### Fixed
 
