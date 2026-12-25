@@ -67,6 +67,30 @@ def test_partial_failure_schedules_retry(application: Application) -> None:
     assert [delay for delay, _ in application.scheduler.once] == [BACKFILL_RETRY_INITIAL_SECONDS]
 
 
+@pytest.mark.parametrize(
+    "outcome",
+    [({"fcs:EURUSD": 5}, ["BTCUSD"]), ({}, ["EURUSD", "BTCUSD"])],
+    ids=["partial_failure", "all_failed"],
+)
+def test_run_with_failures_is_not_marked_done(
+    application: Application, outcome: tuple[dict[str, int], list[str]]
+) -> None:
+    application.backfill_service.backfill = Mock(return_value=outcome)
+
+    run_backfill_and_wait(application)
+
+    assert application.db.get_backfill_done_at("fcs") is None
+
+
+def test_run_without_failures_is_marked_done_for_its_provider_only(application: Application) -> None:
+    application.backfill_service.backfill = Mock(return_value=({"fcs:EURUSD": 5}, []))
+
+    run_backfill_and_wait(application)
+
+    assert application.db.get_backfill_done_at("fcs") is not None
+    assert application.db.get_backfill_done_at("cnb") is None
+
+
 def test_success_resets_retry_delay(application: Application) -> None:
     application.backfill_service.backfill = Mock(side_effect=ConnectionError("network down"))
     run_backfill_and_wait(application)
