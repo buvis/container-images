@@ -401,3 +401,11 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798236399,"phase":"done","prd":"00037-koolna-marker-contract-single-source-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798236416,"phase":"done","prd":"00037-koolna-marker-contract-single-source-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798236449,"phase":"build","prd":""}
+{"kind":"handoff","site":"build","edge":"resume","at":1798236454,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"id":"2bb3716f","kind":"ivan","task":"1","queued_at":1798236930,"prompt_bytes":20434}
+{"id":"2bb3716f","ended_at":1798237066,"elapsed_s":136,"outcome":"ok","detail":null}
+{"id":"5cb0657d","kind":"deslop","task":"1","queued_at":1798237116,"prompt_bytes":12350}
+{"id":"5cb0657d","ended_at":1798237136,"elapsed_s":20,"outcome":"ok","detail":null}
+{"id":"e46244b2","kind":"pat","task":"1","queued_at":1798237143,"prompt_bytes":88043}
+{"id":"e46244b2","ended_at":1798237160,"elapsed_s":17,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798237219,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
