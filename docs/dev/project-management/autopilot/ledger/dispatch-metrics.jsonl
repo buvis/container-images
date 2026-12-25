@@ -260,3 +260,13 @@
 {"id":"2e0fcf50","kind":"pat","task":"8","queued_at":1798228383,"prompt_bytes":7721}
 {"id":"2e0fcf50","ended_at":1798228398,"elapsed_s":15,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798228433,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798228449,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"id":"1b8d0085","kind":"bob","task":"review-00035-c2","queued_at":1798228483,"prompt_bytes":37604}
+{"id":"f548b956","kind":"carl","task":"review-00035-c2","queued_at":1798228483,"prompt_bytes":30946}
+{"id":"1b8d0085","ended_at":1798228589,"elapsed_s":106,"outcome":"ok","detail":null}
+{"id":"f548b956","ended_at":1798228590,"elapsed_s":107,"outcome":"error","detail":"exit 1"}
+{"id":"82fb09b6","kind":"carl","task":"review-00035-c2","queued_at":1798228591,"detail":"retry of f548b956"}
+{"id":"82fb09b6","ended_at":1798228598,"elapsed_s":7,"outcome":"error","detail":"retry: exit 1"}
+{"id":"1b8d0085","ended_at":1798228644,"elapsed_s":161,"outcome":"ok","detail":null}
+{"id":"82fb09b6","ended_at":1798228644,"elapsed_s":53,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798228654,"phase":"done","prd":"00035-webui-exec-surface-hardening-v1.md"}

@@ -174,5 +174,69 @@
     "issue": "NetworkPolicy enforcement depends on the network plugin and the controller labels of the cluster.",
     "file": "apps/koolna-webui/deploy/networkpolicy.yaml:12",
     "reason": "single-voice; accepted risk in the PRD."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Prior R3 remains partly open. The loader tests call `load` directly, so removing the token-field blur callback leaves every test green. Add a form-level test that blurs the token field and checks the second listing receives the trimmed token.",
+    "file": "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx:370",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The shared repository pattern accepts URLs containing user information that the handler now rejects. The form shows no validation error and silently clears suggestions. Reject user information before lookup and test that no request runs.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.ts:3",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new token matrix repeats every existing invalid-URL case against unchanged validation. Those additional cases pass before the fix and never check whether the typed token appears in the response. Restrict the matrix to the new user-information cases and assert both credential markers are absent.",
+    "file": "apps/koolna-webui/handlers/api_branches_test.go:219",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Ordinary success tests construct manually controlled promises and wait for timers unnecessarily. Use `mockResolvedValueOnce` for immediate results and reserve `nextListing` for tests that control completion order.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.test.ts:45",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "With a token the git env also gets GIT_CONFIG_NOSYSTEM=1 and GIT_CONFIG_GLOBAL=/dev/null; the spec adds only GIT_CONFIG_COUNT, KEY_0 and VALUE_0. So proxy, CA or insteadOf settings in system or global git config apply to anonymous listings but not to token listings.",
+    "file": "apps/koolna-webui/handlers/api.go:591",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Behavior beyond the spec: repo URLs with userinfo or an empty hostname are rejected (api.go:613), and GIT_DIR is stripped from the env (api.go:575). The default git call also adds Dir=\"/\", process-group kill and WaitDelay (api.go:65-69).",
+    "file": "apps/koolna-webui/handlers/api.go:613",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "New module not in the spec's repository structure: it drops stale listing responses and clears suggestions without sending a request when the repo URL fails a regex. The spec asks only that fetchBranches pass the typed token.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.ts:5",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm the extracted loader and its new test compile through the full frontend build with `npm --prefix apps/koolna-webui/frontend run build`.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.test.ts:1",
+    "reason": "Resolved in this cycle: the full frontend build ran in this session and exited 0."
   }
 ]
