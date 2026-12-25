@@ -1,4 +1,4 @@
-package controller
+package status
 
 import (
 	"testing"
@@ -128,9 +128,9 @@ func TestPhaseFromPodStatus_PullingImage(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := phaseFromPodStatus(tc.pod)
+			got := PhaseFromPodStatus(tc.pod)
 			if got != tc.want {
-				t.Errorf("phaseFromPodStatus: got %q, want %q", got, tc.want)
+				t.Errorf("PhaseFromPodStatus:got %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -202,15 +202,15 @@ func TestContainerIsPulling(t *testing.T) {
 // condition must be False with Reason=PullingImage and a static message
 // regardless of which container is currently pulling.
 func TestReadyConditionFor_PullingImage(t *testing.T) {
-	status, reason, message := readyConditionFor(koolnav1alpha1.KoolnaPhasePullingImage)
+	status, reason, message := ReadyConditionFor(koolnav1alpha1.KoolnaPhasePullingImage)
 
 	if status != metav1.ConditionFalse {
-		t.Errorf("readyConditionFor(PullingImage): status got %q, want %q", status, metav1.ConditionFalse)
+		t.Errorf("ReadyConditionFor(PullingImage): status got %q, want %q", status, metav1.ConditionFalse)
 	}
 	if reason != "PullingImage" {
-		t.Errorf("readyConditionFor(PullingImage): reason got %q, want %q", reason, "PullingImage")
+		t.Errorf("ReadyConditionFor(PullingImage): reason got %q, want %q", reason, "PullingImage")
 	}
 	if message != "kubelet is pulling the image" {
-		t.Errorf("readyConditionFor(PullingImage): message got %q, want %q", message, "kubelet is pulling the image")
+		t.Errorf("ReadyConditionFor(PullingImage): message got %q, want %q", message, "kubelet is pulling the image")
 	}
 }
