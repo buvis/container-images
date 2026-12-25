@@ -45,6 +45,8 @@ def _sanitize_error(e: Exception) -> str:
 # Strict pattern: YYYYMMDD_HHMMSS
 _TIMESTAMP_PATTERN = re.compile(r"^\d{8}_\d{6}$")
 
+BACKUP_KEEP = 30
+
 # Providers requiring API keys
 _PROVIDERS_REQUIRING_API_KEY = {"fcs": "PROVIDER_FCS_API_KEY"}
 
@@ -612,6 +614,14 @@ def create_router(
 
         with gzip.open(backup_path, "wt", encoding="utf-8") as f:
             json.dump(backup_data, f)
+
+        # Prune only names the app writes itself; they sort by timestamp
+        ours = sorted(
+            (f for f in backup_dir.glob("backup_*.json.gz") if _TIMESTAMP_PATTERN.match(_parse_backup_filename(f.name) or "")),
+            reverse=True,
+        )
+        for old in ours[BACKUP_KEEP:]:
+            old.unlink(missing_ok=True)
 
         logger.info("backup created: %s (%d rates, %d symbols, %d metadata, %d favorites)", filename, len(backup_data["rates"]), len(backup_data["symbols"]), len(backup_data["metadata"]), len(backup_data["favorites"]))
         return BackupResponse(

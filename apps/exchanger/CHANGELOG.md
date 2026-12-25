@@ -8,6 +8,7 @@
 - **exchanger**: support multiple daily backfill times via comma-separated AUTO_BACKFILL_TIME config
 - **exchanger**: a Kubernetes CronJob backs up the database daily at 02:30, and the data volume is labelled for off-volume Kopia snapshots
 - **exchanger**: optional `EXCHANGER_API_TOKEN` requires a bearer token on backfill, backup and restore (the dashboard buttons for these get 401 when it is set)
+- **exchanger**: only the newest 30 backups are kept, and the README describes how to restore after losing the data volume
 
 ### Changed
 
