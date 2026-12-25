@@ -16,7 +16,7 @@
 ### Security
 
 - **koolna-webui**: add a NetworkPolicy that limits ingress to the webui pod to the ingress-nginx controller in `kube-tools` on TCP 8080.
-- **koolna-webui**: list branches through `POST /api/branches` with an optional token that serves only that request. The endpoint no longer reads a Kubernetes Secret, and `GET /api/branches` is gone. The Create form sends the typed token, and lists branches again when you leave the token field; a slower, older listing no longer replaces a newer one. A repository URL that carries a user name or password is rejected.
+- **koolna-webui**: list branches through `POST /api/branches` with an optional token that serves only that request. The endpoint no longer reads a Kubernetes Secret, and `GET /api/branches` is gone. The Create form sends the typed token, and lists branches again when you leave the token field; a slower, older listing no longer replaces a newer one. A repository URL that carries a user name or password is rejected. An invalid repository URL clears the branch suggestions.
 
 ### Fixed
 
