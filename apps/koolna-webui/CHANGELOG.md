@@ -13,6 +13,10 @@
 - **koolna-webui**: replace Manager/Worker buttons with a single shell button and drop the session URL segment. Hard cut: bookmarks of the old `/terminal/{name}/manager` or `/terminal/{name}/worker` URLs no longer route to a working terminal.
 - **koolna-webui**: standardize the shell button to the same fixed-square dimensions (`h-11 w-11 sm:h-8 sm:w-8`) as the sibling pause/resume/mount/delete action buttons so glyph-only actions render with consistent geometry.
 
+### Security
+
+- **koolna-webui**: add a NetworkPolicy that limits ingress to the webui pod to the ingress-nginx controller in `kube-tools` on TCP 8080.
+
 ## 2026-04-11
 
 ### Removed
