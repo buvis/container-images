@@ -71,6 +71,8 @@ export class RawTerminal {
     ws.onmessage = (event: MessageEvent) => {
       if (event.data instanceof ArrayBuffer) {
         this.callbacks.onData(new Uint8Array(event.data));
+      } else if (typeof event.data === 'string') {
+        this.callbacks.onData(new TextEncoder().encode(event.data));
       }
     };
 
