@@ -1,4 +1,4 @@
-package controller
+package podspec
 
 import (
 	"strings"
@@ -12,7 +12,7 @@ import (
 )
 
 // testGitCloneImage and testSessionManagerImage are placeholder pinned
-// references used by buildPodSpec/buildGitCloneInitContainer in tests. The
+// references used by BuildPodSpec/BuildGitCloneInitContainer in tests. The
 // real defaults flow from the koolna-images ConfigMap at runtime. Digests
 // are padded to 64 hex chars so they match the CRD pattern and the runtime
 // validator's expected format.
@@ -20,7 +20,7 @@ const testGitCloneImage = "ghcr.io/buvis/koolna-git-clone:test@sha256:dead000000
 const testSessionManagerImage = "ghcr.io/buvis/koolna-session-manager:test@sha256:beef000000000000000000000000000000000000000000000000000000000000"
 
 // Test fixture string constants. Names mirror the literal values used by the
-// production buildPodSpec/buildGitCloneInitContainer code paths; centralising
+// production BuildPodSpec/BuildGitCloneInitContainer code paths; centralising
 // them here keeps assertions and fixtures in lockstep.
 const (
 	koolnaContainerName         = "koolna"
@@ -45,7 +45,7 @@ func minimalKoolna() *koolnav1alpha1.Koolna {
 
 func TestBuildPodSpec_WorkspaceMount(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	var wsFound, cacheFound bool
 	for _, c := range pod.Spec.Containers {
@@ -53,7 +53,7 @@ func TestBuildPodSpec_WorkspaceMount(t *testing.T) {
 			continue
 		}
 		for _, vm := range c.VolumeMounts {
-			if vm.MountPath == workspaceMountPath && vm.SubPath == workspaceVolumeName {
+			if vm.MountPath == workspaceMountPath && vm.SubPath == WorkspaceVolumeName {
 				wsFound = true
 			}
 			if vm.MountPath == "/cache" {
@@ -72,7 +72,7 @@ func TestBuildPodSpec_WorkspaceMount(t *testing.T) {
 
 func TestBuildPodSpec_WorkingDir(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, c := range pod.Spec.Containers {
 		if c.Name == koolnaContainerName {
@@ -87,7 +87,7 @@ func TestBuildPodSpec_WorkingDir(t *testing.T) {
 
 func TestBuildPodSpec_GitConfigGlobal(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, c := range pod.Spec.Containers {
 		if c.Name != koolnaContainerName {
@@ -109,7 +109,7 @@ func TestBuildPodSpec_GitConfigGlobal(t *testing.T) {
 
 func TestBuildPodSpec_MiseTrustedConfigPath(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	// Cache dirs (XDG_CACHE_HOME, MISE_CACHE_DIR, UV_CACHE_DIR) must NOT be
 	// pinned to /cache. Pinning them to the cache PVC puts the cache on a
@@ -145,7 +145,7 @@ func TestBuildPodSpec_MiseTrustedConfigPath(t *testing.T) {
 
 func TestBuildPodSpec_KoolnaRunsAsRequestedUser(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, c := range pod.Spec.Containers {
 		if c.Name != koolnaContainerName {
@@ -169,7 +169,7 @@ func TestBuildPodSpec_KoolnaRunAsUserHonorsSpec(t *testing.T) {
 	koolna := minimalKoolna()
 	custom := int64(2000)
 	koolna.Spec.RunAsUser = &custom
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, c := range pod.Spec.Containers {
 		if c.Name != koolnaContainerName {
@@ -185,7 +185,7 @@ func TestBuildPodSpec_KoolnaRunAsUserHonorsSpec(t *testing.T) {
 
 func TestBuildPodSpec_SidecarNoUserEnvVars(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	forbidden := []string{"KOOLNA_HOME", "KOOLNA_UID", "KOOLNA_USERNAME"}
 
@@ -207,7 +207,7 @@ func TestBuildPodSpec_SidecarNoUserEnvVars(t *testing.T) {
 
 func TestBuildPodSpec_SidecarStartupProbeAllowsSlowDotfiles(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, c := range pod.Spec.Containers {
 		if c.Name != sessionManagerContainerName {
@@ -254,11 +254,11 @@ func TestBuildPodSpec_SidecarStartupProbeAllowsSlowDotfiles(t *testing.T) {
 
 func TestBuildGitCloneInitContainer_WorkspaceMount(t *testing.T) {
 	koolna := minimalKoolna()
-	c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+	c := BuildGitCloneInitContainer(koolna, testGitCloneImage)
 
 	var found bool
 	for _, vm := range c.VolumeMounts {
-		if vm.MountPath == workspaceMountPath && vm.SubPath == workspaceVolumeName {
+		if vm.MountPath == workspaceMountPath && vm.SubPath == WorkspaceVolumeName {
 			found = true
 		}
 	}
@@ -269,7 +269,7 @@ func TestBuildGitCloneInitContainer_WorkspaceMount(t *testing.T) {
 
 func TestBuildGitCloneInitContainer_UsesKoolnaGitCloneImage(t *testing.T) {
 	koolna := minimalKoolna()
-	c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+	c := BuildGitCloneInitContainer(koolna, testGitCloneImage)
 
 	if !strings.HasPrefix(c.Image, "ghcr.io/buvis/koolna-git-clone") {
 		t.Errorf("init container image: got %q, want prefix ghcr.io/buvis/koolna-git-clone", c.Image)
@@ -281,7 +281,7 @@ func TestBuildGitCloneInitContainer_UsesKoolnaGitCloneImage(t *testing.T) {
 
 func TestBuildGitCloneInitContainer_RepoEnv(t *testing.T) {
 	koolna := minimalKoolna()
-	c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+	c := BuildGitCloneInitContainer(koolna, testGitCloneImage)
 
 	envByName := make(map[string]string, len(c.Env))
 	for _, e := range c.Env {
@@ -298,7 +298,7 @@ func TestBuildGitCloneInitContainer_RepoEnv(t *testing.T) {
 func TestBuildGitCloneInitContainer_WithGitSecret(t *testing.T) {
 	koolna := minimalKoolna()
 	koolna.Spec.GitSecretRef = "my-git-secret"
-	c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+	c := BuildGitCloneInitContainer(koolna, testGitCloneImage)
 
 	wanted := map[string]bool{"GIT_USERNAME": false, "GIT_TOKEN": false, "GIT_NAME": false, "GIT_EMAIL": false}
 	for _, e := range c.Env {
@@ -316,7 +316,7 @@ func TestBuildGitCloneInitContainer_WithGitSecret(t *testing.T) {
 func TestBuildGitCloneInitContainer_WithoutGitSecret(t *testing.T) {
 	koolna := minimalKoolna()
 	koolna.Spec.GitSecretRef = ""
-	c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+	c := BuildGitCloneInitContainer(koolna, testGitCloneImage)
 
 	for _, e := range c.Env {
 		switch e.Name {
@@ -326,21 +326,12 @@ func TestBuildGitCloneInitContainer_WithoutGitSecret(t *testing.T) {
 	}
 }
 
-func TestCachePVCName(t *testing.T) {
-	koolna := minimalKoolna()
-	got := cachePVCName(koolna)
-	want := "test-cache"
-	if got != want {
-		t.Errorf("cachePVCName: got %q, want %q", got, want)
-	}
-}
-
 func TestBuildPodSpec_CacheVolumeIsPVC(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, v := range pod.Spec.Volumes {
-		if v.Name != cacheVolumeName {
+		if v.Name != CacheVolumeName {
 			continue
 		}
 		if v.PersistentVolumeClaim == nil {
@@ -353,7 +344,7 @@ func TestBuildPodSpec_CacheVolumeIsPVC(t *testing.T) {
 
 func TestBuildPodSpec_CacheVolumeMount(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	containers := []string{koolnaContainerName, sessionManagerContainerName}
 	for _, name := range containers {
@@ -363,7 +354,7 @@ func TestBuildPodSpec_CacheVolumeMount(t *testing.T) {
 				continue
 			}
 			for _, vm := range c.VolumeMounts {
-				if vm.Name == cacheVolumeName && vm.MountPath == "/cache" {
+				if vm.Name == CacheVolumeName && vm.MountPath == "/cache" {
 					found = true
 				}
 			}
@@ -385,7 +376,7 @@ func containerByName(pod *corev1.Pod, name string) *corev1.Container {
 
 func TestBuildPodSpec_DefaultResources_Koolna(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	c := containerByName(pod, koolnaContainerName)
 	if c == nil {
@@ -407,7 +398,7 @@ func TestBuildPodSpec_DefaultResources_Koolna(t *testing.T) {
 
 func TestBuildPodSpec_DefaultResources_SessionManager(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	c := containerByName(pod, "session-manager")
 	if c == nil {
@@ -436,7 +427,7 @@ func TestBuildPodSpec_KoolnaCPULimitOverride_KeepsDefaultMemory(t *testing.T) {
 			},
 		},
 	}
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	c := containerByName(pod, koolnaContainerName)
 	if c == nil {
@@ -456,11 +447,11 @@ func TestBuildPodSpec_KoolnaCPULimitOverride_KeepsDefaultMemory(t *testing.T) {
 func TestBuildPodSpec_SSHPubkeyMount(t *testing.T) {
 	koolna := minimalKoolna()
 	koolna.Spec.SSHPublicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample test@example"
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	var vol *corev1.Volume
 	for i := range pod.Spec.Volumes {
-		if pod.Spec.Volumes[i].Name == sshPubkeyVolumeName {
+		if pod.Spec.Volumes[i].Name == SSHPubkeyVolumeName {
 			vol = &pod.Spec.Volumes[i]
 			break
 		}
@@ -484,7 +475,7 @@ func TestBuildPodSpec_SSHPubkeyMount(t *testing.T) {
 	}
 	var mount *corev1.VolumeMount
 	for i := range sm.VolumeMounts {
-		if sm.VolumeMounts[i].Name == sshPubkeyVolumeName {
+		if sm.VolumeMounts[i].Name == SSHPubkeyVolumeName {
 			mount = &sm.VolumeMounts[i]
 			break
 		}
@@ -510,16 +501,16 @@ func TestBuildPodSpec_SSHPubkeyMount(t *testing.T) {
 
 func TestBuildPodSpec_NoSSHPubkey_NoVolumeOrMount(t *testing.T) {
 	koolna := minimalKoolna()
-	pod := buildPodSpec(koolna, "test-workspace", "test-cache", dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, v := range pod.Spec.Volumes {
-		if v.Name == sshPubkeyVolumeName {
+		if v.Name == SSHPubkeyVolumeName {
 			t.Error("ssh-pubkey volume should not exist when sshPublicKey is empty")
 		}
 	}
 	for _, c := range pod.Spec.Containers {
 		for _, vm := range c.VolumeMounts {
-			if vm.Name == sshPubkeyVolumeName {
+			if vm.Name == SSHPubkeyVolumeName {
 				t.Errorf("container %q has ssh-pubkey mount but sshPublicKey is empty", c.Name)
 			}
 		}
@@ -529,10 +520,10 @@ func TestBuildPodSpec_NoSSHPubkey_NoVolumeOrMount(t *testing.T) {
 func TestBuildPodSpec_CacheVolumeClaimName(t *testing.T) {
 	koolna := minimalKoolna()
 	cacheName := "my-custom-cache"
-	pod := buildPodSpec(koolna, "test-workspace", cacheName, dotfilesConfig{}, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	pod := BuildPodSpec(koolna, "test-workspace", cacheName, DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 	for _, v := range pod.Spec.Volumes {
-		if v.Name != cacheVolumeName {
+		if v.Name != CacheVolumeName {
 			continue
 		}
 		if v.PersistentVolumeClaim == nil {

@@ -39,15 +39,11 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
-	"github.com/buvis/koolna-operator/internal/markers"
+	"github.com/buvis/koolna-operator/internal/podspec"
 	"github.com/buvis/koolna-operator/internal/status"
 )
 
-const (
-	finalizerName         = "koolna.buvis.net/finalizer"
-	sharedSecretName      = "koolna-credentials"
-	envDefaultsSecretName = "koolna-env-defaults"
-)
+const finalizerName = "koolna.buvis.net/finalizer"
 
 // KoolnaReconciler reconciles a Koolna object
 type KoolnaReconciler struct {
@@ -498,7 +494,7 @@ func (r *KoolnaReconciler) reconcileService(ctx context.Context, koolna *koolnav
 // is empty, any existing ConfigMap is deleted so the pod spec can drop the
 // volume mount without leaving stale cluster state.
 func (r *KoolnaReconciler) reconcileSSHConfigMap(ctx context.Context, koolna *koolnav1alpha1.Koolna) error {
-	name := sshConfigMapName(koolna)
+	name := podspec.SSHConfigMapName(koolna)
 	key := types.NamespacedName{Name: name, Namespace: koolna.Namespace}
 
 	if koolna.Spec.SSHPublicKey == "" {
@@ -564,7 +560,7 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 		return current, nil
 	}
 
-	pod := buildPodSpec(koolna, pvcName, cachePVCName, dotfilesConfigFromSpec(koolna.Spec), images)
+	pod := podspec.BuildPodSpec(koolna, pvcName, cachePVCName, podspec.DotfilesConfigFromSpec(koolna.Spec), images)
 	pod.Annotations = map[string]string{podInputHashAnnotation: hash}
 	if err := controllerutil.SetControllerReference(koolna, pod, r.Scheme); err != nil {
 		return nil, err
@@ -582,52 +578,11 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 	return pod, nil
 }
 
-const workspaceVolumeName = "workspace"
-const cacheVolumeName = "cache"
-const sshPubkeyVolumeName = "ssh-pubkey"
-
-// dotfilesMethod* mirrors the bounded set of values KoolnaSpec.DotfilesMethod
-// accepts. Kept as package constants so validation, envvar wiring, and error
-// messages cannot drift.
-const (
-	dotfilesMethodNone    = "none"
-	dotfilesMethodBareGit = "bare-git"
-	dotfilesMethodClone   = "clone"
-	dotfilesMethodCommand = "command"
-)
-
-type dotfilesConfig struct {
-	Repo    string
-	Method  string
-	BareDir string
-	Command string
-}
-
-func dotfilesConfigFromSpec(spec koolnav1alpha1.KoolnaSpec) dotfilesConfig {
-	repo := spec.DotfilesRepo
-	if repo != "" {
-		repo = resolveRepoURL(repo)
-	}
-	return dotfilesConfig{
-		Repo:    repo,
-		Method:  spec.DotfilesMethod,
-		BareDir: spec.DotfilesBareDir,
-		Command: spec.DotfilesCommand,
-	}
-}
-
 var (
 	validURLPattern    = regexp.MustCompile(`^https://[^/]+/.+$`)
 	validLegacyPattern = regexp.MustCompile(`^[\w.-]+/[\w.-]+$`)
 	validBranchPattern = regexp.MustCompile(`^[\w./-]+$`)
 )
-
-func resolveRepoURL(raw string) string {
-	if strings.HasPrefix(raw, "https://") {
-		return raw
-	}
-	return "https://github.com/" + raw
-}
 
 func validateSpec(spec koolnav1alpha1.KoolnaSpec) error {
 	if !validURLPattern.MatchString(spec.Repo) && !validLegacyPattern.MatchString(spec.Repo) {
@@ -640,396 +595,22 @@ func validateSpec(spec koolnav1alpha1.KoolnaSpec) error {
 		return fmt.Errorf("invalid dotfilesRepo format %q: use https://host/owner/repo or owner/repo", spec.DotfilesRepo)
 	}
 	switch spec.DotfilesMethod {
-	case "", dotfilesMethodNone:
-	case dotfilesMethodBareGit, dotfilesMethodClone:
+	case "", podspec.DotfilesMethodNone:
+	case podspec.DotfilesMethodBareGit, podspec.DotfilesMethodClone:
 		if spec.DotfilesRepo == "" {
 			return fmt.Errorf("dotfilesMethod %q requires dotfilesRepo", spec.DotfilesMethod)
 		}
-	case dotfilesMethodCommand:
+	case podspec.DotfilesMethodCommand:
 		if spec.DotfilesCommand == "" {
-			return fmt.Errorf("dotfilesMethod %q requires dotfilesCommand", dotfilesMethodCommand)
+			return fmt.Errorf("dotfilesMethod %q requires dotfilesCommand", podspec.DotfilesMethodCommand)
 		}
 	default:
-		return fmt.Errorf("invalid dotfilesMethod %q: must be %s, %s, %s, or %s", spec.DotfilesMethod, dotfilesMethodNone, dotfilesMethodBareGit, dotfilesMethodClone, dotfilesMethodCommand)
+		return fmt.Errorf("invalid dotfilesMethod %q: must be %s, %s, %s, or %s", spec.DotfilesMethod, podspec.DotfilesMethodNone, podspec.DotfilesMethodBareGit, podspec.DotfilesMethodClone, podspec.DotfilesMethodCommand)
 	}
 	if spec.SSHPublicKey != "" && strings.ContainsAny(spec.SSHPublicKey, "\n\r") {
 		return fmt.Errorf("invalid sshPublicKey: must not contain newlines")
 	}
 	return nil
-}
-
-// resolveRunAsUser returns the UID the koolna container should run as.
-// Defaults to 1000, which matches the buvis/koolna-* base images.
-func resolveRunAsUser(koolna *koolnav1alpha1.Koolna) int64 {
-	if koolna.Spec.RunAsUser != nil {
-		return *koolna.Spec.RunAsUser
-	}
-	return 1000
-}
-
-func buildGitCloneInitContainer(koolna *koolnav1alpha1.Koolna, image string) corev1.Container {
-	repoURL := resolveRepoURL(koolna.Spec.Repo)
-	uid := resolveRunAsUser(koolna)
-	uidStr := strconv.FormatInt(uid, 10)
-
-	env := []corev1.EnvVar{
-		{Name: "REPO_URL", Value: repoURL},
-		{Name: "REPO_BRANCH", Value: koolna.Spec.Branch},
-		{Name: "KOOLNA_UID", Value: uidStr},
-		{Name: "KOOLNA_GID", Value: uidStr},
-	}
-	env = append(env, buildGitCredentialEnvVars(koolna.Spec.GitSecretRef)...)
-
-	return corev1.Container{
-		Name:  "git-clone",
-		Image: image,
-		Env:   env,
-		VolumeMounts: []corev1.VolumeMount{
-			{
-				Name:      workspaceVolumeName,
-				MountPath: "/workspace",
-				SubPath:   "workspace",
-			},
-			{
-				Name:      cacheVolumeName,
-				MountPath: "/cache",
-			},
-		},
-	}
-}
-
-func buildDotfilesEnvVars(cfg dotfilesConfig) []corev1.EnvVar {
-	if cfg.Method == dotfilesMethodNone {
-		return nil
-	}
-	if cfg.Repo == "" && cfg.Command == "" {
-		return nil
-	}
-
-	method := cfg.Method
-	if method == "" {
-		if cfg.Command != "" {
-			method = dotfilesMethodCommand
-		} else {
-			method = dotfilesMethodClone
-		}
-	}
-
-	env := []corev1.EnvVar{
-		{Name: "DOTFILES_METHOD", Value: method},
-	}
-
-	if (method == dotfilesMethodBareGit || method == dotfilesMethodClone) && cfg.Repo != "" {
-		env = append(env, corev1.EnvVar{Name: "DOTFILES_REPO", Value: cfg.Repo})
-	}
-
-	if method == dotfilesMethodBareGit && cfg.BareDir != "" {
-		env = append(env, corev1.EnvVar{Name: "DOTFILES_BARE_DIR", Value: cfg.BareDir})
-	}
-
-	if cfg.Command != "" {
-		env = append(env, corev1.EnvVar{Name: "DOTFILES_COMMAND", Value: cfg.Command})
-	}
-
-	return env
-}
-
-func buildGitCredentialEnvVars(gitSecretRef string) []corev1.EnvVar {
-	if gitSecretRef == "" {
-		return nil
-	}
-	return []corev1.EnvVar{
-		{
-			Name: "GIT_USERNAME",
-			ValueFrom: &corev1.EnvVarSource{
-				SecretKeyRef: &corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{Name: gitSecretRef},
-					Key:                  "username",
-					Optional:             boolPtr(true),
-				},
-			},
-		},
-		{
-			Name: "GIT_TOKEN",
-			ValueFrom: &corev1.EnvVarSource{
-				SecretKeyRef: &corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{Name: gitSecretRef},
-					Key:                  "token",
-					Optional:             boolPtr(true),
-				},
-			},
-		},
-		{
-			Name: "GIT_NAME",
-			ValueFrom: &corev1.EnvVarSource{
-				SecretKeyRef: &corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{Name: gitSecretRef},
-					Key:                  "name",
-					Optional:             boolPtr(true),
-				},
-			},
-		},
-		{
-			Name: "GIT_EMAIL",
-			ValueFrom: &corev1.EnvVarSource{
-				SecretKeyRef: &corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{Name: gitSecretRef},
-					Key:                  "email",
-					Optional:             boolPtr(true),
-				},
-			},
-		},
-	}
-}
-
-// podImages bundles the resolved image references passed into buildPodSpec.
-// Using a typed struct prevents callers from accidentally swapping the two
-// adjacent string parameters at the call site.
-type podImages struct {
-	GitClone       string
-	SessionManager string
-}
-
-func buildPodSpec(koolna *koolnav1alpha1.Koolna, pvcName, cachePVCName string, dotfiles dotfilesConfig, images podImages) *corev1.Pod {
-	shareProcessNamespace := true
-
-	shell := koolna.Spec.Shell
-	if shell == "" {
-		shell = "/bin/bash"
-	}
-
-	repoURL := resolveRepoURL(koolna.Spec.Repo)
-
-	sidecarEnv := []corev1.EnvVar{
-		{Name: "KOOLNA_AUTH_SECRET", Value: authSecretName(koolna)},
-		{Name: "KOOLNA_SHARED_SECRET", Value: sharedSecretName},
-		{Name: "KOOLNA_NAMESPACE", Value: koolna.Namespace},
-		{Name: "KOOLNA_SHELL", Value: shell},
-		{Name: "KOOLNA_CREDENTIAL_PATHS", Value: ".claude/.credentials.json,.claude.json,.codex"},
-		{Name: "REPO_URL", Value: repoURL},
-	}
-	sidecarEnv = append(sidecarEnv, buildGitCredentialEnvVars(koolna.Spec.GitSecretRef)...)
-
-	// Dotfiles install + INIT_COMMAND now run as PID 1 of the koolna container
-	// (via /cache/.koolna/bootstrap.sh) so memory is billed to koolna's cgroup
-	// instead of the sidecar's smaller limit.
-	koolnaEnv := []corev1.EnvVar{
-		{Name: "GIT_CONFIG_GLOBAL", Value: markers.GitConfig},
-		{Name: "MISE_TRUSTED_CONFIG_PATHS", Value: "/workspace"},
-	}
-	koolnaEnv = append(koolnaEnv, buildDotfilesEnvVars(dotfiles)...)
-	if koolna.Spec.InitCommand != "" {
-		koolnaEnv = append(koolnaEnv, corev1.EnvVar{Name: "INIT_COMMAND", Value: koolna.Spec.InitCommand})
-	}
-
-	// Cluster-wide env defaults first, then per-workspace overrides.
-	// K8s applies envFrom sources in order; later values shadow earlier ones.
-	envFrom := []corev1.EnvFromSource{
-		{
-			SecretRef: &corev1.SecretEnvSource{
-				LocalObjectReference: corev1.LocalObjectReference{Name: envDefaultsSecretName},
-				Optional:             boolPtr(true),
-			},
-		},
-	}
-	if koolna.Spec.EnvSecretRef != "" {
-		envFrom = append(envFrom, corev1.EnvFromSource{
-			SecretRef: &corev1.SecretEnvSource{
-				LocalObjectReference: corev1.LocalObjectReference{Name: koolna.Spec.EnvSecretRef},
-				Optional:             boolPtr(true),
-			},
-		})
-	}
-
-	wsMount := corev1.VolumeMount{Name: workspaceVolumeName, MountPath: "/workspace", SubPath: "workspace"}
-	cacheMount := corev1.VolumeMount{Name: cacheVolumeName, MountPath: "/cache"}
-
-	koolnaUID := resolveRunAsUser(koolna)
-
-	sidecarMounts := []corev1.VolumeMount{wsMount, cacheMount}
-	volumes := []corev1.Volume{
-		buildWorkspaceVolume(pvcName),
-		buildCacheVolume(cachePVCName),
-	}
-	if koolna.Spec.SSHPublicKey != "" {
-		mode := int32(0644)
-		volumes = append(volumes, corev1.Volume{
-			Name: sshPubkeyVolumeName,
-			VolumeSource: corev1.VolumeSource{
-				ConfigMap: &corev1.ConfigMapVolumeSource{
-					LocalObjectReference: corev1.LocalObjectReference{Name: sshConfigMapName(koolna)},
-					DefaultMode:          &mode,
-					// Optional so an existing pod does not crash-loop on restart if
-					// the user clears sshPublicKey (which deletes the ConfigMap).
-					// Entrypoint `setup_sshd` already no-ops when the file is absent.
-					Optional: boolPtr(true),
-				},
-			},
-		})
-		sidecarMounts = append(sidecarMounts, corev1.VolumeMount{
-			Name:      sshPubkeyVolumeName,
-			MountPath: "/etc/koolna/ssh",
-			ReadOnly:  true,
-		})
-	}
-
-	return &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      koolna.Name,
-			Namespace: koolna.Namespace,
-			Labels: map[string]string{
-				"koolna.buvis.net/name": koolna.Name,
-			},
-		},
-		Spec: corev1.PodSpec{
-			RestartPolicy:         corev1.RestartPolicyAlways,
-			ServiceAccountName:    "koolna-auth-syncer",
-			ShareProcessNamespace: &shareProcessNamespace,
-			InitContainers: []corev1.Container{
-				buildGitCloneInitContainer(koolna, images.GitClone),
-			},
-			Containers: []corev1.Container{
-				{
-					Name:       "koolna",
-					Image:      koolna.Spec.Image,
-					Command:    []string{"sh", "-c", "exec " + markers.BootstrapScript},
-					WorkingDir: "/workspace",
-					Resources:  resolveContainerResources(koolnaDefaultResources, koolna.Spec.Resources.Koolna),
-					EnvFrom:    envFrom,
-					Env:        koolnaEnv,
-					SecurityContext: &corev1.SecurityContext{
-						RunAsUser:  &koolnaUID,
-						RunAsGroup: &koolnaUID,
-					},
-					VolumeMounts: []corev1.VolumeMount{wsMount, cacheMount},
-				},
-				{
-					Name:      "session-manager",
-					Image:     images.SessionManager,
-					Command:   []string{"/entrypoint.sh"},
-					Resources: resolveContainerResources(sessionManagerDefaultResources, koolna.Spec.Resources.SessionManager),
-					EnvFrom:   envFrom,
-					Env:       sidecarEnv,
-					Ports: []corev1.ContainerPort{
-						{ContainerPort: 2222, Protocol: corev1.ProtocolTCP},
-					},
-					// Both probes check a sentinel file written by the entrypoint
-					// once the `manager` tmux session is created. This replaces a
-					// `tmux has-session` exec that would otherwise run every 30s for
-					// the pod's lifetime. Container restart clears the tmpfs file,
-					// correctly forcing un-ready until the entrypoint re-runs.
-					StartupProbe: &corev1.Probe{
-						ProbeHandler: corev1.ProbeHandler{
-							Exec: &corev1.ExecAction{
-								Command: []string{"test", "-f", "/tmp/koolna-ready"},
-							},
-						},
-						InitialDelaySeconds: 60,
-						PeriodSeconds:       10,
-						FailureThreshold:    240,
-					},
-					ReadinessProbe: &corev1.Probe{
-						ProbeHandler: corev1.ProbeHandler{
-							Exec: &corev1.ExecAction{
-								Command: []string{"test", "-f", "/tmp/koolna-ready"},
-							},
-						},
-						PeriodSeconds:    30,
-						FailureThreshold: 3,
-					},
-					SecurityContext: &corev1.SecurityContext{
-						Capabilities: &corev1.Capabilities{
-							Add: []corev1.Capability{"SYS_PTRACE", "SYS_ADMIN"},
-						},
-					},
-					VolumeMounts: sidecarMounts,
-				},
-			},
-			Volumes: volumes,
-		},
-	}
-}
-
-func buildWorkspaceVolume(pvcName string) corev1.Volume {
-	return corev1.Volume{
-		Name: workspaceVolumeName,
-		VolumeSource: corev1.VolumeSource{
-			PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
-				ClaimName: pvcName,
-			},
-		},
-	}
-}
-
-func buildCacheVolume(cachePVCName string) corev1.Volume {
-	return corev1.Volume{
-		Name: cacheVolumeName,
-		VolumeSource: corev1.VolumeSource{
-			PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
-				ClaimName: cachePVCName,
-			},
-		},
-	}
-}
-
-func boolPtr(b bool) *bool { return &b }
-
-// Default per-container resource requirements. Sized for a dev pod that may
-// compile Rust/Node code: the 14-min first-start install storm fits under the
-// session-manager cap (observed peak 270m/309Mi), and the koolna limits leave
-// room for compiles on a 7-core / 14Gi node.
-var (
-	koolnaDefaultResources = corev1.ResourceRequirements{
-		Requests: corev1.ResourceList{
-			corev1.ResourceCPU:    resource.MustParse("250m"),
-			corev1.ResourceMemory: resource.MustParse("512Mi"),
-		},
-		Limits: corev1.ResourceList{
-			corev1.ResourceCPU:    resource.MustParse("6"),
-			corev1.ResourceMemory: resource.MustParse("8Gi"),
-		},
-	}
-
-	sessionManagerDefaultResources = corev1.ResourceRequirements{
-		Requests: corev1.ResourceList{
-			corev1.ResourceCPU:    resource.MustParse("50m"),
-			corev1.ResourceMemory: resource.MustParse("128Mi"),
-		},
-		Limits: corev1.ResourceList{
-			corev1.ResourceCPU:    resource.MustParse("500m"),
-			corev1.ResourceMemory: resource.MustParse("512Mi"),
-		},
-	}
-)
-
-// resolveContainerResources merges a per-container override onto defaults by
-// key: any request or limit set in override replaces only that entry. Missing
-// override keys fall back to the default value.
-func resolveContainerResources(defaults corev1.ResourceRequirements, override *corev1.ResourceRequirements) corev1.ResourceRequirements {
-	out := corev1.ResourceRequirements{
-		Requests: corev1.ResourceList{},
-		Limits:   corev1.ResourceList{},
-	}
-	for k, v := range defaults.Requests {
-		out.Requests[k] = v
-	}
-	for k, v := range defaults.Limits {
-		out.Limits[k] = v
-	}
-	if override == nil {
-		return out
-	}
-	for k, v := range override.Requests {
-		out.Requests[k] = v
-	}
-	for k, v := range override.Limits {
-		out.Limits[k] = v
-	}
-	return out
-}
-
-func authSecretName(koolna *koolnav1alpha1.Koolna) string {
-	return koolna.Name + "-auth"
 }
 
 func workspacePVCName(koolna *koolnav1alpha1.Koolna) string {
@@ -1038,10 +619,6 @@ func workspacePVCName(koolna *koolnav1alpha1.Koolna) string {
 
 func cachePVCName(koolna *koolnav1alpha1.Koolna) string {
 	return koolna.Name + "-cache"
-}
-
-func sshConfigMapName(koolna *koolnav1alpha1.Koolna) string {
-	return koolna.Name + "-ssh"
 }
 
 func (r *KoolnaReconciler) reconcileCredentials(ctx context.Context, namespace string) error {
@@ -1055,7 +632,7 @@ func (r *KoolnaReconciler) reconcileCredentials(ctx context.Context, namespace s
 
 	if len(secrets.Items) == 0 {
 		existing := &corev1.Secret{}
-		err := r.Get(ctx, types.NamespacedName{Name: sharedSecretName, Namespace: namespace}, existing)
+		err := r.Get(ctx, types.NamespacedName{Name: podspec.SharedSecretName, Namespace: namespace}, existing)
 		if apierrors.IsNotFound(err) {
 			return nil
 		}
@@ -1082,11 +659,11 @@ func (r *KoolnaReconciler) reconcileCredentials(ctx context.Context, namespace s
 	}
 
 	existing := &corev1.Secret{}
-	err := r.Get(ctx, types.NamespacedName{Name: sharedSecretName, Namespace: namespace}, existing)
+	err := r.Get(ctx, types.NamespacedName{Name: podspec.SharedSecretName, Namespace: namespace}, existing)
 	if apierrors.IsNotFound(err) {
 		shared := &corev1.Secret{
 			ObjectMeta: metav1.ObjectMeta{
-				Name:      sharedSecretName,
+				Name:      podspec.SharedSecretName,
 				Namespace: namespace,
 				Labels: map[string]string{
 					"koolna.buvis.net/type": "shared-credentials",

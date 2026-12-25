@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
+	"github.com/buvis/koolna-operator/internal/podspec"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
@@ -25,7 +26,7 @@ var sha256Hex = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 type hashInputChange struct {
 	name   string
-	change func(*koolnav1alpha1.Koolna, *podImages)
+	change func(*koolnav1alpha1.Koolna, *podspec.PodImages)
 }
 
 func hashFixtureResources(cpu, memory string) *corev1.ResourceRequirements {
@@ -39,7 +40,7 @@ func hashFixtureResources(cpu, memory string) *corev1.ResourceRequirements {
 }
 
 // hashFixture returns equal but independently allocated inputs on every call.
-func hashFixture() (*koolnav1alpha1.Koolna, podImages) {
+func hashFixture() (*koolnav1alpha1.Koolna, podspec.PodImages) {
 	uid := int64(1000)
 	koolna := &koolnav1alpha1.Koolna{Spec: koolnav1alpha1.KoolnaSpec{
 		Image: "ghcr.io/buvis/koolna-base:v1", Repo: "https://github.com/buvis/one", Branch: "master",
@@ -52,31 +53,31 @@ func hashFixture() (*koolnav1alpha1.Koolna, podImages) {
 			SessionManager: hashFixtureResources("100m", "128Mi"),
 		},
 	}}
-	return koolna, podImages{GitClone: validGitCloneEnv, SessionManager: validSessionManagerEnv}
+	return koolna, podspec.PodImages{GitClone: validGitCloneEnv, SessionManager: validSessionManagerEnv}
 }
 
 func hashInputChanges() []hashInputChange {
 	type K = koolnav1alpha1.Koolna
 	return []hashInputChange{
-		{"image", func(k *K, _ *podImages) { k.Spec.Image += "0" }},
-		{"git-clone image", func(_ *K, i *podImages) { i.GitClone += "0" }},
-		{"session-manager image", func(_ *K, i *podImages) { i.SessionManager += "0" }},
-		{"repo", func(k *K, _ *podImages) { k.Spec.Repo += "-two" }},
-		{"branch", func(k *K, _ *podImages) { k.Spec.Branch += "-two" }},
-		{"git secret ref", func(k *K, _ *podImages) { k.Spec.GitSecretRef += "-two" }},
-		{"env secret ref", func(k *K, _ *podImages) { k.Spec.EnvSecretRef = "" }},
-		{"dotfiles repo", func(k *K, _ *podImages) { k.Spec.DotfilesRepo += "-two" }},
-		{"dotfiles method", func(k *K, _ *podImages) { k.Spec.DotfilesMethod = "command" }},
-		{"dotfiles bare dir", func(k *K, _ *podImages) { k.Spec.DotfilesBareDir += "-two" }},
-		{"dotfiles command", func(k *K, _ *podImages) { k.Spec.DotfilesCommand += " all" }},
-		{"init command", func(k *K, _ *podImages) { k.Spec.InitCommand += " all" }},
-		{"shell", func(k *K, _ *podImages) { k.Spec.Shell = "/bin/zsh" }},
-		{"ssh public key", func(k *K, _ *podImages) { k.Spec.SSHPublicKey = "ssh-ed25519 AAAA two" }},
-		{"run-as user", func(k *K, _ *podImages) { *k.Spec.RunAsUser = 1001 }},
-		{"koolna resource limit", func(k *K, _ *podImages) {
+		{"image", func(k *K, _ *podspec.PodImages) { k.Spec.Image += "0" }},
+		{"git-clone image", func(_ *K, i *podspec.PodImages) { i.GitClone += "0" }},
+		{"session-manager image", func(_ *K, i *podspec.PodImages) { i.SessionManager += "0" }},
+		{"repo", func(k *K, _ *podspec.PodImages) { k.Spec.Repo += "-two" }},
+		{"branch", func(k *K, _ *podspec.PodImages) { k.Spec.Branch += "-two" }},
+		{"git secret ref", func(k *K, _ *podspec.PodImages) { k.Spec.GitSecretRef += "-two" }},
+		{"env secret ref", func(k *K, _ *podspec.PodImages) { k.Spec.EnvSecretRef = "" }},
+		{"dotfiles repo", func(k *K, _ *podspec.PodImages) { k.Spec.DotfilesRepo += "-two" }},
+		{"dotfiles method", func(k *K, _ *podspec.PodImages) { k.Spec.DotfilesMethod = "command" }},
+		{"dotfiles bare dir", func(k *K, _ *podspec.PodImages) { k.Spec.DotfilesBareDir += "-two" }},
+		{"dotfiles command", func(k *K, _ *podspec.PodImages) { k.Spec.DotfilesCommand += " all" }},
+		{"init command", func(k *K, _ *podspec.PodImages) { k.Spec.InitCommand += " all" }},
+		{"shell", func(k *K, _ *podspec.PodImages) { k.Spec.Shell = "/bin/zsh" }},
+		{"ssh public key", func(k *K, _ *podspec.PodImages) { k.Spec.SSHPublicKey = "ssh-ed25519 AAAA two" }},
+		{"run-as user", func(k *K, _ *podspec.PodImages) { *k.Spec.RunAsUser = 1001 }},
+		{"koolna resource limit", func(k *K, _ *podspec.PodImages) {
 			k.Spec.Resources.Koolna.Limits[corev1.ResourceMemory] = resource.MustParse("2Gi")
 		}},
-		{"session-manager resource request", func(k *K, _ *podImages) {
+		{"session-manager resource request", func(k *K, _ *podspec.PodImages) {
 			k.Spec.Resources.SessionManager.Requests[corev1.ResourceMemory] = resource.MustParse("256Mi")
 		}},
 	}
@@ -111,20 +112,20 @@ func TestPodInputHash_ChangesWithEachInput(t *testing.T) {
 func TestPodInputHash_DistinguishesWhichFieldHoldsAValue(t *testing.T) {
 	type K = koolnav1alpha1.Koolna
 	cases := []hashInputChange{
-		{"repo/branch boundary", func(k *K, _ *podImages) {
+		{"repo/branch boundary", func(k *K, _ *podspec.PodImages) {
 			k.Spec.Repo, k.Spec.Branch = k.Spec.Repo+"m", "aster"
 		}},
-		{"swapped secret refs", func(k *K, _ *podImages) {
+		{"swapped secret refs", func(k *K, _ *podspec.PodImages) {
 			k.Spec.GitSecretRef, k.Spec.EnvSecretRef = k.Spec.EnvSecretRef, k.Spec.GitSecretRef
 		}},
-		{"swapped sidecar images", func(_ *K, i *podImages) {
+		{"swapped sidecar images", func(_ *K, i *podspec.PodImages) {
 			i.GitClone, i.SessionManager = i.SessionManager, i.GitClone
 		}},
-		{"swapped container resources", func(k *K, _ *podImages) {
+		{"swapped container resources", func(k *K, _ *podspec.PodImages) {
 			r := &k.Spec.Resources
 			r.Koolna, r.SessionManager = r.SessionManager, r.Koolna
 		}},
-		{"unset run-as user is not defaulted to 1000", func(k *K, _ *podImages) {
+		{"unset run-as user is not defaulted to 1000", func(k *K, _ *podspec.PodImages) {
 			k.Spec.RunAsUser = nil
 		}},
 	}
@@ -141,7 +142,7 @@ func TestPodInputHash_DistinguishesWhichFieldHoldsAValue(t *testing.T) {
 }
 
 func TestPodInputHash_HashesAnEmptySpec(t *testing.T) {
-	empty := podInputHash(&koolnav1alpha1.Koolna{}, podImages{})
+	empty := podInputHash(&koolnav1alpha1.Koolna{}, podspec.PodImages{})
 	if !sha256Hex.MatchString(empty) {
 		t.Fatalf("hash %q is not lowercase hex SHA-256", empty)
 	}
@@ -155,19 +156,19 @@ func TestPodInputHash_IgnoresExcludedFields(t *testing.T) {
 	type K = koolnav1alpha1.Koolna
 	size := resource.MustParse("20Gi")
 	cases := []hashInputChange{
-		{"spec.storage", func(k *K, _ *podImages) { k.Spec.Storage = size }},
-		{"spec.cacheSize", func(k *K, _ *podImages) { k.Spec.CacheSize = &size }},
-		{"spec.cacheStorageClass", func(k *K, _ *podImages) { k.Spec.CacheStorageClass = ptrString("fast") }},
-		{"spec.suspended", func(k *K, _ *podImages) { k.Spec.Suspended = true }},
-		{"spec.deletionPolicy", func(k *K, _ *podImages) {
+		{"spec.storage", func(k *K, _ *podspec.PodImages) { k.Spec.Storage = size }},
+		{"spec.cacheSize", func(k *K, _ *podspec.PodImages) { k.Spec.CacheSize = &size }},
+		{"spec.cacheStorageClass", func(k *K, _ *podspec.PodImages) { k.Spec.CacheStorageClass = ptrString("fast") }},
+		{"spec.suspended", func(k *K, _ *podspec.PodImages) { k.Spec.Suspended = true }},
+		{"spec.deletionPolicy", func(k *K, _ *podspec.PodImages) {
 			k.Spec.DeletionPolicy = koolnav1alpha1.DeletionPolicyRetain
 		}},
 		// The caller passes resolved images, so the raw override is not an input.
-		{"spec.images", func(k *K, _ *podImages) {
+		{"spec.images", func(k *K, _ *podspec.PodImages) {
 			k.Spec.Images = &koolnav1alpha1.KoolnaImages{GitClone: ptrString("other")}
 		}},
-		{"status", func(k *K, _ *podImages) { k.Status.Phase = koolnav1alpha1.KoolnaPhaseRunning }},
-		{"metadata", func(k *K, _ *podImages) {
+		{"status", func(k *K, _ *podspec.PodImages) { k.Status.Phase = koolnav1alpha1.KoolnaPhaseRunning }},
+		{"metadata", func(k *K, _ *podspec.PodImages) {
 			k.Name, k.Generation = "other", 7
 			k.Annotations = map[string]string{"a": "b"}
 		}},

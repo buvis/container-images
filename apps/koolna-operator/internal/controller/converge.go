@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
+	"github.com/buvis/koolna-operator/internal/podspec"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -41,16 +42,16 @@ func controlledPod(pods []corev1.Pod, koolna *koolnav1alpha1.Koolna) *corev1.Pod
 	return nil
 }
 
-func (r *KoolnaReconciler) resolvePodImages(koolna *koolnav1alpha1.Koolna) (podImages, error) {
+func (r *KoolnaReconciler) resolvePodImages(koolna *koolnav1alpha1.Koolna) (podspec.PodImages, error) {
 	gitCloneImage, err := r.resolveGitCloneImage(koolna)
 	if err != nil {
-		return podImages{}, err
+		return podspec.PodImages{}, err
 	}
 	sessionManagerImage, err := r.resolveSessionManagerImage(koolna)
 	if err != nil {
-		return podImages{}, err
+		return podspec.PodImages{}, err
 	}
-	return podImages{GitClone: gitCloneImage, SessionManager: sessionManagerImage}, nil
+	return podspec.PodImages{GitClone: gitCloneImage, SessionManager: sessionManagerImage}, nil
 }
 
 // deleteDriftedPod deletes pod unless the API server judges replacement Invalid.
@@ -63,7 +64,7 @@ func (r *KoolnaReconciler) deleteDriftedPod(ctx context.Context, pod, replacemen
 }
 
 // podInputHash returns the hex SHA-256 of the inputs that shape the pod.
-func podInputHash(koolna *koolnav1alpha1.Koolna, images podImages) string {
+func podInputHash(koolna *koolnav1alpha1.Koolna, images podspec.PodImages) string {
 	spec := &koolna.Spec
 	// Marshalling these types cannot fail, and map keys are sorted.
 	data, _ := json.Marshal(struct {

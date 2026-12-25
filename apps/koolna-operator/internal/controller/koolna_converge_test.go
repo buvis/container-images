@@ -34,6 +34,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
+	"github.com/buvis/koolna-operator/internal/podspec"
 )
 
 const (
@@ -163,7 +164,7 @@ func convergeExpectedHash(name, sessionManagerImage string) string {
 	GinkgoHelper()
 	koolna := &koolnav1alpha1.Koolna{}
 	Expect(k8sClient.Get(ctx, convergeKey(name), koolna)).To(Succeed())
-	return podInputHash(koolna, podImages{GitClone: testGitCloneImage, SessionManager: sessionManagerImage})
+	return podInputHash(koolna, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: sessionManagerImage})
 }
 
 func convergeExpectNoPod(name string) {
@@ -427,12 +428,12 @@ var _ = Describe("Koolna pod convergence on SSH public key changes", func() {
 			}
 		}
 		if present {
-			Expect(volumes).To(ContainElement(sshPubkeyVolumeName))
-			Expect(mounts).To(ContainElement(sshPubkeyVolumeName))
+			Expect(volumes).To(ContainElement(podspec.SSHPubkeyVolumeName))
+			Expect(mounts).To(ContainElement(podspec.SSHPubkeyVolumeName))
 			return
 		}
-		Expect(volumes).NotTo(ContainElement(sshPubkeyVolumeName))
-		Expect(mounts).NotTo(ContainElement(sshPubkeyVolumeName))
+		Expect(volumes).NotTo(ContainElement(podspec.SSHPubkeyVolumeName))
+		Expect(mounts).NotTo(ContainElement(podspec.SSHPubkeyVolumeName))
 	}
 
 	DescribeTable("replaces the pod with matching volume and mount",
