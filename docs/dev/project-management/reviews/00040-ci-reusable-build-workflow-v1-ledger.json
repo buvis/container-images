@@ -1,0 +1,34 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`job_block` copies the jobs-section and job-block awk from `tests/shell/ci_gate.bats:8`; move one `job_block <workflow> <job>` helper into `tests/shell/lib/common.bash` and use it from both files",
+    "file": "tests/shell/build_image_action.bats:71",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The mismatch test depends on English checksum diagnostics and an installed `sha256sum`. Set `LC_ALL=C` and use a `shasum -a 256` compatibility wrapper when `sha256sum` is absent on macOS.",
+    "file": "tests/shell/build_image_action.bats:103",
+    "reason": "single-voice; the suite passed on this macOS host this cycle (103 of 103)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`job_block` pipes one awk program into another to select a job. Combine the two state checks in one awk program and retain the `jobs:` boundary.",
+    "file": "tests/shell/build_image_action.bats:71",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm runtime parity in GitHub Actions. Check a PR changing a stack image with `goss.yaml` for successful GOSS execution and no push. Check the subsequent release run for both registries, four tags and the expected platforms.",
+    "file": ".github/actions/build-image/action.yaml:110",
+    "reason": "single-voice; the PRD defers the behavior check to the first CI run that builds an image"
+  }
+]

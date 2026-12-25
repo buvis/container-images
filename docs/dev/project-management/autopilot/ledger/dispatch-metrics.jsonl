@@ -481,3 +481,13 @@
 {"id":"799619a5","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"id":"19262a33","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798241516,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798241536,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"id":"0a7675c6","kind":"bob","task":"review-20261226003230","queued_at":1798241638,"prompt_bytes":13673}
+{"id":"fa81eafe","kind":"carl","task":"review-20261226003230","queued_at":1798241638,"prompt_bytes":6651}
+{"id":"fa81eafe","ended_at":1798242325,"elapsed_s":687,"outcome":"error","detail":"exit 1"}
+{"id":"0a7675c6","ended_at":1798242326,"elapsed_s":688,"outcome":"ok","detail":null}
+{"id":"c7d75421","kind":"carl","task":"review-20261226003230","queued_at":1798242329,"detail":"retry of fa81eafe"}
+{"id":"c7d75421","ended_at":1798242338,"elapsed_s":9,"outcome":"error","detail":"retry: exit 1"}
+{"id":"0a7675c6","ended_at":1798242372,"elapsed_s":734,"outcome":"ok","detail":null}
+{"id":"c7d75421","ended_at":1798242372,"elapsed_s":43,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798242394,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
