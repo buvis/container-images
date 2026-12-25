@@ -6,6 +6,7 @@
 
 - **exchanger**: retry failed auto-backfill after 5 min, doubling the delay each failure (capped at 1 h) until it succeeds
 - **exchanger**: support multiple daily backfill times via comma-separated AUTO_BACKFILL_TIME config
+- **exchanger**: a Kubernetes CronJob backs up the database daily at 02:30, and the data volume is labelled for off-volume Kopia snapshots
 
 ### Changed
 
