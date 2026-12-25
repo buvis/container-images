@@ -141,13 +141,10 @@ export function KoolnaCreate({ onCreated, onCancel }: KoolnaCreateProps) {
   const fetchBranches = useCallback(() => {
     const repo = formState.repo.trim()
     if (!REPO_PATTERN.test(repo)) return
-    const secret = formState.gitToken.trim()
-      ? `${formState.name}-git`
-      : undefined
-    listBranches(repo, secret)
+    listBranches(repo, formState.gitToken.trim() || undefined)
       .then((result) => setBranches(result))
       .catch(() => setBranches([]))
-  }, [formState.repo, formState.gitToken, formState.name])
+  }, [formState.repo, formState.gitToken])
 
   const revalidate = (field: ValidatableField, state: FormState) => {
     setFieldErrors((prev) => {
@@ -373,7 +370,7 @@ export function KoolnaCreate({ onCreated, onCancel }: KoolnaCreateProps) {
               type="password"
               value={formState.gitToken}
               onChange={(event) => handleFieldChange('gitToken', event.target.value)}
-              onBlur={() => handleBlur('gitToken')}
+              onBlur={() => { handleBlur('gitToken'); fetchBranches() }}
               className={inputClass('gitToken')}
               autoComplete="off"
             />
