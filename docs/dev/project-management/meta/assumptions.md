@@ -22,3 +22,13 @@
 ## 5: Keep the backfill checkpoint when a run has failures (PRD 00036)
 
 - Tess: symbols are fetched one per `fetch_history` call, in the order of the requested list.
+
+## 7: Atomic backup write, resume length, checkpoint helper (PRD 00036, rework)
+
+- Tess: a failed backup returns 500; serialization stays `json.dump`; the rename goes through `os.replace` or `os.rename`.
+- Ivan: the temporary file gets a random suffix (not `mkstemp`, which would make backups mode 0600).
+
+## 8 and 9: Shared FCS fake; CronJob bats test (PRD 00036, rework)
+
+- Ivan: the shared `mock_fcs_api` fixture is opt-in, not autouse.
+- Ivan: the bats extractor assumes one `args:` entry written as a `- |` block.

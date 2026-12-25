@@ -324,3 +324,21 @@
 {"id":"8ff07ec8","ended_at":1798231307,"elapsed_s":350,"outcome":"ok","detail":null}
 {"id":"09486648","ended_at":1798231307,"elapsed_s":204,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798231318,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798231339,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"48069b72","kind":"tess","task":"7","queued_at":1798231373,"prompt_bytes":19865}
+{"id":"48069b72","ended_at":1798231524,"elapsed_s":151,"outcome":"ok","detail":null}
+{"id":"a9e06459","kind":"ivan","task":"7","queued_at":1798231552,"prompt_bytes":13564}
+{"id":"a9e06459","ended_at":1798231602,"elapsed_s":50,"outcome":"ok","detail":null}
+{"id":"a93feeac","kind":"pat","task":"7","queued_at":1798231634,"prompt_bytes":18849}
+{"id":"a93feeac","ended_at":1798231668,"elapsed_s":34,"outcome":"ok","detail":"native agent lane; nested claude fails on Keychain OAuth"}
+{"id":"01a0a4aa","kind":"ivan","task":"8","queued_at":1798231689,"prompt_bytes":7529}
+{"id":"01a0a4aa","ended_at":1798231815,"elapsed_s":126,"outcome":"ok","detail":null}
+{"id":"7705bbf8","kind":"pat","task":"8","queued_at":1798231831,"prompt_bytes":8579}
+{"id":"7705bbf8","ended_at":1798231847,"elapsed_s":16,"outcome":"ok","detail":"native agent lane"}
+{"id":"55311233","kind":"ivan","task":"9","queued_at":1798231861,"prompt_bytes":6792}
+{"id":"55311233","ended_at":1798231928,"elapsed_s":67,"outcome":"ok","detail":null}
+{"id":"dbfb551c","kind":"pat","task":"9","queued_at":1798232001,"prompt_bytes":7742}
+{"id":"dbfb551c","ended_at":1798232019,"elapsed_s":18,"outcome":"ok","detail":"native agent lane"}
+{"id":"f94db3d1","kind":"pat","task":"10","queued_at":1798232034,"prompt_bytes":5567}
+{"id":"f94db3d1","ended_at":1798232046,"elapsed_s":12,"outcome":"ok","detail":"native agent lane"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798232139,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
