@@ -2,7 +2,7 @@ import os
 import tempfile
 import time
 from datetime import date
-from typing import Callable, Generator
+from typing import Generator
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.database import SQLiteDatabase
 from app.main import create_app
-from app.models import Symbol, SymbolInfo
+from app.models import Symbol
 
 
 @pytest.fixture
