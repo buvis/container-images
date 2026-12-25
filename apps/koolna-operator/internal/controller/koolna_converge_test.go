@@ -28,6 +28,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
@@ -425,5 +426,191 @@ var _ = Describe("Koolna pod convergence on SSH public key changes", func() {
 		Entry("when a key is added", "", convergeKeyOne),
 		Entry("when the key is rotated", convergeKeyOne, convergeKeyTwo),
 		Entry("when the key is cleared", convergeKeyOne, ""),
+	)
+})
+
+const convergeNameLabel = "koolna.buvis.net/name"
+
+func convergeService(name string) *corev1.Service {
+	GinkgoHelper()
+	svc := &corev1.Service{}
+	Expect(k8sClient.Get(ctx, convergeKey(name), svc)).To(Succeed())
+	return svc
+}
+
+// convergeStartService creates a Koolna and returns the Service of its first reconcile.
+func convergeStartService(name string) *corev1.Service {
+	GinkgoHelper()
+	DeferCleanup(cleanupKoolna, name, "default")
+	convergeStart(name, "")
+	svc := convergeService(name)
+	Expect(svc.Spec.Ports).To(HaveLen(2))
+	Expect(svc.Spec.Ports).To(ContainElement(HaveField("Name", "ssh")))
+	Expect(svc.Spec.ClusterIP).NotTo(BeEmpty())
+	Expect(svc.Spec.Selector).NotTo(BeEmpty())
+	Expect(svc.Labels).To(HaveKey(convergeNameLabel))
+	return svc
+}
+
+// convergeExpectRestored drifts the Service, reconciles twice and checks convergence.
+func convergeExpectRestored(name string, drift func(*corev1.Service)) {
+	GinkgoHelper()
+	want := convergeStartService(name)
+	svc := want.DeepCopy()
+	drift(svc)
+	Expect(k8sClient.Update(ctx, svc)).To(Succeed())
+
+	convergeReconcile(name)
+
+	got := convergeService(name)
+	Expect(got.UID).To(Equal(want.UID), "the Service must be updated, not replaced")
+	Expect(got.Spec.Type).To(Equal(want.Spec.Type))
+	Expect(got.Spec.Selector).To(Equal(want.Spec.Selector))
+	Expect(got.Spec.Ports).To(ConsistOf(want.Spec.Ports))
+	Expect(got.Spec.ClusterIP).To(Equal(want.Spec.ClusterIP))
+	Expect(got.Labels).To(HaveKeyWithValue(convergeNameLabel, want.Labels[convergeNameLabel]))
+	Expect(got.OwnerReferences).To(Equal(want.OwnerReferences))
+
+	convergeReconcile(name)
+	Expect(convergeService(name).ResourceVersion).To(Equal(got.ResourceVersion))
+}
+
+func convergeKeepPorts(svc *corev1.Service, keep func(corev1.ServicePort) bool) {
+	var kept []corev1.ServicePort
+	for _, p := range svc.Spec.Ports {
+		if keep(p) {
+			kept = append(kept, p)
+		}
+	}
+	svc.Spec.Ports = kept
+}
+
+var _ = Describe("Koolna Service convergence", func() {
+	DescribeTable("restores drifted ports and type",
+		convergeExpectRestored,
+		Entry("ssh port removed", "converge-svc-nossh", func(s *corev1.Service) {
+			convergeKeepPorts(s, func(p corev1.ServicePort) bool { return p.Name != "ssh" })
+		}),
+		Entry("the other port removed", "converge-svc-onlyssh", func(s *corev1.Service) {
+			convergeKeepPorts(s, func(p corev1.ServicePort) bool { return p.Name == "ssh" })
+		}),
+		Entry("first port renumbered", "converge-svc-first", func(s *corev1.Service) {
+			s.Spec.Ports[0].Port = 12001
+		}),
+		Entry("last port renumbered", "converge-svc-last", func(s *corev1.Service) {
+			s.Spec.Ports[1].Port = 12002
+		}),
+		Entry("extra port added", "converge-svc-extra", func(s *corev1.Service) {
+			s.Spec.Ports = append(s.Spec.Ports, corev1.ServicePort{Name: "ssh-old", Port: 12003})
+		}),
+		Entry("type changed", "converge-svc-type", func(s *corev1.Service) {
+			Expect(s.Spec.Type).NotTo(Equal(corev1.ServiceTypeNodePort))
+			s.Spec.Type = corev1.ServiceTypeNodePort
+		}),
+	)
+
+	DescribeTable("restores the selector and name label",
+		convergeExpectRestored,
+		Entry("corrupted values", "converge-svc-corrupt", func(s *corev1.Service) {
+			for key, value := range s.Spec.Selector {
+				s.Spec.Selector[key] = value + "-old"
+			}
+			s.Spec.Selector["extra"] = "stray"
+			s.Labels[convergeNameLabel] += "-old"
+		}),
+		Entry("selector and labels emptied", "converge-svc-empty", func(s *corev1.Service) {
+			s.Spec.Selector = nil
+			s.Labels = nil
+		}),
+	)
+
+	It("keeps unrelated labels while restoring the name label", func() {
+		const name = "converge-svc-labels"
+		svc := convergeStartService(name)
+		value := svc.Labels[convergeNameLabel]
+		delete(svc.Labels, convergeNameLabel)
+		svc.Labels["team"] = "platform"
+		svc.Labels[convergeNameLabel+"-old"] = "look-alike"
+		Expect(k8sClient.Update(ctx, svc)).To(Succeed())
+
+		convergeReconcile(name)
+
+		labels := convergeService(name).Labels
+		Expect(labels).To(HaveKeyWithValue(convergeNameLabel, value))
+		Expect(labels).To(HaveKeyWithValue("team", "platform"))
+		Expect(labels).To(HaveKeyWithValue(convergeNameLabel+"-old", "look-alike"))
+	})
+
+	It("leaves resourceVersion unchanged when nothing drifted", func() {
+		const name = "converge-svc-steady"
+		before := convergeStartService(name)
+
+		convergeReconcile(name)
+
+		Expect(convergeService(name).ResourceVersion).To(Equal(before.ResourceVersion))
+	})
+})
+
+// convergeForeignService pre-creates a Koolna and a same-named Service with the given owners.
+func convergeForeignService(name string, owners func(metav1.OwnerReference) []metav1.OwnerReference) *corev1.Service {
+	GinkgoHelper()
+	koolna := &koolnav1alpha1.Koolna{
+		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: "default"},
+		Spec: koolnav1alpha1.KoolnaSpec{
+			Repo:    "https://github.com/owner/repo",
+			Branch:  "main",
+			Image:   convergeImageOne,
+			Storage: resource.MustParse("1Gi"),
+		},
+	}
+	Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
+	gvk, err := apiutil.GVKForObject(koolna, k8sClient.Scheme())
+	Expect(err).NotTo(HaveOccurred())
+	Expect(k8sClient.Create(ctx, &corev1.Service{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:            name,
+			Namespace:       "default",
+			OwnerReferences: owners(*metav1.NewControllerRef(koolna, gvk)),
+		},
+		Spec: corev1.ServiceSpec{
+			Selector: map[string]string{"app": "someone-else"},
+			Ports:    []corev1.ServicePort{{Name: "web", Port: 8081}, {Name: "metrics", Port: 9091}},
+		},
+	})).To(Succeed())
+	return convergeService(name)
+}
+
+var _ = Describe("Koolna Service convergence with a foreign Service", func() {
+	DescribeTable("rejects it and leaves it unchanged",
+		func(name string, owners func(metav1.OwnerReference) []metav1.OwnerReference) {
+			DeferCleanup(cleanupKoolna, name, "default")
+			before := convergeForeignService(name, owners)
+
+			err := convergeRun(convergeReconciler(k8sClient), name)
+
+			Expect(err).To(MatchError(ContainSubstring("is not controlled by this Koolna")))
+			after := convergeService(name)
+			Expect(after.Spec.Selector).To(Equal(before.Spec.Selector))
+			Expect(after.Spec.Ports).To(Equal(before.Spec.Ports))
+			Expect(after.OwnerReferences).To(Equal(before.OwnerReferences))
+		},
+		Entry("without owner references", "converge-svc-orphan",
+			func(metav1.OwnerReference) []metav1.OwnerReference { return nil }),
+		Entry("controlled by a Koolna with a longer name", "converge-svc-other",
+			func(ref metav1.OwnerReference) []metav1.OwnerReference {
+				ref.Name += "-2"
+				ref.UID = "11111111-1111-1111-1111-111111111111"
+				return []metav1.OwnerReference{ref}
+			}),
+		Entry("controlled by an earlier Koolna of the same name", "converge-svc-stale",
+			func(ref metav1.OwnerReference) []metav1.OwnerReference {
+				ref.UID = "22222222-2222-2222-2222-222222222222"
+				return []metav1.OwnerReference{ref}
+			}),
+		Entry("owned by this Koolna without the controller flag", "converge-svc-noctrl",
+			func(ref metav1.OwnerReference) []metav1.OwnerReference {
+				ref.Controller = nil
+				return []metav1.OwnerReference{ref}
+			}),
 	)
 })
