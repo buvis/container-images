@@ -3,10 +3,11 @@ import gzip
 import json
 import logging
 import re
+import secrets
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from fastapi import APIRouter, Body, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, WebSocket, WebSocketDisconnect
 
 logger = logging.getLogger(__name__)
 
@@ -73,6 +74,14 @@ def create_router(
     registry: SourceRegistry,
 ) -> APIRouter:
     router = APIRouter()
+
+    def require_api_token(authorization: str | None = Header(None)) -> None:
+        if not settings.api_token:
+            return
+        # Compare bytes: compare_digest raises TypeError on non-ASCII str
+        expected = f"Bearer {settings.api_token}".encode("utf-8")
+        if authorization is None or not secrets.compare_digest(authorization.encode("latin-1"), expected):
+            raise HTTPException(status_code=401, detail="Missing or invalid API token")
 
     @router.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
@@ -345,7 +354,7 @@ def create_router(
             intermediate=intermediate,
         )
 
-    @router.post("/backfill", response_model=ScheduledResponse)
+    @router.post("/backfill", response_model=ScheduledResponse, dependencies=[Depends(require_api_token)])
     def manual_backfill(
         provider: str = Query(..., description="Provider: fcs, cnb, or all"),
         length: int = Query(30, ge=1, le=3650, description="Number of days to fetch"),
@@ -588,7 +597,7 @@ def create_router(
                 backups.append(BackupInfo(filename=f.name, timestamp=ts))
         return backups
 
-    @router.post("/backup", response_model=BackupResponse)
+    @router.post("/backup", response_model=BackupResponse, dependencies=[Depends(require_api_token)])
     def backup() -> BackupResponse:
         """Create backup file with current database contents (atomic snapshot)."""
         logger.debug("backup requested")
@@ -614,7 +623,12 @@ def create_router(
             favorites_count=len(backup_data["favorites"]),
         )
 
-    @router.post("/restore", response_model=RestoreResponse, response_model_exclude_none=True)
+    @router.post(
+        "/restore",
+        response_model=RestoreResponse,
+        response_model_exclude_none=True,
+        dependencies=[Depends(require_api_token)],
+    )
     def restore(
         timestamp: str = Query(..., description="Backup timestamp (e.g. 20250122_163000)"),
     ) -> RestoreResponse:

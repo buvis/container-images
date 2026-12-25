@@ -23,6 +23,7 @@ Multi-provider caching proxy for exchange rates. Stores daily rates in SQLite, a
 | `SCHEDULER_TICK_SECONDS` | no | `5.0` | Scheduler loop interval |
 | `DASHBOARD_HISTORY_DAYS` | no | `7` | Default range for dashboard sparklines |
 | `LOG_LEVEL` | no | `INFO` | Log level (DEBUG, INFO, WARNING, ERROR) |
+| `EXCHANGER_API_TOKEN` | no | - | Bearer token for backfill, backup and restore (see [Security](#security)); empty means no check |
 
 ## API
 
@@ -54,7 +55,18 @@ Interactive API docs available at:
 
 ## Security
 
-No authentication. Deploy behind a reverse proxy with auth if exposed to untrusted networks.
+Never expose exchanger via Ingress unless `EXCHANGER_API_TOKEN` is set or an auth layer sits in front.
+
+With `EXCHANGER_API_TOKEN` set, `POST /api/backfill`, `POST /api/restore` and `POST /api/backup` need the header `Authorization: Bearer <token>` and answer 401 without it. The token covers only these three routes: all other routes stay open, including `POST /api/populate_symbols` and the favorites routes. With the variable unset or empty, there is no authentication.
+
+The dashboard does not send the token. With the token set, its backfill, backup and restore buttons get 401.
+
+To expose exchanger with the token:
+
+1. Add `EXCHANGER_API_TOKEN` to the `exchanger-secrets` Secret. The token must have no surrounding whitespace (watch for a trailing newline).
+2. Restart the pod. The token is read only at startup.
+3. Confirm that `curl -i -X POST "http://localhost:8000/api/backup"` (through a port-forward) answers 401.
+4. Only then add the Ingress.
 
 ## Backup/restore
 

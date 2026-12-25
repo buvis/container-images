@@ -1,3 +1,5 @@
+# Never expose exchanger via Ingress unless EXCHANGER_API_TOKEN is set (in the exchanger-secrets Secret) or an auth layer sits in front.
+# The token covers only POST /api/backfill, /api/restore and /api/backup.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

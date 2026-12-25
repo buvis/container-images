@@ -27,6 +27,7 @@ class Settings:
     provider_cnb_fetch_delay: float = DEFAULT_PROVIDER_CNB_FETCH_DELAY
     dashboard_history_days: int = DEFAULT_DASHBOARD_HISTORY_DAYS
     log_level: str = DEFAULT_LOG_LEVEL
+    api_token: str = ""  # empty means the API token gate is off
 
 
 def load_settings() -> Settings:
@@ -57,6 +58,7 @@ def load_settings() -> Settings:
         provider_cnb_fetch_delay=_parse_float("PROVIDER_CNB_FETCH_DELAY", DEFAULT_PROVIDER_CNB_FETCH_DELAY),
         dashboard_history_days=_parse_int("DASHBOARD_HISTORY_DAYS", DEFAULT_DASHBOARD_HISTORY_DAYS),
         log_level=os.getenv("LOG_LEVEL", DEFAULT_LOG_LEVEL).upper(),
+        api_token=os.getenv("EXCHANGER_API_TOKEN", ""),
     )
 
 
