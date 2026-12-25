@@ -7,6 +7,94 @@
       "severity": "low",
       "reason": "warden blocks controller-gen and gofmt in agent sessions; run make manifests generate fmt outside it",
       "prd": "00029-operator-retain-pvc-data-loss-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R3 35373e3f: upload_credentials called through an OR list (lib.sh:240) can save an empty hash and skip later uploads, reproduced, cap-check missed it because the cited line 179 is older; R1 35373e3f: cap-check flags the file-name loop only because the rework re-indented it, already deferred in cycle 1. See reviews/00032-koolna-bootstrap-silent-failure-resilience-v1-review-02.md",
+      "op_id": "b36d2c437a2e",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "HTTP 403 and 500 during restore return success because bare `return` inherits the preceding echo's status. Pre-bootstrap therefore continues without credentials. Return 1 for unexpected HTTP responses and correct the new test that requires success.",
+      "severity": "\ud83d\udfe0",
+      "file": "apps/koolna-session-manager/lib.sh:82",
+      "action": "deferred",
+      "reason": "Existing behavior the PRD does not settle. The error is logged. Returning 1 would make the unguarded startup restore exit the sidecar, so a missing RBAC rule would block the pod; continuing risks the first sync uploading a fresh .claude.json over the shared one. The operator chooses.",
+      "type": "deferred_decision",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
+      "op_id": "b36d2c437a2e-dd0"
+    },
+    {
+      "cycle": 1,
+      "issue": "Credential file names containing whitespace are split by the directory loop in sync_credentials, so they are skipped without being named in the log",
+      "severity": "low",
+      "file": "apps/koolna-session-manager/lib.sh",
+      "action": "deferred",
+      "reason": "Loop predates this PRD; such a name is not a valid Secret key, so nothing is lost that could be stored",
+      "type": "deferred_decision",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
+      "op_id": "b36d2c437a2e-dd1"
+    },
+    {
+      "cycle": 1,
+      "issue": "restore_credential_file interpolates the destination path into sh -c strings, so a configured credential path containing a single quote breaks restore",
+      "severity": "low",
+      "file": "apps/koolna-session-manager/lib.sh",
+      "action": "deferred",
+      "reason": "Outside the task 4 findings; the fix needs an existing test assertion changed, and Secret key suffixes cannot contain quotes",
+      "type": "deferred_decision",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
+      "op_id": "b36d2c437a2e-dd2"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "Calling `upload_credentials` through an OR list disables errexit in the whole function. A failed hash calculation can produce an empty saved hash, so later content changes skip the upload and proceed to restore. Check the hash calculation explicitly, reject empty results and test consecutive failures with changed content.",
+      "severity": "high",
+      "consensus": "1/3",
+      "file": "apps/koolna-session-manager/lib.sh:179",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; reproduced, and part of it is a regression from the rework: see the probe result in the review file",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
+      "op_id": "b36d2c437a2e-dd3"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "The new changelog line overstates the fix. It says credential sync handles home paths containing quotes (only upload does) and that it skips and names files that cannot be stored (a name with a space is skipped with no log line). Limit the claims to what the code does.",
+      "severity": "medium",
+      "consensus": "2/3",
+      "file": "apps/koolna-session-manager/CHANGELOG.md:25",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; confirmed by reading the code",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
+      "op_id": "b36d2c437a2e-dd4"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "`stub_kube_api` is 60 lines (limit 50) and combines the curl stub with the token-mount setup. Extract one helper, and keep the `cat` stub last.",
+      "severity": "medium",
+      "consensus": "2/3",
+      "file": "tests/shell/lib/credentials.bash:42",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; confirmed by reading the code",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
+      "op_id": "b36d2c437a2e-dd5"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "The first version probe can cache the path of a broken system mise, so the second probe still runs the broken one after the installer creates a working `$HOME/.local/bin/mise`. Clear the shell command cache after installation and test this case.",
+      "severity": "medium",
+      "consensus": "1/3",
+      "file": "apps/koolna-git-clone/bootstrap.sh:79",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; reproduced in dash and bash: the second probe ran the broken binary. The boot fails loudly with a wrong cause, it does not reach Ready",
+      "prd": "00032-koolna-bootstrap-silent-failure-resilience-v1.md",
+      "op_id": "b36d2c437a2e-dd6"
     }
   ]
 }

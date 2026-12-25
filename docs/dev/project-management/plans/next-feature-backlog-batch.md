@@ -2,14 +2,19 @@
 
 Scope: close PRD 00045, run the 15 backlog PRDs with verdict GO in `audit-results/backlog-review-2026-12-10.md` (00029, 00030, 00032 to 00044) in this branch with the autopilot loop, and land the result on `master` through pull requests (the user started the loop 2026-12-24).
 
-Notes:
+Notes (plain lines: a list line in this file is a step):
 
-- Steps 3 to 11 are for the person. A loop session does not do them and does not change this plan.
-- `master` is protected: each change lands through a pull request.
-- This branch has no upstream on purpose, so a plain `git push` cannot go to `master`.
-- The loop commits on this branch and does not push.
-- The loop cannot build images. CI on the pull request is the first real test of the image and workflow changes.
-- Not checked: whether the PRD citations still hold after the Renovate merges since 2026-12-11.
+Steps 3 to 11 are for the person. A loop session does not do them and does not change this plan.
+
+`master` is protected: each change lands through a pull request.
+
+This branch has no upstream on purpose, so a plain `git push` cannot go to `master`.
+
+The loop commits on this branch and does not push.
+
+The loop cannot build images. CI on the pull request is the first real test of the image and workflow changes.
+
+Not checked: whether the PRD citations still hold after the Renovate merges since 2026-12-11.
 
 ## Steps
 
@@ -18,6 +23,7 @@ Notes:
    The raw logs of 00045 stay on the local branch `feature/validate-ubuntu-runner`.
 >>> 2. [ ] Let the loop run the 15 PRDs
    In work since 2026-12-24 22:38 CET: `autoclaude` runs in this worktree. The first PRD is 00029.
+   State 2026-12-25 01:07 CET: 00029 and 00030 are in `prds/done/`. 00032 is in review, cycle 2 of 2. 12 PRDs are in `prds/backlog/`.
    Do not commit in this worktree while the loop runs. Such a commit lands in the review diff of the loop.
    Progress: run `rg --files docs/dev/project-management/prds/wip docs/dev/project-management/prds/done`.
    The batch is complete when `prds/wip/` is empty and `prds/backlog/` holds no PRD of the scope.
@@ -34,9 +40,13 @@ Notes:
    Do this only when the loop does not run. Run `git fetch origin`, then `git merge origin/master`.
    Renovate merges to `master` many times a day. A conflict is probable where a PRD and Renovate changed the same file.
    Do not rebase after the first push: a rebase then needs a force push.
-5. [ ] Check the records for personal paths
-   This repository is public. Run `rg -l "/Users/" docs/dev/project-management`. Expected result: no output.
-   If the command prints files, remove the paths from them and commit before step 6.
+5. [ ] Check the commits of the branch for personal paths
+   Why: this repository is public. A push publishes each commit, also a path that a later commit removed.
+   Do: run `git log --oneline -G"/Users/[A-Za-z]" origin/master..HEAD`.
+   Check: no output. State 2026-12-25 01:10 CET: no output.
+   If the command prints commits, do not push. Have an agent session remove the paths from those commits first.
+   Such a rewrite needs no force push while the commits are not on `origin`.
+   Corrected 2026-12-25: the old command searched the record files for the bare pattern. It found its own text in this plan.
 6. [ ] Push the branch
    Run `git push -u origin feature/backlog-batch`.
 7. [ ] Open the pull request

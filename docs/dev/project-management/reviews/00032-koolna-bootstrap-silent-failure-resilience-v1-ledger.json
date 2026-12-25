@@ -166,5 +166,101 @@
     "issue": "A hung `nsenter` can still stall polling indefinitely. The design explicitly assigns command timeouts to PRD 00033.",
     "file": "apps/koolna-session-manager/lib.sh:148",
     "reason": "single-voice; known limit in the design. PRD 00033 does not list command timeouts today"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "`for fname in $files` splits file names that contain spaces. A file such as `.codex/my notes.json` is skipped with no log line. Read the listing line by line and test that the complete name is logged while valid siblings upload.",
+    "file": "apps/koolna-session-manager/lib.sh:231",
+    "reason": "already a cycle 1 deferral: the loop predates this PRD and such a name is not a valid Secret key, so nothing that could be stored is lost. The wrong changelog claim is a separate row"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "`restore_credential_file` still puts the destination path inside `sh -c` strings, so a HOME or credential path that contains a single quote breaks restore. Pass the path as a positional argument and add a restore test.",
+    "file": "apps/koolna-session-manager/lib.sh:39",
+    "reason": "already a cycle 1 deferral: the fix needs an existing test assertion changed. The wrong changelog claim is a separate row"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Calling `upload_credentials` through an OR list disables errexit in the whole function. A failed hash calculation can produce an empty saved hash, so later content changes skip the upload and proceed to restore. Check the hash calculation explicitly, reject empty results and test consecutive failures with changed content.",
+    "file": "apps/koolna-session-manager/lib.sh:179",
+    "reason": "reproduced, and part of it is a regression from the rework: see the probe result in the review file"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The new changelog line overstates the fix. It says credential sync handles home paths containing quotes (only upload does) and that it skips and names files that cannot be stored (a name with a space is skipped with no log line). Limit the claims to what the code does.",
+    "file": "apps/koolna-session-manager/CHANGELOG.md:25",
+    "reason": "confirmed by reading the code"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "`stub_kube_api` is 60 lines (limit 50) and combines the curl stub with the token-mount setup. Extract one helper, and keep the `cat` stub last.",
+    "file": "tests/shell/lib/credentials.bash:42",
+    "reason": "confirmed by reading the code"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The first version probe can cache the path of a broken system mise, so the second probe still runs the broken one after the installer creates a working `$HOME/.local/bin/mise`. Clear the shell command cache after installation and test this case.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:79",
+    "reason": "reproduced in dash and bash: the second probe ran the broken binary. The boot fails loudly with a wrong cause, it does not reach Ready"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The refactor passes the `path_to_key` output directly as a function argument, losing its exit status. A failed conversion can reach `capture_credential` with an empty key. Check the conversion before capture and test it.",
+    "file": "apps/koolna-session-manager/lib.sh:224",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A shell can run an empty mise executable as an empty script and report success. Require a version command with nonempty output and add an empty-executable case.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:79",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Nothing tests the recovery path where a broken mise from an earlier boot is replaced by a working one and boot reaches Ready.",
+    "file": "tests/shell/bootstrap.bats:150",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Kubernetes caps Secret data at 1 MiB (not checked against a cluster). Past the cap every upload fails and restore stays off, while the changelog says large files are handled. State the limit, or skip and name oversized files.",
+    "file": "apps/koolna-session-manager/lib.sh:240",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Restore is not atomic: it truncates the local credential before writing. A failed write is logged but returns 0, and the next tick can upload the partial file to both Secrets.",
+    "file": "apps/koolna-session-manager/lib.sh:49",
+    "reason": "single-voice; existing behavior, dismissed in cycle 1"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `DOTFILES_CACHE` override is not in the spec, and its value is passed to `rm -rf`.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:92",
+    "reason": "single-voice; dismissed in cycle 1 as a test seam that no code sets"
   }
 ]
