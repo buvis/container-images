@@ -170,3 +170,13 @@
 {"id":"fe5d27b2","ended_at":1798220150,"elapsed_s":19,"outcome":"ok","detail":null}
 {"id":"c72468d7","ended_at":1798220186,"elapsed_s":149,"outcome":"ok","detail":"closed-by: commit 61dac2c300f22f7100389b10fd0b941b4ff08be7"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798220186,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798220207,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"id":"253a8995","kind":"bob","task":"review-20261225-00034-c1","queued_at":1798220240,"prompt_bytes":13658}
+{"id":"065200df","kind":"carl","task":"review-20261225-00034-c1","queued_at":1798220240,"prompt_bytes":6660}
+{"id":"253a8995","ended_at":1798220411,"elapsed_s":171,"outcome":"ok","detail":null}
+{"id":"065200df","ended_at":1798220412,"elapsed_s":172,"outcome":"error","detail":"exit 1"}
+{"id":"dd9c3cc5","kind":"carl","task":"review-20261225-00034-c1","queued_at":1798220413,"detail":"retry of 065200df"}
+{"id":"dd9c3cc5","ended_at":1798220423,"elapsed_s":10,"outcome":"error","detail":"retry: exit 1"}
+{"id":"253a8995","ended_at":1798220516,"elapsed_s":276,"outcome":"ok","detail":null}
+{"id":"dd9c3cc5","ended_at":1798220517,"elapsed_s":104,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798220542,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
