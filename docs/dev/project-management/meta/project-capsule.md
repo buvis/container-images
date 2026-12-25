@@ -67,10 +67,10 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 - [ ] 00034-operator-converging-reconcile-v1 (hold: cap_regression; its code stays committed on the branch; stubs 00050-00051)
 - [x] 00035-webui-exec-surface-hardening-v1 (2 cycles; 3 deferrals in the batch deferred JSON, stub 00052 in hold)
 - [x] 00036-exchanger-backfill-timezone-and-backups-v1 (2 cycles; 3 deferrals; stubs 00053-00054 in hold)
-- [ ] 00037-koolna-marker-contract-single-source-v1 (wip)
+- [x] 00037-koolna-marker-contract-single-source-v1 (2 cycles; 2 deferrals, one HIGH test hardcodes bootstrap.sh; stub 00055 in hold)
 - [ ] 00038-00044, 00049 (backlog)
 
-Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests.
+Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests. The full gate for 00037 was `python3 docs/dev/tmp/koolna_gate.py`.
 
 ## Related context
 

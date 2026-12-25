@@ -399,3 +399,5 @@
 {"id":"68c356c2","ended_at":1798236284,"elapsed_s":105,"outcome":"ok","detail":null}
 {"id":"124b768a","ended_at":1798236322,"elapsed_s":42,"outcome":"error","detail":"retry: exit 1"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798236399,"phase":"done","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798236416,"phase":"done","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798236449,"phase":"build","prd":""}
