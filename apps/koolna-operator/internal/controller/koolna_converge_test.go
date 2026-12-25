@@ -200,6 +200,9 @@ var _ = Describe("Koolna pod convergence on image drift", func() {
 	})
 
 	It("replaces the pod over two reconciles when the image is edited, leaving PVCs alone", func() {
+		// Own name: envtest keeps deleted PVCs Terminating, so earlier specs' claims would leak in.
+		const name = "converge-image-claims"
+		DeferCleanup(cleanupKoolna, name, "default")
 		old := convergeStart(name, "")
 		claims := convergePVCs(name)
 

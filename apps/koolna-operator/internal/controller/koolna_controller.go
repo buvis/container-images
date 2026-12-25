@@ -561,11 +561,11 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 		return nil, nil
 	}
 
-	if len(pods.Items) > 0 {
-		return &pods.Items[0], nil
+	// A terminating pod still holds the name, so wait until it is gone.
+	if len(pods.Items) > 0 && !pods.Items[0].DeletionTimestamp.IsZero() {
+		return nil, nil
 	}
 
-	dotfiles := dotfilesConfigFromSpec(koolna.Spec)
 	gitCloneImage, err := r.resolveGitCloneImage(koolna)
 	if err != nil {
 		return nil, err
@@ -574,10 +574,22 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 	if err != nil {
 		return nil, err
 	}
-	pod := buildPodSpec(koolna, pvcName, cachePVCName, dotfiles, podImages{
+	images := podImages{
 		GitClone:       gitCloneImage,
 		SessionManager: sessionManagerImage,
-	})
+	}
+	hash := podInputHash(koolna, images)
+
+	// A drifted pod is only deleted here; a later reconcile creates its replacement.
+	if len(pods.Items) > 0 {
+		if pods.Items[0].Annotations[podInputHashAnnotation] == hash {
+			return &pods.Items[0], nil
+		}
+		return nil, client.IgnoreNotFound(r.Delete(ctx, &pods.Items[0]))
+	}
+
+	pod := buildPodSpec(koolna, pvcName, cachePVCName, dotfilesConfigFromSpec(koolna.Spec), images)
+	pod.Annotations = map[string]string{podInputHashAnnotation: hash}
 	if err := controllerutil.SetControllerReference(koolna, pod, r.Scheme); err != nil {
 		return nil, err
 	}
