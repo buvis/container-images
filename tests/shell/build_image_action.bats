@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 # The goss setup script, taken from the build-image composite action and run
 # with stubbed curl and install. Its /tmp/ paths point into the test's own dir.
+# Also checks what the four workflow callers pass in and which steps need a push.
 
 load lib/common
 
@@ -66,6 +67,30 @@ extract_goss_script() {
   ' "$ACTION"
 }
 
+# Body of one job in a workflow, without its header line (awk from ci_gate.bats).
+job_block() {
+  awk '
+    /^[^ #]/ { in_jobs = ($0 == "jobs:"); next }
+    in_jobs
+  ' "$REPO_ROOT/.github/workflows/$1" | awk -v header="  $2:" '
+    /^  [A-Za-z0-9_-]+:$/ { inside = ($0 == header); next }
+    inside
+  '
+}
+
+# "WORKFLOW JOB INPUT: VALUE" for each build job that passes input $1 to the action.
+caller_input() {
+  for workflow in test release; do
+    for job in build-base build-stack; do
+      job_block "$workflow.yaml" "$job" | awk -v who="$workflow $job" -v input="$1:" '
+        /^      - / { call = 0 }
+        index($0, "uses: ./.github/actions/build-image") { call = 1 }
+        call && $1 == input { sub(/^ +/, ""); print who " " $0 }
+      '
+    done
+  done
+}
+
 stub_passing_sha256sum() {
   install_stub sha256sum 'cat > "$SUM_INPUT"
 echo sha256sum >> "$CALL_LOG"'
@@ -119,6 +144,36 @@ run_goss_setup() {
     [ "$status" -ne 0 ]
     [ ! -e "$INSTALL_LOG" ]
   done
+}
+
+@test "only the release callers of build-image push" {
+  diff <(printf '%s\n' \
+    "test build-base push: 'false'" \
+    "test build-stack push: 'false'" \
+    "release build-base push: 'true'" \
+    "release build-stack push: 'true'") <(caller_input push)
+}
+
+@test "only the build-stack callers pass mise-github-token to build-image" {
+  token='mise-github-token: ${{ secrets.MISE_GITHUB_TOKEN }}'
+
+  diff <(printf '%s\n' "test build-stack $token" "release build-stack $token") \
+    <(caller_input mise-github-token)
+}
+
+@test "build-image sets up QEMU, registry logins and the layer cache only when pushing" {
+  # Names of the steps whose condition is the push input, with or without ${{ }}.
+  push_only="$(awk -v want="inputs.push == 'true'" '
+    /^    - / { step = $0; sub(/^ *- name: /, "", step) }
+    /^      if: / {
+      sub(/^ *if: (\$\{\{ *)?/, "")
+      sub(/ *\}\}$/, "")
+      if ($0 == want) print step
+    }
+  ' "$ACTION")"
+
+  diff <(printf '%s\n' "Set up QEMU" "Login to Docker Hub" "Login to GHCR" "Cache Docker layers") \
+    <(printf '%s\n' "$push_only")
 }
 
 @test "build-image action never lets a failed step continue" {

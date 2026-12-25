@@ -17,6 +17,7 @@ brew install bats-core
 | File | Covers |
 |---|---|
 | `bootstrap.bats` | `apps/koolna-git-clone/bootstrap.sh` EXIT trap, phase function, stale-marker cleanup |
+| `build_image_action.bats` | `.github/actions/build-image`: hash-checked goss setup, push-only steps, inputs from the Test and Release callers |
 | `ci_gate.bats` | fail-closed "Test" gate in `.github/workflows/test.yaml` |
 | `exchanger_backup_cronjob.bats` | the script in `apps/exchanger/k8s/backup-cronjob.yaml`: URL and optional `Authorization` header |
 | `credentials.bats` | `apps/koolna-session-manager/lib.sh` helpers: `json_escape`, `path_to_key`, `extract_field`, `restore_credential_file`, `upsert_secret` |
