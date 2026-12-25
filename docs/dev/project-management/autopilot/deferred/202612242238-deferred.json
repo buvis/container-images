@@ -163,6 +163,36 @@
       "reason": "rework cap reached with this finding unresolved; confirmed by reading the test",
       "prd": "00034-operator-converging-reconcile-v1.md",
       "op_id": "1193bec01e0a-dd3"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "high",
+      "file": "apps/koolna-webui/handlers/api.go:602",
+      "issue": "An anonymous listing keeps the system and global git config, so a server-level credential helper could answer it. The PRD says a tokenless call runs with no credential config, but also that it gets no GIT_CONFIG_* variable.",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00035-webui-exec-surface-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "medium",
+      "file": "apps/koolna-webui/handlers/api.go:675",
+      "issue": "Handlers decode JSON whatever the Content-Type is, so a cross-site form that uses the cached basic-auth of the browser could POST /api/koolnas with an initCommand. The NetworkPolicy does not stop it. Read from the code, not tried in a browser.",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00035-webui-exec-surface-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "low",
+      "file": ".github/workflows/test.yaml:252",
+      "issue": "CI runs Go tests only for koolna-operator, so the webui Go and vitest tests do not run there.",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00035-webui-exec-surface-hardening-v1.md"
     }
   ]
 }
