@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- **exchanger**: a backfill with failed symbols is no longer recorded as done, and its checkpoint is kept so the next run fetches every symbol again
 - **exchanger**: fix the frontend build failing with esrap 2.2.13, which strips TypeScript type annotations but leaves the optional-parameter `?` and emits invalid JavaScript; svelte 5.57 brings esrap 2.4, which no longer has the bug, so the temporary esrap 2.2.11 pin is removed
 
 ## 2026-02-24

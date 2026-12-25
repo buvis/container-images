@@ -100,7 +100,8 @@ class Application:
                     on_progress=on_progress,
                 )
                 total = sum(results.values())
-                self.backfill_service.mark_done(provider)
+                if not failures:
+                    self.backfill_service.mark_done(provider)
                 msg = f"Completed: {total} rows"
                 if failures:
                     msg += f" ({len(failures)} failed: {', '.join(failures)})"

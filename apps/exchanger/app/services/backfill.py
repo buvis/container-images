@@ -89,7 +89,7 @@ class BackfillService:
         symbols: list[str],
         length: int,
         on_progress: Any | None = None,
-    ) -> dict[str, int]:
+    ) -> tuple[dict[str, int], list[str]]:
         """Backfill rates for symbols from a provider.
 
         Symbols MUST already exist in DB (via populate_symbols). This ensures
@@ -103,7 +103,7 @@ class BackfillService:
             on_progress: Optional callback for progress updates
 
         Returns:
-            Dict mapping symbol -> count of rates written
+            (symbol -> count, failed symbols)
         """
         logger.debug("backfill: provider=%s symbols=%s length=%d", provider, symbols, length)
         results: dict[str, int] = {}
@@ -132,7 +132,7 @@ class BackfillService:
         length: int,
         on_progress: Any | None,
         on_rates: Callable[[str, str, float], None] | None = None,
-    ) -> dict[str, int]:
+    ) -> tuple[dict[str, int], list[str]]:
         provider = source.source_id
 
         # Build provider_symbol -> type map from DB (source of truth for metadata)
@@ -155,7 +155,7 @@ class BackfillService:
 
         if not source_symbols:
             logger.debug("no symbols to backfill for provider=%s (populate_symbols first?)", provider)
-            return {}
+            return {}, []
 
         # Check for resumable checkpoint
         start_idx = 0
@@ -230,30 +230,30 @@ class BackfillService:
             except Exception as e:
                 logger.error("failed to fetch %s from %s: %s", provider_sym, provider, e)
                 failures.append(provider_sym)
-                self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": i - 1, "length": length})
+                self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": -1 if failures else i - 1, "length": length})
                 self._db.commit()
                 continue
 
             if not history or provider_sym not in history or not history[provider_sym]:
                 logger.debug("no history returned for %s from %s", provider_sym, provider)
                 # Still save checkpoint
-                self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": i - 1, "length": length})
+                self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": -1 if failures else i - 1, "length": length})
                 self._db.commit()
                 continue
 
             logger.debug("received history for %s", provider_sym)
 
             # Save checkpoint after each symbol
-            self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": i - 1, "length": length})
+            self._db.set_backfill_checkpoint(provider, {"last_symbol_idx": -1 if failures else i - 1, "length": length})
             self._db.commit()
             results[f"{provider}:{provider_sym}"] = count
             logger.debug("stored %d rates for %s:%s", count, provider, provider_sym)
 
-        # Clear checkpoint on successful completion
-        self._db.clear_backfill_checkpoint(provider)
-        self._db.commit()
-
         if failures:
             logger.warning("backfill %s: %d failures: %s", provider, len(failures), failures)
+        else:
+            # Clear checkpoint on successful completion
+            self._db.clear_backfill_checkpoint(provider)
+            self._db.commit()
 
         return results, failures
