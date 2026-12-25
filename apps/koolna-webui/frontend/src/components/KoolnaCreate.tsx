@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { createKoolna, type CreateKoolnaRequest, type DotfilesMethod, type EnvVar, getDefaults, getEnvDefaults, listBranches } from '../api/koolna'
 import { EnvVarEditor } from './EnvVarEditor'
 
@@ -138,12 +138,14 @@ export function KoolnaCreate({ onCreated, onCancel }: KoolnaCreateProps) {
     }).catch(() => {})
   }, [])
 
+  const latestBranchRequest = useRef(0)
   const fetchBranches = useCallback(() => {
+    const requestId = ++latestBranchRequest.current
     const repo = formState.repo.trim()
     if (!REPO_PATTERN.test(repo)) return
     listBranches(repo, formState.gitToken.trim() || undefined)
-      .then((result) => setBranches(result))
-      .catch(() => setBranches([]))
+      .then((result) => { if (requestId === latestBranchRequest.current) setBranches(result) })
+      .catch(() => { if (requestId === latestBranchRequest.current) setBranches([]) })
   }, [formState.repo, formState.gitToken])
 
   const revalidate = (field: ValidatableField, state: FormState) => {
