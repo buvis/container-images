@@ -272,3 +272,11 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798228654,"phase":"done","prd":"00035-webui-exec-surface-hardening-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798228676,"phase":"done","prd":"00035-webui-exec-surface-hardening-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798228714,"phase":"build","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798228721,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"6e087f1a","kind":"tess","task":"1","queued_at":1798229297,"prompt_bytes":9208}
+{"id":"6e087f1a","ended_at":1798229346,"elapsed_s":49,"outcome":"ok","detail":null}
+{"id":"99769ec5","kind":"ivan","task":"1","queued_at":1798229364,"prompt_bytes":6947}
+{"id":"99769ec5","ended_at":1798229393,"elapsed_s":29,"outcome":"ok","detail":null}
+{"id":"13489c39","kind":"pat","task":"1","queued_at":1798229405,"prompt_bytes":8969}
+{"id":"13489c39","ended_at":1798229432,"elapsed_s":27,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798229464,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
