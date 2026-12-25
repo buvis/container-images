@@ -109,6 +109,60 @@
       "detail": "module_drift from PRD-required CHANGELOG and tests/shell README, only 4 tasks; to resume add plan_expansion: allow (and rework_cap: 3) to frontmatter and move back to backlog; design doc is ready; note docs/dev/project-management/autopilot/split-notes/00033-koolna-sidecar-self-healing-v1.md",
       "op_id": "1e999c182543",
       "prd": "00033-koolna-sidecar-self-healing-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R1 e9d2dbed: the dry run before the drift delete blocks only on Invalid, so a permanent Forbidden or a timeout still deletes the working pod; cap-check blames the rework line, but the code before it deleted with no check, so it is an incomplete fix. See reviews/00034-operator-converging-reconcile-v1-review-02.md",
+      "op_id": "1193bec01e0a",
+      "prd": "00034-operator-converging-reconcile-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "A permanent AlreadyExists (a pod named like the Koolna but without the name label) counts as transient forever: status is never written, so Phase, PodName, IP and LastError stay stale or empty where it used to show Failed. This follows the PRD's classification.",
+      "severity": "\ud83d\udfe1",
+      "file": "apps/koolna-operator/internal/controller/koolna_controller.go:192",
+      "action": "deferred",
+      "reason": "The PRD lists AlreadyExists as transient and says a transient error leaves status as it is. Showing a permanent name collision as Failed needs a PRD decision by the user.",
+      "type": "deferred_decision",
+      "prd": "00034-operator-converging-reconcile-v1.md",
+      "op_id": "1193bec01e0a-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "The dry run blocks the delete only on Invalid. A permanent Forbidden (LimitRange maximum, Pod Security or webhook denial) or an unchecked result (timeout, throttling, webhook outage) still deletes the working pod, and the real create can then fail. The dry-run error is not logged. Delete only on success, AlreadyExists or an exceeded-quota Forbidden, return every other error, and test that the pod UID survives them.",
+      "severity": "high",
+      "consensus": "3/3",
+      "file": "apps/koolna-operator/internal/controller/converge.go:59",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; confirmed by reading the code, not reproduced",
+      "prd": "00034-operator-converging-reconcile-v1.md",
+      "op_id": "1193bec01e0a-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "A labelled pod that has the name of the Koolna but is not controlled by it is now skipped, so Create returns AlreadyExists on every retry. That is transient, so status is never written and the Service is never reconciled; the code before the rework replaced this pod. Return a terminal error before Create, as the Service path does, and test it.",
+      "severity": "medium",
+      "consensus": "2/3",
+      "file": "apps/koolna-operator/internal/controller/koolna_controller.go:551",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; confirmed by reading the code; new variant of the cycle 1 deferral, which covered only a pod without the label",
+      "prd": "00034-operator-converging-reconcile-v1.md",
+      "op_id": "1193bec01e0a-dd2"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "The race test discards the reconcile error, so it accepts a reported or a swallowed UID conflict. Assert `apierrors.IsConflict(err)` and that the previous status survives.",
+      "severity": "medium",
+      "consensus": "2/3",
+      "file": "apps/koolna-operator/internal/controller/koolna_converge_drift_test.go:175",
+      "action": "deferred",
+      "reason": "rework cap reached with this finding unresolved; confirmed by reading the test",
+      "prd": "00034-operator-converging-reconcile-v1.md",
+      "op_id": "1193bec01e0a-dd3"
     }
   ]
 }
