@@ -246,6 +246,16 @@
       "detail": "CRD YAML not generated: warden refuses controller-gen. Refactor tasks 1,2,4 committed. Markers+tests reverted in 0943c483. Resume: git revert 0943c483; ~/bin/warrant approve 704de2e5d2f2746c9f179a89012fdb0a; move PRD to backlog; CHANGELOG bullet open",
       "op_id": "6a1d6eaf86d8",
       "prd": "00038-operator-controller-split-and-crd-validation-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "medium",
+      "file": "CLAUDE.md:29",
+      "issue": "The webui guardrail is now false: it says the webui hand-mirrors the operator CRD in k8s/types.go (deleted by this work), advises importing operator types (rejected by the PRD) and still lists PRD 00039 as an open gap. Rewrite it to say that phases come from phases.gen.ts, refreshed and checked by go test -count=1 ./k8s/ (not run in CI), and that handlers address CR fields by string path.",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00039-webui-operator-type-drift-elimination-v1.md"
     }
   ]
 }
