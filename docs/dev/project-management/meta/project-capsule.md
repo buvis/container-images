@@ -70,7 +70,7 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 - [x] 00037-koolna-marker-contract-single-source-v1 (2 cycles; 2 deferrals, one HIGH test hardcodes bootstrap.sh; stub 00055 in hold)
 - [ ] 00038-operator-controller-split-and-crd-validation-v1 (hold: controller-gen refused; refactor tasks 1, 2, 4 committed; CRD markers and admission tests are in 7d140aa6/ca923061/3026eb30, reverted in 0943c483; restore with `git revert 0943c483`, then warrant 704de2e5d2f2746c9f179a89012fdb0a or `make manifests generate fmt`; CHANGELOG bullet still to write)
 - [x] 00039-webui-operator-type-drift-elimination-v1 (1 cycle; 1 deferral: CLAUDE.md webui guardrail still describes the deleted `k8s/types.go`)
-- [ ] 00040-ci-reusable-build-workflow-v1 (wip)
+- [x] 00040-ci-reusable-build-workflow-v1 (1 cycle; the release push path first runs on the merge to `master`, note it in the PR)
 - [ ] 00041-00044, 00049 (backlog)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests. The full gate for 00037 was `python3 docs/dev/tmp/koolna_gate.py`.

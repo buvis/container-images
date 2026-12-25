@@ -495,3 +495,5 @@
 {"id":"1e0fea2e","kind":"pat","task":"5","queued_at":1798242453,"prompt_bytes":6203}
 {"id":"1e0fea2e","ended_at":1798242465,"elapsed_s":12,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798242581,"phase":"done","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798242597,"phase":"done","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798242623,"phase":"build","prd":"00040-ci-reusable-build-workflow-v1.md"}
