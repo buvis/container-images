@@ -39,6 +39,7 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
+	"github.com/buvis/koolna-operator/internal/markers"
 	"github.com/buvis/koolna-operator/internal/status"
 )
 
@@ -813,7 +814,7 @@ func buildPodSpec(koolna *koolnav1alpha1.Koolna, pvcName, cachePVCName string, d
 	// (via /cache/.koolna/bootstrap.sh) so memory is billed to koolna's cgroup
 	// instead of the sidecar's smaller limit.
 	koolnaEnv := []corev1.EnvVar{
-		{Name: "GIT_CONFIG_GLOBAL", Value: "/cache/.koolna/.gitconfig"},
+		{Name: "GIT_CONFIG_GLOBAL", Value: markers.GitConfig},
 		{Name: "MISE_TRUSTED_CONFIG_PATHS", Value: "/workspace"},
 	}
 	koolnaEnv = append(koolnaEnv, buildDotfilesEnvVars(dotfiles)...)
@@ -891,7 +892,7 @@ func buildPodSpec(koolna *koolnav1alpha1.Koolna, pvcName, cachePVCName string, d
 				{
 					Name:       "koolna",
 					Image:      koolna.Spec.Image,
-					Command:    []string{"sh", "-c", "exec /cache/.koolna/bootstrap.sh"},
+					Command:    []string{"sh", "-c", "exec " + markers.BootstrapScript},
 					WorkingDir: "/workspace",
 					Resources:  resolveContainerResources(koolnaDefaultResources, koolna.Spec.Resources.Koolna),
 					EnvFrom:    envFrom,

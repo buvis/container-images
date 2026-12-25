@@ -30,6 +30,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
+	"github.com/buvis/koolna-operator/internal/markers"
 )
 
 // cleanupKoolna removes a Koolna and its child resources (envtest doesn't run GC).
@@ -127,7 +128,7 @@ var _ = Describe("Koolna Controller", func() {
 			koolnaContainer := pod.Spec.Containers[0]
 			Expect(koolnaContainer.Name).To(Equal("koolna"))
 			Expect(koolnaContainer.Image).To(Equal("ghcr.io/buvis/koolna-base:latest"))
-			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec /cache/.koolna/bootstrap.sh"}))
+			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec " + markers.BootstrapScript}))
 			Expect(koolnaContainer.Ports).To(BeEmpty())
 			Expect(koolnaContainer.WorkingDir).To(Equal("/workspace"))
 			Expect(koolnaContainer.VolumeMounts).To(HaveLen(2))
@@ -1140,7 +1141,7 @@ var _ = Describe("Koolna Controller", func() {
 			Expect(koolnaContainer.VolumeMounts[0].MountPath).To(Equal("/workspace"))
 			Expect(koolnaContainer.SecurityContext).NotTo(BeNil())
 			Expect(*koolnaContainer.SecurityContext.RunAsUser).To(Equal(int64(1000)))
-			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec /cache/.koolna/bootstrap.sh"}))
+			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec " + markers.BootstrapScript}))
 		})
 	})
 
@@ -1512,7 +1513,7 @@ var _ = Describe("Koolna Controller", func() {
 			Expect(repoURL).To(Equal("https://github.com/owner/repo"))
 		})
 
-		It("should set GIT_CONFIG_GLOBAL on main container pointing to /cache/.koolna/.gitconfig", func() {
+		It("should set GIT_CONFIG_GLOBAL on main container pointing to the koolna gitconfig", func() {
 			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
 			pod := buildPodSpec(koolna, "vol-test-gitconfig", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
@@ -1524,7 +1525,7 @@ var _ = Describe("Koolna Controller", func() {
 					break
 				}
 			}
-			Expect(gitConfigGlobal).To(Equal("/cache/.koolna/.gitconfig"))
+			Expect(gitConfigGlobal).To(Equal(markers.GitConfig))
 		})
 
 		It("should not include proxy env vars on containers", func() {

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
+	"github.com/buvis/koolna-operator/internal/markers"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -94,8 +95,8 @@ func TestBuildPodSpec_GitConfigGlobal(t *testing.T) {
 		}
 		for _, e := range c.Env {
 			if e.Name == "GIT_CONFIG_GLOBAL" {
-				if e.Value != "/cache/.koolna/.gitconfig" {
-					t.Errorf("GIT_CONFIG_GLOBAL: got %q, want /cache/.koolna/.gitconfig", e.Value)
+				if e.Value != markers.GitConfig {
+					t.Errorf("GIT_CONFIG_GLOBAL: got %q, want %q", e.Value, markers.GitConfig)
 				}
 				return
 			}
