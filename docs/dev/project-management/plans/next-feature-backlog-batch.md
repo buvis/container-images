@@ -22,8 +22,14 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    Base `c846a7ec`. Commit `76e7c7bd` moves the PRD to `prds/done/` and adds `autopilot/reports/00045-finalization.md`.
    The raw logs of 00045 stay on the local branch `feature/validate-ubuntu-runner`.
 >>> 2. [ ] Let the loop run the 15 PRDs
-   In work since 2026-12-24 22:38 CET: `autoclaude` runs in this worktree. The first PRD is 00029.
-   State 2026-12-25 01:07 CET: 00029 and 00030 are in `prds/done/`. 00032 is in review, cycle 2 of 2. 12 PRDs are in `prds/backlog/`.
+   Started 2026-12-24 22:38 CET with `autoclaude` in this worktree. The first PRD was 00029.
+   State 2026-12-25 02:30 CET: the loop is stopped. The backlog review asked for the pause; the loop took it at 01:34.
+   00029 and 00030 are in `prds/done/`. 00032 and 00033 are in `prds/hold/` (see step 4a).
+   00034 is in `prds/wip/`: build phase, task 1 of 5 done. 11 PRDs are in `prds/backlog/`: 00035 to 00044 and 00049.
+   The review `audit-results/backlog-review-2026-12-25.md` rewrote 00035 to 00044 and gives the verdict GO for the backlog.
+   00049 is new and is not one of the 15 PRDs. It is the part of 00034 that the review split off (decision D2 in the review).
+   To leave 00049 out, move it to `prds/hold/` before the loop starts. The batch then ships the restart behavior of 00034.
+   To continue the batch, run `autoclaude` in a herdr terminal in this worktree.
    Do not commit in this worktree while the loop runs. Such a commit lands in the review diff of the loop.
    Progress: run `rg --files docs/dev/project-management/prds/wip docs/dev/project-management/prds/done`.
    The batch is complete when `prds/wip/` is empty and `prds/backlog/` holds no PRD of the scope.
@@ -36,6 +42,11 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    Use this to open one pull request for each group. Do steps 4 to 8 for each group, then start the loop again.
    Order from the backlog review: 00033 after 00032. 00034 after 00029. 00037 after 00032 and 00033. 00038 after 00034.
    00040 after 00030. 00041 after 00040. 00044 after 00030, 00040 and 00041.
+4a. [ ] Decide what to do with the PRDs in `prds/hold/` (00032, 00033)
+   00032 hit the review cap (2 cycles). Its code is on this branch. The stubs 00046 to 00048 in `prds/hold/` hold the open findings.
+   00033 was parked by the plan gate: its tree does not list `apps/koolna-operator/CHANGELOG.md` and `tests/shell/README.md`.
+   00033 also has an open decision on its liveness probe. Read "Open after the apply pass" in `audit-results/backlog-review-2026-12-25.md`.
+   A PRD that stays in `prds/hold/` is not in this pull request. The code of 00032 is in it.
 4. [ ] Merge `origin/master` into the branch
    Do this only when the loop does not run. Run `git fetch origin`, then `git merge origin/master`.
    Renovate merges to `master` many times a day. A conflict is probable where a PRD and Renovate changed the same file.
