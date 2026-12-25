@@ -156,3 +156,30 @@ ENV
     'cp /bootstrap.sh "$BOOTSTRAP_SH"'
   assert_clone_installs_env_and_bootstrap
 }
+
+@test "markers.go agrees with koolna-markers.env" {
+  go="$REPO_ROOT/apps/koolna-operator/internal/markers/markers.go"
+  env_file="$git_clone/koolna-markers.env"
+
+  go_dir="$(sed -nE 's/^[[:space:]]*KoolnaDir[[:space:]]*=[[:space:]]*"([^"]*)"$/\1/p' "$go")"
+  go_bootstrap="$(sed -nE 's/^[[:space:]]*BootstrapScript[[:space:]]*=[[:space:]]*KoolnaDir \+ "([^"]*)"$/\1/p' "$go")"
+  go_gitconfig="$(sed -nE 's/^[[:space:]]*GitConfig[[:space:]]*=[[:space:]]*KoolnaDir \+ "([^"]*)"$/\1/p' "$go")"
+  env_dir="$(sed -nE 's/^KOOLNA_DIR="\$\{KOOLNA_DIR:-([^}"]*)\}"$/\1/p' "$env_file")"
+  env_bootstrap="$(sed -nE 's/^BOOTSTRAP_SH="\$KOOLNA_DIR([^"]*)"$/\1/p' "$env_file")"
+
+  echo "KoolnaDir: go '$go_dir', env '$env_dir'"
+  echo "BootstrapScript suffix: go '$go_bootstrap', env '$env_bootstrap'"
+  echo "GitConfig suffix: go '$go_gitconfig'"
+  [ -n "$go_dir" ]
+  [ -n "$env_dir" ]
+  [ -n "$go_bootstrap" ]
+  [ -n "$env_bootstrap" ]
+  [ -n "$go_gitconfig" ]
+  [ "$go_dir" = "$env_dir" ]
+  [ "$go_bootstrap" = "$env_bootstrap" ]
+
+  for script in "$git_clone/clone.sh" "$session_manager/entrypoint.sh"; do
+    echo "$script must hold \"\$KOOLNA_DIR$go_gitconfig\""
+    code_lines "$script" | grep -F -- "\"\$KOOLNA_DIR$go_gitconfig\""
+  done
+}
