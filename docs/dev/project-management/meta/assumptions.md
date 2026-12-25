@@ -1,16 +1,14 @@
-## 2: Add the operator phase sync test and commit phases.gen.ts
+## 1: Create build-image composite action with hash-checked goss
 
-- The test also uses `go/token`, `testing`, `strings` and `slices` (stdlib).
-- A spec with several names is fatal when any name has the `KoolnaPhase` prefix.
-- A target read error other than "not exist", and a failed `-update` write, are fatal.
-- One test function only; the `t.Fatal` guards are not exercised by tests.
-- `phases.gen.ts` was written with the test's `-update` flag.
+- Downloads happen in contract order (goss, then dgoss); `sha256sum` runs once, before `install`.
+- `if:` conditions use the `${{ }}` form; the wording of action and input descriptions is the implementor's.
+- A comment that mentions `continue-on-error` is allowed; only a non-comment occurrence fails the test.
 
-## 3: Bind the frontend phase union and badge styles
+## 3: Call build-image from release.yaml build jobs
 
-- The existing `bootstrappingStyle` and `badgeStyle` declarations were moved and replaced, not duplicated.
+- The single step in each job is named `Build image`; `goss-sleep` stays at the default `'30'`.
 
-## 4: [D1] Tail sweep: phase badge lookup
+## 4: Pin caller and push-mode parity in bats
 
-- Every string that is not a named phase, including the empty string, gets the bootstrapping style.
-- Matching is exact, so `PendingX`, `Pull` and `Running postinstall` are not named phases.
+- The push-only test requires exactly QEMU, both logins and the cache step.
+- The `ci_gate.bats` job-block awk is copied into `build_image_action.bats`.

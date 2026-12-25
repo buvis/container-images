@@ -459,3 +459,25 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798240426,"phase":"done","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798240442,"phase":"done","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798240469,"phase":"build","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798240474,"phase":"build","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"id":"b439f877","kind":"tess","task":"1","queued_at":1798240906,"prompt_bytes":16483}
+{"id":"b439f877","ended_at":1798240993,"elapsed_s":87,"outcome":"ok","detail":null}
+{"id":"bdc1a781","kind":"ivan","task":"1","queued_at":1798241005,"prompt_bytes":17601}
+{"id":"bdc1a781","ended_at":1798241026,"elapsed_s":21,"outcome":"ok","detail":"blocked: release.yaml not on read list"}
+{"id":"47f41ab7","kind":"ivan","task":"1","queued_at":1798241028,"prompt_bytes":31897}
+{"id":"47f41ab7","ended_at":1798241087,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"fa9dc36e","kind":"pat","task":"1","queued_at":1798241101,"prompt_bytes":21777}
+{"id":"fed12293","kind":"ivan","task":"2","queued_at":1798241138,"prompt_bytes":15347}
+{"id":"58ff50da","kind":"pat","task":"2","queued_at":1798241274,"prompt_bytes":15873}
+{"id":"c9fedfb9","kind":"ivan","task":"3","queued_at":1798241289,"prompt_bytes":15371}
+{"id":"c9fedfb9","ended_at":1798241342,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"799619a5","kind":"pat","task":"3","queued_at":1798241349,"prompt_bytes":19954}
+{"id":"7d96eb04","kind":"ivan","task":"4","queued_at":1798241363,"prompt_bytes":18505}
+{"id":"7d96eb04","ended_at":1798241411,"elapsed_s":48,"outcome":"ok","detail":null}
+{"id":"19262a33","kind":"pat","task":"4","queued_at":1798241423,"prompt_bytes":14558}
+{"id":"fa9dc36e","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"fed12293","ended_at":1798241516,"elapsed_s":132,"outcome":"ok","detail":"closed-by: commit 5f22a16084d01d1422641cbcf9a2193252b33562"}
+{"id":"58ff50da","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"799619a5","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"19262a33","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798241516,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
