@@ -1,13 +1,16 @@
 #!/bin/sh
 set -eu
 
+# Ignore an inherited KOOLNA_DIR: the marker paths are fixed.
+unset KOOLNA_DIR
+. /koolna-markers.env
+
 # The koolna container's bootstrap.sh writes its PID to this file as its
 # first action. We poll for it and verify the PID is still alive. This is
 # more reliable than scanning /proc for a distinctive cmdline because
 # bootstrap.sh changes what it's running mid-bootstrap (shell -> dotfiles
 # command -> mise install -> sleep infinity, all as the same PID via exec).
-KOOLNA_PID_FILE="/cache/.koolna/pid"
-echo "waiting for koolna bootstrap.sh to publish its PID at $KOOLNA_PID_FILE..."
+echo "waiting for koolna bootstrap.sh to publish its PID at $PID_FILE..."
 i=0
 TARGET_PID=""
 while [ -z "$TARGET_PID" ]; do
@@ -16,8 +19,8 @@ while [ -z "$TARGET_PID" ]; do
     echo "timeout: koolna PID file not found after 60s"
     exit 1
   fi
-  if [ -f "$KOOLNA_PID_FILE" ]; then
-    candidate=$(cat "$KOOLNA_PID_FILE" 2>/dev/null || true)
+  if [ -f "$PID_FILE" ]; then
+    candidate=$(cat "$PID_FILE" 2>/dev/null || true)
     if [ -n "$candidate" ] && [ -d "/proc/$candidate" ]; then
       TARGET_PID="$candidate"
       break
@@ -102,7 +105,6 @@ on_exit() {
 trap on_exit EXIT
 
 WS="/workspace"
-KOOLNA_DIR="/cache/.koolna"
 KOOLNA_GC="$KOOLNA_DIR/.gitconfig"
 if [ -f "$KOOLNA_GC" ]; then
   $NSENTER_USER git config --global include.path "$KOOLNA_GC"
@@ -128,7 +130,7 @@ setup_sshd() {
   SSH_PUBKEY_FILE="/etc/koolna/ssh/authorized_keys"
   [ ! -r "$SSH_PUBKEY_FILE" ] && return
 
-  SSH_HOST_KEY_DIR="/cache/.koolna/ssh"
+  SSH_HOST_KEY_DIR="$KOOLNA_DIR/ssh"
   SSH_DIR="$HOME/.ssh"
 
   mkdir -p "$SSH_HOST_KEY_DIR"
@@ -186,14 +188,11 @@ fi
 
 NSENTER_CMD="$NSENTER_USER $KOOLNA_SHELL -l"
 
-# Wait for bootstrap.sh to finish (writes /cache/.koolna/ready) or fail
-# (touches /cache/.koolna/failed). wait_for_bootstrap is sourced from /lib.sh
+# Wait for bootstrap.sh to finish (writes $READY_MARKER) or fail
+# (touches $FAILED_MARKER). wait_for_bootstrap is sourced from /lib.sh
 # and forwards each phase change to the bootstrap-step annotation as it goes.
 # No timeout: if the install genuinely hangs, the readiness probe keeps the
 # pod un-ready and an operator can investigate via `kubectl logs ... -c koolna`.
-READY_MARKER="$KOOLNA_DIR/ready"
-PHASE_FILE="$KOOLNA_DIR/phase"
-FAILED_MARKER="$KOOLNA_DIR/failed"
 if ! wait_for_bootstrap; then
   # The phase string written by bootstrap.sh's trap is already in
   # "Failed: <phase> (exit <rc>)" shape. Clear our own EXIT trap before

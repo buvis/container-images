@@ -19,10 +19,11 @@
 #   /cache         - cache PVC; holds .koolna/ scripts, git config, ready marker
 set -eu
 
-KOOLNA_DIR=/cache/.koolna
+# Ignore an inherited KOOLNA_DIR: the install path is fixed.
+unset KOOLNA_DIR
+. /koolna-markers.env
 CRED="$KOOLNA_DIR/.git-credentials"
 GC="$KOOLNA_DIR/.gitconfig"
-BOOTSTRAP="$KOOLNA_DIR/bootstrap.sh"
 
 export GIT_CONFIG_GLOBAL="$GC"
 
@@ -50,8 +51,10 @@ fi
 # full 8Gi limit. The sidecar waits for /cache/.koolna/ready before creating
 # tmux sessions. The script source is baked into this image at /bootstrap.sh
 # (see Dockerfile) so it can be unit-tested standalone via tests/shell/.
-cp /bootstrap.sh "$BOOTSTRAP"
-chmod 0755 "$BOOTSTRAP"
+# bootstrap.sh sources the env file next to it, so install that first.
+cp /koolna-markers.env "$KOOLNA_DIR/koolna-markers.env"
+cp /bootstrap.sh "$BOOTSTRAP_SH"
+chmod 0755 "$BOOTSTRAP_SH"
 
 # Pre-create the XDG_DATA_HOME root so the koolna container can write to it
 # as KOOLNA_UID. XDG_CACHE_HOME is intentionally not set on the image, so its

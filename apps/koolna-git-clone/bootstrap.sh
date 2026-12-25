@@ -1,34 +1,14 @@
 #!/bin/sh
 set -eu
 
-# Bootstrap state protocol (see apps/koolna-git-clone/README.md for details):
-#
-#   /cache/.koolna/phase   - single-line status string. Last-writer-wins.
-#                            Any process with write access can append a phase
-#                            (bootstrap.sh, dotfiles install hooks, kubectl exec
-#                            during bootstrap). session-manager polls the file
-#                            and forwards each new value to the pod's
-#                            koolna.buvis.net/bootstrap-step annotation.
-#   /cache/.koolna/failed  - one-way failure marker. Once it exists,
-#                            session-manager freezes the bootstrap-step
-#                            annotation so a late phase write cannot overwrite
-#                            the recorded failure. This script's EXIT trap
-#                            touches it on any non-zero exit.
-#   /cache/.koolna/ready   - one-way success sentinel. session-manager waits
-#                            for it before creating tmux sessions and writing
-#                            its own /tmp/koolna-ready probe target.
-
-KOOLNA_DIR="${KOOLNA_DIR:-/cache/.koolna}"
-READY="$KOOLNA_DIR/ready"
-PHASE="$KOOLNA_DIR/phase"
-FAILED="$KOOLNA_DIR/failed"
-PID_FILE="$KOOLNA_DIR/pid"
+# Bootstrap state protocol: see apps/koolna-git-clone/README.md.
+. "$(dirname "$0")/koolna-markers.env"
 
 # Clear stale signal files from any previous incarnation BEFORE publishing our
-# PID. session-manager waits for $PID_FILE before honoring $FAILED/$PHASE, so
-# this ordering guarantees the sidecar never observes leftover failure state
-# from a prior run as if it belonged to this one.
-rm -f "$READY" "$FAILED" "$PHASE"
+# PID. session-manager waits for $PID_FILE before honoring $FAILED_MARKER and
+# $PHASE_FILE, so this ordering guarantees the sidecar never observes leftover
+# failure state from a prior run as if it belonged to this one.
+rm -f "$READY_MARKER" "$FAILED_MARKER" "$PHASE_FILE"
 
 # Record our PID so the session-manager sidecar can nsenter into the right
 # process. Writing before any exec keeps the PID stable for the container's
@@ -42,18 +22,18 @@ export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:-/workspace}"
 # Track the last announced phase so the EXIT trap can name where we failed.
 # Same shape as session-manager's LAST_STEP tracker (entrypoint.sh:67-95).
 LAST_PHASE="starting"
-phase() { LAST_PHASE="$1"; echo "$1" > "$PHASE"; echo "[bootstrap] $1"; }
+phase() { LAST_PHASE="$1"; echo "$1" > "$PHASE_FILE"; echo "[bootstrap] $1"; }
 
 # On any non-zero exit, surface the failing phase via the dedicated marker
-# file and a Failed: <phase> (exit <rc>) string in $PHASE. The marker is
+# file and a Failed: <phase> (exit <rc>) string in $PHASE_FILE. The marker is
 # one-way state: once it exists, session-manager freezes the bootstrap-step
 # annotation so a late-arriving phase write can't overwrite the failure.
 # SIGKILL (e.g. OOM) bypasses this trap; those cases need cgroup-level fixes.
 on_exit() {
   rc=$?
   if [ "$rc" -ne 0 ]; then
-    echo "Failed: $LAST_PHASE (exit $rc)" > "$PHASE"
-    touch "$FAILED"
+    echo "Failed: $LAST_PHASE (exit $rc)" > "$PHASE_FILE"
+    touch "$FAILED_MARKER"
   fi
 }
 trap on_exit EXIT
@@ -168,5 +148,5 @@ if mise config ls 2>/dev/null | grep -q .; then
 fi
 
 phase "Ready"
-touch "$READY"
+touch "$READY_MARKER"
 exec sleep infinity

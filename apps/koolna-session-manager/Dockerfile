@@ -13,6 +13,7 @@ ENV LC_ALL=C.UTF-8
 ENV TERM=xterm-256color
 COPY entrypoint.sh /entrypoint.sh
 COPY lib.sh /lib.sh
+COPY koolna-markers.env /koolna-markers.env
 COPY koolna-attach.sh /usr/local/bin/koolna-attach
 RUN chmod +x /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]

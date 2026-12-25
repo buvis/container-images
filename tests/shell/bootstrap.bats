@@ -13,6 +13,8 @@ BOOTSTRAP="$REPO_ROOT/apps/koolna-git-clone/bootstrap.sh"
 
 setup() {
   setup_isolated_dirs
+  # A generated run.sh sources bootstrap.sh, which loads the env file next to $0.
+  cp "$REPO_ROOT/apps/koolna-git-clone/koolna-markers.env" "$TEST_TMPDIR/"
 }
 
 teardown() {
