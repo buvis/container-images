@@ -161,6 +161,29 @@ run_goss_setup() {
     <(caller_input mise-github-token)
 }
 
+@test "only the release callers pass registry credentials and the cache prefix to build-image" {
+  for pair in docker-user:DOCKER_USER docker-pass:DOCKER_PASS ghcr-token:GITHUB_TOKEN cache-registry:DOCKER_REGISTRY; do
+    line="${pair%:*}: \${{ secrets.${pair#*:} }}"
+    diff <(printf '%s\n' "release build-base $line" "release build-stack $line") <(caller_input "${pair%:*}")
+  done
+}
+
+@test "build-image final build publishes, tags and caches only when pushing" {
+  diff - <(awk '/^    - name: Build$/ { on = 1 }
+    on && /^        (secrets|push|platforms|tags|cache-from|cache-to):|^          / { sub(/^ +/, ""); print }' "$ACTION") <<'EOF'
+secrets: ${{ inputs.mise-github-token != '' && format('github_token={0}', inputs.mise-github-token) || '' }}
+push: ${{ inputs.push }}
+platforms: ${{ inputs.push == 'true' && steps.prep.outputs.platform || '' }}
+tags: |
+${{ inputs.push == 'true' && format('buvis/{0}:latest', inputs.container) || '' }}
+${{ inputs.push == 'true' && format('buvis/{0}:v{1}', inputs.container, steps.prep.outputs.version) || '' }}
+${{ inputs.push == 'true' && format('ghcr.io/{0}/{1}:latest', github.repository_owner, inputs.container) || '' }}
+${{ inputs.push == 'true' && format('ghcr.io/{0}/{1}:v{2}', github.repository_owner, inputs.container, steps.prep.outputs.version) || '' }}
+cache-from: ${{ inputs.push == 'true' && 'type=local,src=/tmp/.buildx-cache' || '' }}
+cache-to: ${{ inputs.push == 'true' && 'type=local,dest=/tmp/.buildx-cache,mode=max' || '' }}
+EOF
+}
+
 @test "build-image sets up QEMU, registry logins and the layer cache only when pushing" {
   # Names of the steps whose condition is the push input, with or without ${{ }}.
   push_only="$(awk -v want="inputs.push == 'true'" '
