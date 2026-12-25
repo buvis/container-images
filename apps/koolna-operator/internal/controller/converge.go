@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -8,6 +9,8 @@ import (
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 const podInputHashAnnotation = "koolna.buvis.net/pod-input-hash"
@@ -16,6 +19,47 @@ const podInputHashAnnotation = "koolna.buvis.net/pod-input-hash"
 func isTransientError(err error) bool {
 	return apierrors.IsConflict(err) || apierrors.IsAlreadyExists(err) || apierrors.IsServerTimeout(err) ||
 		apierrors.IsTooManyRequests(err) || apierrors.IsTimeout(err)
+}
+
+// listPods returns the pods labelled with this Koolna's name.
+func (r *KoolnaReconciler) listPods(ctx context.Context, koolna *koolnav1alpha1.Koolna) (*corev1.PodList, error) {
+	pods := &corev1.PodList{}
+	err := r.List(ctx, pods,
+		client.InNamespace(koolna.Namespace),
+		client.MatchingLabels{"koolna.buvis.net/name": koolna.Name},
+	)
+	return pods, err
+}
+
+// controlledPod returns the pod this Koolna controls, or nil.
+func controlledPod(pods []corev1.Pod, koolna *koolnav1alpha1.Koolna) *corev1.Pod {
+	for i := range pods {
+		if metav1.IsControlledBy(&pods[i], koolna) {
+			return &pods[i]
+		}
+	}
+	return nil
+}
+
+func (r *KoolnaReconciler) resolvePodImages(koolna *koolnav1alpha1.Koolna) (podImages, error) {
+	gitCloneImage, err := r.resolveGitCloneImage(koolna)
+	if err != nil {
+		return podImages{}, err
+	}
+	sessionManagerImage, err := r.resolveSessionManagerImage(koolna)
+	if err != nil {
+		return podImages{}, err
+	}
+	return podImages{GitClone: gitCloneImage, SessionManager: sessionManagerImage}, nil
+}
+
+// deleteDriftedPod deletes pod unless the API server judges replacement Invalid.
+func (r *KoolnaReconciler) deleteDriftedPod(ctx context.Context, pod, replacement *corev1.Pod) error {
+	// Other dry-run failures (the name is still taken, quota) may clear once the pod is gone.
+	if err := r.Create(ctx, replacement.DeepCopy(), client.DryRunAll); apierrors.IsInvalid(err) {
+		return err
+	}
+	return client.IgnoreNotFound(r.Delete(ctx, pod, client.Preconditions{UID: &pod.UID}))
 }
 
 // podInputHash returns the hex SHA-256 of the inputs that shape the pod.

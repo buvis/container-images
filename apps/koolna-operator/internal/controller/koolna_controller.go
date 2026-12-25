@@ -534,13 +534,8 @@ func (r *KoolnaReconciler) reconcileSSHConfigMap(ctx context.Context, koolna *ko
 }
 
 func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alpha1.Koolna, pvcName, cachePVCName string) (*corev1.Pod, error) {
-	pods := &corev1.PodList{}
-	if err := r.List(ctx, pods,
-		client.InNamespace(koolna.Namespace),
-		client.MatchingLabels{
-			"koolna.buvis.net/name": koolna.Name,
-		},
-	); err != nil {
+	pods, err := r.listPods(ctx, koolna)
+	if err != nil {
 		return nil, err
 	}
 
@@ -553,37 +548,30 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 		return nil, nil
 	}
 
+	current := controlledPod(pods.Items, koolna)
 	// A terminating pod still holds the name, so wait until it is gone.
-	if len(pods.Items) > 0 && !pods.Items[0].DeletionTimestamp.IsZero() {
+	if current != nil && !current.DeletionTimestamp.IsZero() {
 		return nil, nil
 	}
 
-	gitCloneImage, err := r.resolveGitCloneImage(koolna)
+	images, err := r.resolvePodImages(koolna)
 	if err != nil {
 		return nil, err
-	}
-	sessionManagerImage, err := r.resolveSessionManagerImage(koolna)
-	if err != nil {
-		return nil, err
-	}
-	images := podImages{
-		GitClone:       gitCloneImage,
-		SessionManager: sessionManagerImage,
 	}
 	hash := podInputHash(koolna, images)
-
-	// A drifted pod is only deleted here; a later reconcile creates its replacement.
-	if len(pods.Items) > 0 {
-		if pods.Items[0].Annotations[podInputHashAnnotation] == hash {
-			return &pods.Items[0], nil
-		}
-		return nil, client.IgnoreNotFound(r.Delete(ctx, &pods.Items[0]))
+	if current != nil && current.Annotations[podInputHashAnnotation] == hash {
+		return current, nil
 	}
 
 	pod := buildPodSpec(koolna, pvcName, cachePVCName, dotfilesConfigFromSpec(koolna.Spec), images)
 	pod.Annotations = map[string]string{podInputHashAnnotation: hash}
 	if err := controllerutil.SetControllerReference(koolna, pod, r.Scheme); err != nil {
 		return nil, err
+	}
+
+	// A drifted pod is only deleted here; a later reconcile creates its replacement.
+	if current != nil {
+		return nil, r.deleteDriftedPod(ctx, current, pod)
 	}
 
 	if err := r.Create(ctx, pod); err != nil {
