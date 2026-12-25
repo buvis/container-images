@@ -315,6 +315,111 @@ class TestBackupRestoreEndpoints:
         response = client.post("/api/restore", params={"timestamp": "../../../etc/passwd"})
         assert response.status_code == 400
 
+    def test_backup_keeps_newest_30_and_leaves_foreign_names(
+        self, client: TestClient, test_settings: Settings
+    ) -> None:
+        from pathlib import Path
+        backup_dir = Path(test_settings.backup_dir)
+        older = [f"backup_202001{day:02d}_000000.json.gz" for day in range(1, 31)]
+        # Both foreign names would be pruned or counted by a looser match
+        foreign = ["backup_x.json.gz", "backup_20190101_000000_copy.json.gz"]
+        # Newest name written first, so file age on disk disagrees with name order
+        for name in [*reversed(older), *foreign]:
+            (backup_dir / name).write_bytes(b"old")
+
+        time.sleep(0.5)
+        response = client.post("/api/backup")
+        assert response.status_code == 200
+
+        remaining = {path.name for path in backup_dir.iterdir()}
+        assert remaining == {response.json()["filename"], *older[1:], *foreign}
+
+    def test_backup_prunes_nothing_when_total_is_30(
+        self, client: TestClient, test_settings: Settings
+    ) -> None:
+        from pathlib import Path
+        backup_dir = Path(test_settings.backup_dir)
+        older = [f"backup_202103{day:02d}_120000.json.gz" for day in range(1, 30)]
+        for name in older:
+            (backup_dir / name).write_bytes(b"old")
+
+        time.sleep(0.5)
+        response = client.post("/api/backup")
+        assert response.status_code == 200
+
+        remaining = {path.name for path in backup_dir.iterdir()}
+        assert remaining == {response.json()["filename"], *older}
+
+    def test_restore_into_empty_database_recovers_symbols_rates_and_favorites(
+        self, client: TestClient, test_settings: Settings, tmp_path
+    ) -> None:
+        import shutil
+        from dataclasses import replace
+        from pathlib import Path
+        self._seed_recovery_data(client, test_settings)
+        original = self._snapshot(client)
+
+        time.sleep(0.5)
+        backup = client.post("/api/backup").json()
+
+        # A lost volume: new database, only the backup file is copied over
+        (tmp_path / "backups").mkdir()
+        shutil.copy(Path(test_settings.backup_dir) / backup["filename"], tmp_path / "backups")
+        settings = replace(
+            test_settings, db_path=str(tmp_path / "fresh.db"), backup_dir=str(tmp_path / "backups")
+        )
+        with TestClient(create_app(settings), raise_server_exceptions=False) as fresh:
+            time.sleep(0.5)
+            assert all(not items for items in self._snapshot(fresh).values())
+
+            response = fresh.post("/api/restore", params={"timestamp": backup["timestamp"]})
+            assert response.status_code == 200
+            assert self._snapshot(fresh) == original
+
+    def _seed_recovery_data(self, client: TestClient, settings: Settings) -> None:
+        db = SQLiteDatabase(settings.db_path)
+        db.populate_symbols("fcs", [
+            Symbol(provider="fcs", symbol="EURUSD", provider_symbol="EURUSD", type="forex", name="Euro"),
+            Symbol(provider="fcs", symbol="GBPUSD", provider_symbol="GBPUSD", type="forex", name="Pound"),
+        ])
+        db.populate_symbols("cnb", [
+            Symbol(provider="cnb", symbol="EURCZK", provider_symbol="EUR", type="forex", name="Euro CZK"),
+        ])
+        db.commit()
+        db.upsert_rate("2024-01-15", "EURUSD", "fcs", 1.0850)
+        db.upsert_rate("2024-01-16", "EURUSD", "fcs", 1.0860)
+        db.upsert_rate("2024-01-15", "EURCZK", "cnb", 25.5)
+        db.commit()
+        db.close()
+
+        for provider, provider_symbol in (("fcs", "GBPUSD"), ("cnb", "EUR")):
+            response = client.post(
+                "/api/favorites", json={"provider": provider, "provider_symbol": provider_symbol}
+            )
+            assert response.status_code == 200
+
+    def _snapshot(self, client: TestClient) -> dict[str, list]:
+        symbols = [
+            item
+            for provider in ("fcs", "cnb")
+            for item in client.get("/api/symbols/list", params={"provider": provider}).json()
+        ]
+        rates = [
+            {"date": day, **item}
+            for day in ("2024-01-15", "2024-01-16")
+            for provider in ("fcs", "cnb")
+            for item in client.get("/api/rates/list", params={"date": day, "provider": provider}).json()
+        ]
+        favorites = [
+            (item["provider"], item["provider_symbol"])
+            for item in client.get("/api/favorites").json()
+        ]
+        return {
+            "symbols": sorted(symbols, key=lambda s: (s["provider"], s["symbol"])),
+            "rates": sorted(rates, key=lambda r: (r["date"], r["provider"], r["symbol"])),
+            "favorites": sorted(favorites),
+        }
+
 
 class TestRatesHistoryEndpoint:
     def test_rates_history_empty(self, client: TestClient, test_settings: Settings) -> None:
