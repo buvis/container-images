@@ -439,3 +439,13 @@
 {"id":"991e1794","kind":"pat","task":"3","queued_at":1798239938,"prompt_bytes":8759}
 {"id":"991e1794","ended_at":1798239946,"elapsed_s":8,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798240001,"phase":"review","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798240017,"phase":"review","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"id":"a5a62fba","kind":"bob","task":"review-00039c1","queued_at":1798240044,"prompt_bytes":13461}
+{"id":"7ccce878","kind":"carl","task":"review-00039c1","queued_at":1798240044,"prompt_bytes":6630}
+{"id":"7ccce878","ended_at":1798240156,"elapsed_s":112,"outcome":"error","detail":"exit 1"}
+{"id":"a5a62fba","ended_at":1798240157,"elapsed_s":113,"outcome":"ok","detail":null}
+{"id":"a9342bbd","kind":"carl","task":"review-00039c1","queued_at":1798240158,"detail":"retry of 7ccce878"}
+{"id":"a9342bbd","ended_at":1798240166,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"a5a62fba","ended_at":1798240205,"elapsed_s":161,"outcome":"ok","detail":null}
+{"id":"a9342bbd","ended_at":1798240205,"elapsed_s":47,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798240223,"phase":"review","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
