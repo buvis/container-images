@@ -1,4 +1,5 @@
-export type KoolnaPhase = 'Running' | 'Pending' | 'PullingImage' | 'Suspended' | 'Failed' | (string & {})
+import type { KnownKoolnaPhase } from './phases.gen'
+export type KoolnaPhase = KnownKoolnaPhase | (string & {})
 
 export interface Koolna {
   name: string
