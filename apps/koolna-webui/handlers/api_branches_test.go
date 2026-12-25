@@ -210,22 +210,30 @@ func TestListBranches_NonHTTPS(t *testing.T) {
 		"bare local path":      "/srv/s3kret.git",
 		"git option":           "--upload-pack=s3kret-cmd",
 	}
+	for label, info := range map[string]*url.Userinfo{
+		"userinfo name only": url.User("s3kret"),
+		"userinfo pair":      url.UserPassword("user", "s3kret"),
+	} {
+		repos[label] = (&url.URL{Scheme: "https", User: info, Host: "github.com", Path: "/owner/repo"}).String()
+	}
 	for name, repo := range repos {
-		t.Run(name, func(t *testing.T) {
-			f := setupBranchesTest(t, "", nil)
+		for _, typed := range []string{"", "ghp_typed"} {
+			t.Run(name+" typed="+typed, func(t *testing.T) {
+				f := setupBranchesTest(t, "", nil)
 
-			w := f.post("/api/branches", branchesBody(t, map[string]string{"repo": repo}))
+				w := f.post("/api/branches", branchesBody(t, map[string]string{"repo": repo, "token": typed}))
 
-			if w.Code != http.StatusBadRequest {
-				t.Fatalf("expected 400, got %d: %s", w.Code, w.Body.String())
-			}
-			if strings.Contains(w.Body.String(), "s3kret") {
-				t.Errorf("400 body echoes the repo URL: %s", w.Body.String())
-			}
-			if len(f.calls) != 0 {
-				t.Errorf("git ran for a rejected request: %v", f.calls[0].repoURL)
-			}
-		})
+				if w.Code != http.StatusBadRequest {
+					t.Fatalf("expected 400, got %d: %s", w.Code, w.Body.String())
+				}
+				if strings.Contains(w.Body.String(), "s3kret") {
+					t.Errorf("400 body echoes the repo URL: %s", w.Body.String())
+				}
+				if len(f.calls) != 0 {
+					t.Errorf("git ran for a rejected request: %v", f.calls[0].repoURL)
+				}
+			})
+		}
 	}
 }
 

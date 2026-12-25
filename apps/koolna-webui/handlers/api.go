@@ -568,6 +568,34 @@ type listBranchesRequest struct {
 	Token string `json:"token,omitempty"`
 }
 
+// branchesEnv builds the git environment; the caller removes credFile, even on error.
+func branchesEnv(host, token string) (env []string, credFile string, err error) {
+	// Git config of the server's own environment must not reach this call.
+	for _, entry := range os.Environ() {
+		if !strings.HasPrefix(entry, "GIT_CONFIG_") && !strings.HasPrefix(entry, "GIT_DIR=") {
+			env = append(env, entry)
+		}
+	}
+	env = append(env, "GIT_TERMINAL_PROMPT=0")
+	if token == "" {
+		return env, "", nil
+	}
+
+	cred := (&url.URL{Scheme: "https", User: url.UserPassword("x-access-token", token), Host: host}).String()
+	f, err := os.CreateTemp("", "gitcred")
+	if err != nil {
+		return nil, "", err
+	}
+	_, writeErr := f.WriteString(cred + "\n")
+	// No system or global config, so no other credential helper receives the token.
+	env = append(env, "GIT_CONFIG_NOSYSTEM=1",
+		"GIT_CONFIG_GLOBAL=/dev/null",
+		"GIT_CONFIG_COUNT=1",
+		"GIT_CONFIG_KEY_0=credential.helper",
+		"GIT_CONFIG_VALUE_0=store --file="+f.Name())
+	return env, f.Name(), errors.Join(writeErr, f.Close())
+}
+
 // ListBranches runs git ls-remote --heads against a repo URL and returns branch names.
 // The optional token serves this one request only and never reaches a log or a response.
 func (h *APIHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
@@ -582,7 +610,7 @@ func (h *APIHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
 	}
 	// The parse error quotes the URL, so it stays out of the response.
 	u, err := url.Parse(req.Repo)
-	if err != nil || !strings.HasPrefix(req.Repo, "https://") || u.Hostname() == "" {
+	if err != nil || !strings.HasPrefix(req.Repo, "https://") || u.Hostname() == "" || u.User != nil {
 		respondError(w, http.StatusBadRequest, fmt.Errorf("repo must be an HTTPS URL"))
 		return
 	}
@@ -590,34 +618,13 @@ func (h *APIHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 
-	// Git config of the server's own environment must not reach this call.
-	var env []string
-	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(entry, "GIT_CONFIG_") && !strings.HasPrefix(entry, "GIT_DIR=") {
-			env = append(env, entry)
-		}
+	env, credFile, err := branchesEnv(u.Host, req.Token)
+	if credFile != "" {
+		defer os.Remove(credFile)
 	}
-	env = append(env, "GIT_TERMINAL_PROMPT=0")
-
-	if req.Token != "" {
-		cred := (&url.URL{Scheme: "https", User: url.UserPassword("x-access-token", req.Token), Host: u.Host}).String()
-		credFile, err := os.CreateTemp("", "gitcred")
-		if err != nil {
-			respondError(w, http.StatusInternalServerError, err)
-			return
-		}
-		defer os.Remove(credFile.Name())
-		_, writeErr := credFile.WriteString(cred + "\n")
-		if err := errors.Join(writeErr, credFile.Close()); err != nil {
-			respondError(w, http.StatusInternalServerError, err)
-			return
-		}
-		// No system or global config, so no other credential helper receives the token.
-		env = append(env, "GIT_CONFIG_NOSYSTEM=1",
-			"GIT_CONFIG_GLOBAL=/dev/null",
-			"GIT_CONFIG_COUNT=1",
-			"GIT_CONFIG_KEY_0=credential.helper",
-			"GIT_CONFIG_VALUE_0=store --file="+credFile.Name())
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, err)
+		return
 	}
 
 	out, err := h.gitLsRemote(ctx, req.Repo, env)
