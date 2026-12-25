@@ -31,9 +31,8 @@ teardown() {
 
 @test "bootstrap.sh: writes its PID to the pid file" {
   BOOTSTRAP_TEST_MODE=1 KOOLNA_DIR="$KOOLNA_DIR" sh "$BOOTSTRAP"
-  pid_file="$KOOLNA_DIR/pid"
-  [ -f "$pid_file" ]
-  recorded=$(cat "$pid_file")
+  [ -f "$PID_FILE" ]
+  recorded=$(cat "$PID_FILE")
   [[ "$recorded" =~ ^[0-9]+$ ]]
 }
 
@@ -85,26 +84,6 @@ EOF
 }
 
 # mise self-install: the whole script runs, with mise absent from PATH.
-
-# Serve $1 as the mise.run installer; curl then exits with $2 (default 0).
-stub_installer() {
-  use_stubs
-  printf '%s\n' "$1" > "$TEST_TMPDIR/installer.sh"
-  install_stub curl "printf '%s\n' \"\$*\" >> \"\$TEST_TMPDIR/curl.log\"
-case \"\$*\" in
-  *https://mise.run*) cat \"\$TEST_TMPDIR/installer.sh\"; exit ${2:-0} ;;
-esac
-exit 0"
-  install_stub wget 'exit 1'
-  install_stub sleep 'exit 0'
-}
-
-run_full_bootstrap() {
-  mkdir -p "$TEST_TMPDIR/home"
-  env -u DOTFILES_METHOD -u INIT_COMMAND -u BOOTSTRAP_TEST_MODE \
-    HOME="$TEST_TMPDIR/home" PATH="$STUB_BIN:/usr/bin:/bin" \
-    sh "$BOOTSTRAP" 2> "$TEST_TMPDIR/stderr"
-}
 
 assert_mise_install_failed() {
   grep -qF 'https://mise.run' "$TEST_TMPDIR/curl.log"

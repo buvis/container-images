@@ -12,9 +12,8 @@ setup_isolated_dirs() {
   export TEST_TMPDIR
   export KOOLNA_DIR="$TEST_TMPDIR/cache/.koolna"
   mkdir -p "$KOOLNA_DIR"
-  export READY_MARKER="$KOOLNA_DIR/ready"
-  export PHASE_FILE="$KOOLNA_DIR/phase"
-  export FAILED_MARKER="$KOOLNA_DIR/failed"
+  . "$REPO_ROOT/apps/koolna-git-clone/koolna-markers.env"
+  export READY_MARKER PHASE_FILE FAILED_MARKER
 }
 
 teardown_isolated_dirs() {
@@ -42,4 +41,24 @@ install_stub() {
 $body
 STUB
   chmod +x "$STUB_BIN/$name"
+}
+
+# Serve $1 as the mise.run installer; curl then exits with $2 (default 0).
+stub_installer() {
+  use_stubs
+  printf '%s\n' "$1" > "$TEST_TMPDIR/installer.sh"
+  install_stub curl "printf '%s\n' \"\$*\" >> \"\$TEST_TMPDIR/curl.log\"
+case \"\$*\" in
+  *https://mise.run*) cat \"\$TEST_TMPDIR/installer.sh\"; exit ${2:-0} ;;
+esac
+exit 0"
+  install_stub wget 'exit 1'
+  install_stub sleep 'exit 0'
+}
+
+run_full_bootstrap() {
+  mkdir -p "$TEST_TMPDIR/home"
+  env -u DOTFILES_METHOD -u INIT_COMMAND -u BOOTSTRAP_TEST_MODE \
+    HOME="$TEST_TMPDIR/home" PATH="$STUB_BIN:/usr/bin:/bin" \
+    sh "$BOOTSTRAP" 2> "$TEST_TMPDIR/stderr"
 }

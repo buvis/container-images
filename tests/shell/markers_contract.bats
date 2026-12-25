@@ -4,6 +4,8 @@ load lib/common
 
 export BATS_TEST_TIMEOUT=60
 
+BOOTSTRAP="$REPO_ROOT/apps/koolna-git-clone/bootstrap.sh"
+
 setup() {
   setup_isolated_dirs
   git_clone="$REPO_ROOT/apps/koolna-git-clone"
@@ -101,6 +103,52 @@ exec /bin/cp \"\$@\""
     [ -x "$installed/bootstrap.sh" ]
     [ -d "$root/workspace/.git" ]
   done
+}
+
+# Run bootstrap.sh to its end with no marker name inherited, only KOOLNA_DIR.
+write_markers() {
+  (
+    unset READY_MARKER PHASE_FILE FAILED_MARKER PID_FILE
+    run_full_bootstrap
+  )
+}
+
+# Wait for the bootstrap as the session-manager does, with its own env file and
+# lib.sh. The marker named $1 must exist first, so a mismatch cannot hang.
+read_markers() {
+  env -u READY_MARKER -u PHASE_FILE -u FAILED_MARKER -u PID_FILE sh -c '
+set -eu
+. "$REPO_ROOT/apps/koolna-session-manager/koolna-markers.env"
+. "$REPO_ROOT/apps/koolna-session-manager/lib.sh"
+set_bootstrap_step() { printf "%s\n" "$1" >> "$TEST_TMPDIR/steps"; }
+eval "marker=\$$1"
+[ -f "$marker" ]
+wait_for_bootstrap
+grep -qxE "[0-9]+" "$PID_FILE"
+' sh "$1"
+}
+
+@test "writer and reader agree on a successful bootstrap" {
+  stub_installer 'mkdir -p "$HOME/.local/bin"
+printf "#!/bin/sh\nexit 0\n" > "$HOME/.local/bin/mise"
+chmod +x "$HOME/.local/bin/mise"'
+  run write_markers
+  [ "$status" -eq 0 ]
+
+  run read_markers READY_MARKER
+  echo "reader status $status: $output"
+  [ "$status" -eq 0 ]
+}
+
+@test "writer and reader agree on a failed bootstrap" {
+  stub_installer ""
+  run write_markers
+  [ "$status" -eq 1 ]
+
+  run read_markers FAILED_MARKER
+  echo "reader status $status: $output"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"bootstrap failed: Failed: mise install (exit 1)"* ]]
 }
 
 @test "koolna-markers.env copies are identical" {
