@@ -66,7 +66,7 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 - [ ] 00033-koolna-sidecar-self-healing-v1 (hold: plan_expansion module_drift; design doc ready, no code written; resume with `plan_expansion: allow`)
 - [ ] 00034-operator-converging-reconcile-v1 (hold: cap_regression; its code stays committed on the branch; stubs 00050-00051)
 - [x] 00035-webui-exec-surface-hardening-v1 (2 cycles; 3 deferrals in the batch deferred JSON, stub 00052 in hold)
-- [ ] 00036-exchanger-backfill-timezone-and-backups-v1 (wip)
+- [x] 00036-exchanger-backfill-timezone-and-backups-v1 (2 cycles; 3 deferrals; stubs 00053-00054 in hold)
 - [ ] 00037-00044, 00049 (backlog)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests.

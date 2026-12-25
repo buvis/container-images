@@ -193,6 +193,33 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "prd": "00035-webui-exec-surface-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "high",
+      "file": "apps/exchanger/app/sources/fcs.py:129",
+      "issue": "FCS network and API errors never count as failures. The client returns a code-0 dict on a request error and `_fetch_symbol_history` just breaks, so `failures` stays empty. An FCS outage clears the checkpoint, marks the provider done and schedules no retry.",
+      "reason": "deferred by review-close",
+      "prd": "00036-exchanger-backfill-timezone-and-backups-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "high",
+      "file": "apps/exchanger/app/database.py:600",
+      "issue": "`populate_symbols` can delete data. A non-200 FCS reply gives a short or empty symbol list, and the database then deletes every missing symbol with its rates and favorites. The scheduled symbol refresh takes the same path, and the README exposure steps leave this route open. Reported as medium; raised to high in consolidation after the code was read.",
+      "reason": "deferred by review-close",
+      "prd": "00036-exchanger-backfill-timezone-and-backups-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "low",
+      "file": "apps/exchanger/k8s/deployment.yaml:80",
+      "issue": "The off-volume copy depends on the external Kyverno policy. After the deployment, confirm that the snapshot job succeeds, and check one nightly archive from Kopia with `gzip -t`.",
+      "reason": "deferred by review-close",
+      "prd": "00036-exchanger-backfill-timezone-and-backups-v1.md"
     }
   ]
 }
