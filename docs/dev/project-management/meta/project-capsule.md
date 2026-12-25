@@ -68,7 +68,7 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 - [x] 00035-webui-exec-surface-hardening-v1 (2 cycles; 3 deferrals in the batch deferred JSON, stub 00052 in hold)
 - [x] 00036-exchanger-backfill-timezone-and-backups-v1 (2 cycles; 3 deferrals; stubs 00053-00054 in hold)
 - [x] 00037-koolna-marker-contract-single-source-v1 (2 cycles; 2 deferrals, one HIGH test hardcodes bootstrap.sh; stub 00055 in hold)
-- [ ] 00038-operator-controller-split-and-crd-validation-v1 (wip)
+- [ ] 00038-operator-controller-split-and-crd-validation-v1 (hold: controller-gen refused; refactor tasks 1, 2, 4 committed; CRD markers and admission tests are in 7d140aa6/ca923061/3026eb30, reverted in 0943c483; restore with `git revert 0943c483`, then warrant 704de2e5d2f2746c9f179a89012fdb0a or `make manifests generate fmt`; CHANGELOG bullet still to write)
 - [ ] 00039-00044, 00049 (backlog)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests. The full gate for 00037 was `python3 docs/dev/tmp/koolna_gate.py`.
@@ -76,7 +76,8 @@ Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so m
 ## Related context
 
 - Repo hits for 00034 are only the PRD's own backlog copy in the main checkout; nothing else related surfaced. Portfolio not queried on 2026-12-25.
-- Topic: "backlog batch Operator: converge Pod/Service/Secret on spec drift".
+- `prds/backlog/00033-koolna-sidecar-self-healing-v1.md:123` - 0.0159 (repo copy in main checkout); other hits are 00038's own PRD. Portfolio not queried.
+- Topic: "backlog batch Operator controller split and CRD validation". Staleness (portfolio): code stale=198 dead=690, prd stale=13 dead=652.
 
 ## Earlier Work
 

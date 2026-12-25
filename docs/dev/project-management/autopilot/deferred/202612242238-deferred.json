@@ -239,6 +239,13 @@
       "issue": "The clone.sh delivery test still hardcodes the installed script name bootstrap.sh (the BOOTSTRAP_SH marker) in the cp-order stub and two assertions (tests/shell/markers_contract.bats:103, :114, :115). A coordinated rename of BOOTSTRAP_SH in both env files and markers.go fails the case both images ship and load the env file, against PRD success criterion 1. Fix: read the name from the BOOTSTRAP_SH= line of the env file, assert it is not empty, and use it on those three lines. A rename of the other four markers passes.",
       "reason": "rework cap reached with this finding unresolved",
       "prd": "00037-koolna-marker-contract-single-source-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "sub_skill_fail",
+      "detail": "CRD YAML not generated: warden refuses controller-gen. Refactor tasks 1,2,4 committed. Markers+tests reverted in 0943c483. Resume: git revert 0943c483; ~/bin/warrant approve 704de2e5d2f2746c9f179a89012fdb0a; move PRD to backlog; CHANGELOG bullet open",
+      "op_id": "6a1d6eaf86d8",
+      "prd": "00038-operator-controller-split-and-crd-validation-v1.md"
     }
   ]
 }
