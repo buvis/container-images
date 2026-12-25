@@ -82,7 +82,7 @@ Backup exports all user data as denormalized JSON using natural keys (not intern
 
 **ID handling:** Internal IDs and sqlite_sequence are not backed up. On restore, symbols get fresh IDs and rates are re-linked by `(provider, symbol)` lookup. Safe because backup uses natural keys as identifiers.
 
-**Retention:** each new backup, manual or scheduled, deletes all but the newest 30 `backup_<YYYYMMDD_HHMMSS>.json.gz` files. Renamed or hand-copied files with other names stay. A pruned file can be recovered from a Kopia snapshot.
+**Retention:** each new backup, manual or scheduled, deletes all but the newest 30 `backup_<YYYYMMDD_HHMMSS>.json.gz` files. Renamed or hand-copied files with other names stay. A pruned file can be recovered only if a Kopia snapshot was taken while the file existed, which needs the cluster that runs the snapshot policy.
 
 **Off-volume copy:** it exists only once these manifests are applied to the cluster that runs the Kyverno snapshot policy. Elsewhere the labels do nothing. The 02:30 (backup) and 03:00 (snapshot) schedule times are the cluster clock, not the pod's `TZ`.
 
