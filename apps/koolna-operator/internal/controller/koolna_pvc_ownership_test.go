@@ -28,7 +28,6 @@ import (
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
-	"k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -187,49 +186,6 @@ func clientFailingOn(operation, name string) client.Client {
 	})
 }
 
-// storedBeforeMarkers returns a client that reads the Koolna with a spec that
-// admission now rejects. Like an API server with validation ratcheting, it
-// accepts an update that leaves the invalid spec unchanged.
-func storedBeforeMarkers(mutate func(*koolnav1alpha1.KoolnaSpec)) client.Client {
-	GinkgoHelper()
-	base, err := client.NewWithWatch(cfg, client.Options{Scheme: k8sClient.Scheme()})
-	Expect(err).NotTo(HaveOccurred())
-	return interceptor.NewClient(base, interceptor.Funcs{
-		Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
-			if err := c.Get(ctx, key, obj, opts...); err != nil {
-				return err
-			}
-			if koolna, ok := obj.(*koolnav1alpha1.Koolna); ok {
-				mutate(&koolna.Spec)
-			}
-			return nil
-		},
-		Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
-			koolna, ok := obj.(*koolnav1alpha1.Koolna)
-			if !ok {
-				return c.Update(ctx, obj, opts...)
-			}
-			stored := &koolnav1alpha1.Koolna{}
-			if err := c.Get(ctx, client.ObjectKeyFromObject(koolna), stored); err != nil {
-				return err
-			}
-			simulated := stored.Spec.DeepCopy()
-			mutate(simulated)
-			Expect(equality.Semantic.DeepEqual(&koolna.Spec, simulated)).To(BeTrue(),
-				"update must not change the stored spec: got %+v, want %+v", koolna.Spec, *simulated)
-
-			outgoing := koolna.DeepCopy()
-			outgoing.Spec = stored.Spec
-			if err := c.Update(ctx, outgoing, opts...); err != nil {
-				return err
-			}
-			outgoing.DeepCopyInto(koolna)
-			mutate(&koolna.Spec)
-			return nil
-		},
-	})
-}
-
 // envtest runs no garbage collector, so a PVC that Kubernetes would delete
 // together with its Koolna survives here. Assert on ownerReferences instead.
 var _ = Describe("Koolna PVC creation", func() {
@@ -260,9 +216,9 @@ var _ = Describe("Koolna PVC creation", func() {
 	It("should not create PVCs when the spec fails validation", func() {
 		const resourceName = "test-invalid-no-pvc"
 		koolna := newOwnershipKoolna(resourceName)
+		koolna.Spec.Branch = "main; rm -rf /"
 		createOwnershipKoolna(koolna)
-		storedClient := storedBeforeMarkers(func(spec *koolnav1alpha1.KoolnaSpec) { spec.Branch = "main; rm -rf /" })
-		Expect(reconcileKoolnaWith(storedClient, resourceName)).To(MatchError(ContainSubstring("invalid branch")))
+		Expect(reconcileKoolnaWith(k8sClient, resourceName)).To(MatchError(ContainSubstring("invalid branch")))
 
 		for _, suffix := range ownedPVCSuffixes {
 			err := k8sClient.Get(ctx, types.NamespacedName{
@@ -306,11 +262,8 @@ var _ = Describe("Koolna legacy PVC owner references", func() {
 			if tc.hasFinalizer {
 				koolna.Finalizers = []string{finalizerName}
 			}
-			reconcileClient := k8sClient
 			if tc.invalidRepo {
-				reconcileClient = storedBeforeMarkers(func(spec *koolnav1alpha1.KoolnaSpec) {
-					spec.Repo = "invalid repo$(evil)"
-				})
+				koolna.Spec.Repo = "invalid repo$(evil)"
 			}
 			createOwnershipKoolna(koolna)
 
@@ -321,7 +274,7 @@ var _ = Describe("Koolna legacy PVC owner references", func() {
 				legacyUIDs[suffix] = pvc.UID
 			}
 
-			err := reconcileKoolnaWith(reconcileClient, tc.name)
+			err := reconcileKoolnaWith(k8sClient, tc.name)
 			if tc.invalidRepo {
 				Expect(err).To(MatchError(ContainSubstring("invalid repo")))
 			} else {

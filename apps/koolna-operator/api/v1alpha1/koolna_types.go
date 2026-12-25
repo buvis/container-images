@@ -35,23 +35,12 @@ const (
 
 // KoolnaSpec defines the desired state of Koolna
 type KoolnaSpec struct {
-	// +kubebuilder:validation:Pattern=`^(https://[^/]+/.+|[\w.-]+/[\w.-]+)$`
-	Repo string `json:"repo"`
-
-	// +kubebuilder:validation:Pattern=`^[\w./-]+$`
-	Branch string `json:"branch"`
-
-	GitSecretRef string `json:"gitSecretRef,omitempty"`
-	EnvSecretRef string `json:"envSecretRef,omitempty"`
-
-	// +optional
-	// +kubebuilder:validation:Pattern=`^(https://[^/]+/.+|[\w.-]+/[\w.-]+)$`
-	DotfilesRepo string `json:"dotfilesRepo,omitempty"`
-
-	// +optional
-	// +kubebuilder:validation:Enum=none;bare-git;clone;command
-	DotfilesMethod string `json:"dotfilesMethod,omitempty"`
-
+	Repo            string            `json:"repo"`
+	Branch          string            `json:"branch"`
+	GitSecretRef    string            `json:"gitSecretRef,omitempty"`
+	EnvSecretRef    string            `json:"envSecretRef,omitempty"`
+	DotfilesRepo    string            `json:"dotfilesRepo,omitempty"`
+	DotfilesMethod  string            `json:"dotfilesMethod,omitempty"`
 	DotfilesBareDir string            `json:"dotfilesBareDir,omitempty"`
 	DotfilesCommand string            `json:"dotfilesCommand,omitempty"`
 	InitCommand     string            `json:"initCommand,omitempty"`

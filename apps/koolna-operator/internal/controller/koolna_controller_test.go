@@ -25,7 +25,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -60,28 +59,6 @@ func cleanupKoolna(name, namespace string) {
 	for _, child := range []client.Object{&corev1.Pod{ObjectMeta: meta}, &corev1.Service{ObjectMeta: meta}} {
 		Expect(client.IgnoreNotFound(k8sClient.Delete(ctx, child))).To(Succeed(), "%T", child)
 	}
-}
-
-// expectInvalidField asserts that the API server rejected the object and named the field.
-func expectInvalidField(err error, field string) {
-	GinkgoHelper()
-	Expect(errors.IsInvalid(err)).To(BeTrue(), "want an Invalid error for %s, got: %v", field, err)
-	Expect(err.Error()).To(ContainSubstring(field + ": "))
-}
-
-// unstructuredKoolna is a valid Koolna with only the required spec fields.
-func unstructuredKoolna(name string) *unstructured.Unstructured {
-	return &unstructured.Unstructured{Object: map[string]any{
-		"apiVersion": koolnav1alpha1.GroupVersion.String(),
-		"kind":       "Koolna",
-		"metadata":   map[string]any{"name": name, "namespace": "default"},
-		"spec": map[string]any{
-			"repo":    "https://github.com/owner/repo",
-			"branch":  "main",
-			"image":   "ghcr.io/buvis/koolna-base:latest",
-			"storage": "1Gi",
-		},
-	}}
 }
 
 var _ = Describe("Koolna Controller", func() {
@@ -752,7 +729,7 @@ var _ = Describe("Koolna Controller", func() {
 			cleanupKoolna(resourceName, "default")
 		})
 
-		It("should be rejected at admission", func() {
+		It("should fail reconciliation", func() {
 			koolna := &koolnav1alpha1.Koolna{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      resourceName,
@@ -767,7 +744,13 @@ var _ = Describe("Koolna Controller", func() {
 				},
 			}
 
-			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.repo")
+			Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
+
+			_, err := reconciler.Reconcile(ctx, reconcile.Request{
+				NamespacedName: types.NamespacedName{Name: resourceName, Namespace: "default"},
+			})
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("invalid repo"))
 		})
 	})
 
@@ -778,7 +761,7 @@ var _ = Describe("Koolna Controller", func() {
 			cleanupKoolna(resourceName, "default")
 		})
 
-		It("should be rejected at admission", func() {
+		It("should fail reconciliation", func() {
 			koolna := &koolnav1alpha1.Koolna{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      resourceName,
@@ -793,7 +776,13 @@ var _ = Describe("Koolna Controller", func() {
 				},
 			}
 
-			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.branch")
+			Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
+
+			_, err := reconciler.Reconcile(ctx, reconcile.Request{
+				NamespacedName: types.NamespacedName{Name: resourceName, Namespace: "default"},
+			})
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("invalid branch"))
 		})
 	})
 
@@ -804,7 +793,7 @@ var _ = Describe("Koolna Controller", func() {
 			cleanupKoolna(resourceName, "default")
 		})
 
-		It("should be rejected at admission", func() {
+		It("should fail reconciliation", func() {
 			koolna := &koolnav1alpha1.Koolna{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      resourceName,
@@ -820,178 +809,13 @@ var _ = Describe("Koolna Controller", func() {
 				},
 			}
 
-			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.dotfilesRepo")
-		})
-	})
-
-	Context("When Koolna has an unknown dotfilesMethod", func() {
-		const resourceName = "test-invalid-method"
-
-		AfterEach(func() {
-			cleanupKoolna(resourceName, "default")
-		})
-
-		It("should be rejected at admission", func() {
-			koolna := &koolnav1alpha1.Koolna{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      resourceName,
-					Namespace: "default",
-				},
-				Spec: koolnav1alpha1.KoolnaSpec{
-					Repo:           "https://github.com/owner/repo",
-					Branch:         "main",
-					GitSecretRef:   "git-creds",
-					DotfilesMethod: "bogus",
-					Image:          "ghcr.io/buvis/koolna-base:latest",
-					Storage:        resource.MustParse("1Gi"),
-				},
-			}
-
-			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.dotfilesMethod")
-		})
-	})
-
-	Context("When admission validates spec values", func() {
-		const resourceName = "test-admission"
-
-		AfterEach(func() {
-			cleanupKoolna(resourceName, "default")
-		})
-
-		DescribeTable("should reject a value that only resembles a valid one",
-			func(field string, mutate func(*koolnav1alpha1.KoolnaSpec)) {
-				koolna := newOwnershipKoolna(resourceName)
-				mutate(&koolna.Spec)
-				expectInvalidField(k8sClient.Create(ctx, koolna), field)
-			},
-			Entry("repo is empty", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "" }),
-			Entry("repo is an http URL", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "http://github.com/owner/repo" }),
-			Entry("repo URL has no path", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://github.com/" }),
-			Entry("legacy repo has a third segment", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo/extra" }),
-			Entry("legacy repo has a trailing command", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo;id" }),
-			Entry("repo URL has a prefix", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "x https://github.com/owner/repo" }),
-			Entry("legacy repo has a trailing substitution", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo$(id)" }),
-			Entry("legacy repo owner has a space", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner name/repo" }),
-			Entry("repo URL has a second line", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://github.com/owner/repo\nid" }),
-			Entry("repo URL has no host", "spec.repo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https:///owner/repo" }),
-			Entry("branch is empty", "spec.branch",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "" }),
-			Entry("branch has a leading space", "spec.branch",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = " main" }),
-			Entry("branch has a trailing substitution", "spec.branch",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main$(id)" }),
-			Entry("branch has backticks", "spec.branch",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main`id`" }),
-			Entry("branch has a pipe", "spec.branch",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main|id" }),
-			Entry("branch has an inner space", "spec.branch",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main dev" }),
-			Entry("branch has a second line", "spec.branch",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main\nid" }),
-			Entry("dotfilesRepo has one segment", "spec.dotfilesRepo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "dotfiles" }),
-			Entry("dotfilesRepo has a third segment", "spec.dotfilesRepo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "owner/dotfiles/extra" }),
-			Entry("dotfilesRepo is an http URL", "spec.dotfilesRepo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "http://github.com/owner/dotfiles" }),
-			Entry("dotfilesRepo URL has a prefix", "spec.dotfilesRepo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "x https://github.com/owner/dotfiles" }),
-			Entry("dotfilesRepo URL has no path", "spec.dotfilesRepo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "https://github.com/" }),
-			Entry("dotfilesRepo has a trailing substitution", "spec.dotfilesRepo",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "owner/dotfiles$(id)" }),
-			Entry("dotfilesMethod has another case", "spec.dotfilesMethod",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "Clone" }),
-			Entry("dotfilesMethod is a prefix of a method", "spec.dotfilesMethod",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "bare" }),
-			Entry("dotfilesMethod has a trailing command", "spec.dotfilesMethod",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "clone;id" }),
-			Entry("dotfilesMethod starts with a method", "spec.dotfilesMethod",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "clonefoo" }),
-		)
-
-		DescribeTable("should store a valid value unchanged",
-			func(mutate func(*koolnav1alpha1.KoolnaSpec)) {
-				koolna := newOwnershipKoolna(resourceName)
-				mutate(&koolna.Spec)
-				want := koolna.Spec.DeepCopy()
-				Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
-
-				stored := &koolnav1alpha1.Koolna{}
-				Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(koolna), stored)).To(Succeed())
-				Expect(stored.Spec.Repo).To(Equal(want.Repo))
-				Expect(stored.Spec.Branch).To(Equal(want.Branch))
-				Expect(stored.Spec.DotfilesRepo).To(Equal(want.DotfilesRepo))
-				Expect(stored.Spec.DotfilesMethod).To(Equal(want.DotfilesMethod))
-			},
-			Entry("legacy repo", func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo" }),
-			Entry("legacy repo with punctuation", func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "my-org/my_repo.io" }),
-			Entry("repo URL with nested groups",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://gitlab.com/group/sub/project.git" }),
-			Entry("repo URL with a port, capitals and digits",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://git.example.com:8443/Team1/repo2" }),
-			Entry("legacy repo with capitals and digits",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "Owner1/Repo2" }),
-			Entry("branch with slashes and punctuation",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "feature/my_fix-1.2" }),
-			Entry("branch master", func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "master" }),
-			Entry("branch with capitals and digits", func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "JIRA-123" }),
-			Entry("branch with two slashes", func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "release/v1/rc" }),
-			Entry("legacy dotfilesRepo", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "owner/dotfiles" }),
-			Entry("legacy dotfilesRepo with punctuation",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "my-org/dot_files.git" }),
-			Entry("dotfilesRepo URL with nested groups",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "https://gitlab.com/group/sub/dotfiles" }),
-			Entry("dotfilesRepo URL",
-				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "https://github.com/owner/dotfiles" }),
-			Entry("method none", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "none" }),
-			Entry("method bare-git", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "bare-git" }),
-			Entry("method clone", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "clone" }),
-			Entry("method command", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "command" }),
-		)
-
-		// The Go type drops empty strings (omitempty), so an explicit "" needs an
-		// unstructured object.
-		DescribeTable("should reject an explicit empty optional field",
-			func(field string) {
-				koolna := unstructuredKoolna(resourceName)
-				Expect(unstructured.SetNestedField(koolna.Object, "", "spec", field)).To(Succeed())
-				expectInvalidField(k8sClient.Create(ctx, koolna), "spec."+field)
-			},
-			Entry("dotfilesRepo", "dotfilesRepo"),
-			Entry("dotfilesMethod", "dotfilesMethod"),
-		)
-
-		DescribeTable("should reject an omitted required field",
-			func(field string) {
-				koolna := unstructuredKoolna(resourceName)
-				unstructured.RemoveNestedField(koolna.Object, "spec", field)
-				expectInvalidField(k8sClient.Create(ctx, koolna), "spec."+field)
-			},
-			Entry("repo", "repo"),
-			Entry("branch", "branch"),
-		)
-
-		It("should accept omitted optional fields and leave them unset", func() {
-			koolna := unstructuredKoolna(resourceName)
 			Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
 
-			spec, found, err := unstructured.NestedMap(koolna.Object, "spec")
-			Expect(err).NotTo(HaveOccurred())
-			Expect(found).To(BeTrue())
-			Expect(spec).To(HaveKeyWithValue("repo", "https://github.com/owner/repo"))
-			Expect(spec).NotTo(HaveKey("dotfilesRepo"))
-			Expect(spec).NotTo(HaveKey("dotfilesMethod"))
+			_, err := reconciler.Reconcile(ctx, reconcile.Request{
+				NamespacedName: types.NamespacedName{Name: resourceName, Namespace: "default"},
+			})
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("invalid dotfilesRepo"))
 		})
 	})
 
@@ -1331,31 +1155,6 @@ var _ = Describe("Koolna Controller", func() {
 				Storage: resource.MustParse("1Gi"),
 			}
 			Expect(validateSpec(spec)).To(Succeed())
-		})
-
-		It("should reject invalid branch format", func() {
-			for _, branch := range []string{"main; rm -rf /", "feature/$(id)"} {
-				spec := koolnav1alpha1.KoolnaSpec{
-					Repo:    "https://github.com/owner/repo",
-					Branch:  branch,
-					Image:   "ghcr.io/buvis/koolna-base:latest",
-					Storage: resource.MustParse("1Gi"),
-				}
-				Expect(validateSpec(spec)).To(MatchError(ContainSubstring("invalid branch")), branch)
-			}
-		})
-
-		It("should reject invalid dotfilesRepo format", func() {
-			for _, repo := range []string{"not a valid repo", "owner/dotfiles/extra"} {
-				spec := koolnav1alpha1.KoolnaSpec{
-					Repo:         "https://github.com/owner/repo",
-					Branch:       "main",
-					DotfilesRepo: repo,
-					Image:        "ghcr.io/buvis/koolna-base:latest",
-					Storage:      resource.MustParse("1Gi"),
-				}
-				Expect(validateSpec(spec)).To(MatchError(ContainSubstring("invalid dotfilesRepo")), repo)
-			}
 		})
 	})
 
