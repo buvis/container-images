@@ -7,3 +7,4 @@
 - Task 2: an empty or missing `status.lastError` means no `lastError` key in any phase; the text is returned unchanged.
 - Task 2: the mobile badge keeps its `shrink-0` class inside the new wrapper.
 - Task 2: the new error text was not checked in a browser (built and linted only).
+- Task 4: a rejected repo's username is kept out of the error too, also when the value does not parse as a URL.
