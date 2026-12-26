@@ -693,3 +693,17 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1798253498,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798276308,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798277061,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798277068,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"id":"c3966ed4","kind":"tess","task":"1","queued_at":1798277182,"prompt_bytes":18414}
+{"id":"c3966ed4","ended_at":1798277305,"elapsed_s":123,"outcome":"ok","detail":null}
+{"id":"98452bee","kind":"ivan","task":"1","queued_at":1798277381,"prompt_bytes":15750}
+{"id":"98452bee","ended_at":1798277426,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"fb9e837a","kind":"pat","task":"1","queued_at":1798277443,"prompt_bytes":13527}
+{"id":"fb9e837a","ended_at":1798277471,"elapsed_s":28,"outcome":"ok","detail":"CLI login failed, native subagent used"}
+{"id":"94dbca73","kind":"tess","task":"2","queued_at":1798277484,"prompt_bytes":14238}
+{"id":"94dbca73","ended_at":1798277567,"elapsed_s":83,"outcome":"ok","detail":null}
+{"id":"0bbb04e9","kind":"ivan","task":"2","queued_at":1798277585,"prompt_bytes":12740}
+{"id":"0bbb04e9","ended_at":1798277684,"elapsed_s":99,"outcome":"ok","detail":null}
+{"id":"e5289608","kind":"pat","task":"2","queued_at":1798277742,"prompt_bytes":20879}
+{"id":"e5289608","ended_at":1798277780,"elapsed_s":38,"outcome":"ok","detail":"native subagent route"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798277803,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}

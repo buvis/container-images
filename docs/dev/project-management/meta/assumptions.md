@@ -1,30 +1,11 @@
-## 2: Digest-pin debian-slim through base/debian-slim/DIGEST
+## 1: Clear stale bootstrap markers in the koolna-git-clone init container
 
-- DIGEST is a single line; multi-line content is not tested.
-- A missing VERSION file keeps failing the Prepare step.
-- The local-build README line sits under "Purpose".
+- A failure to remove a marker (for example a permission error) has no specified behavior and no test.
+- Removal is only checked after a successful clone.sh run.
+- The README's `clone.sh` removal note goes in each row's "Writers" column.
 
-## 3: Add kube-exec compile gate to shell-tests
+## 2: Validate and record the sidecar target PID
 
-- The new step goes at the end of the shell-tests job.
-
-## 5: Pin apt mopidy in the Dockerfile
-
-- The Renovate comment and ARG sit between the step comment and the hadolint pragma.
-
-## 10: kube-exec: exec, SIGTERM handler, non-root user
-
-- SIGTERM during a pod exec stops the script before the next pod's exec.
-- No later USER instruction overrides 65534:65534.
-
-## 11: Add Iris HTTP check to mopidy goss
-
-- Goss accepts a top-level http key with URL-keyed status entries; not verified with a goss run.
-
-## 12: CHANGELOG entries
-
-- Bullet wording and block order (Changed, Removed, Fixed) are the implementor's.
-
-## 15: Tail sweep: tests/shell/kube_exec.bats
-
-- The shortened BLOCK_AT comment belongs inside `run_kube_exec`, above the line that sets `PYTHONPATH`.
+- A failing `sleep` in `wait_for_target_pid` returns 1.
+- In the timeout line, "last value" is the first read of the last attempt; it is empty when the file is absent. A multi-line value would split that line (review LOW, log output only).
+- `cat` stderr is discarded, as in the old loop.

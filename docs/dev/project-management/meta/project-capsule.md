@@ -60,7 +60,7 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 
 Same branch. Second loop run: 00033 (tolerant probe, user decision 2026-12-25), then 00057. 00032 and 00034 are closed in `prds/done/`; 00038 and 00042 stay in hold for the user (plan step 4a).
 
-- [ ] 00033-koolna-sidecar-self-healing-v1 (in wip; design regenerated because the old doc predates the PRD rewrite)
+- [ ] 00033-koolna-sidecar-self-healing-v1 (in wip; design regenerated because the old doc predates the PRD rewrite; 4 tasks planned, build started 2026-12-26)
 - [ ] 00057-operator-keep-pod-when-replacement-is-refused-v1 (backlog)
 
 ### Batch 202612242238 (autopilot, 2026-12-24 to 2026-12-26, closed)
@@ -90,7 +90,8 @@ Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so m
 
 - Repo hits for 00034 are only the PRD's own backlog copy in the main checkout; nothing else related surfaced. Portfolio not queried on 2026-12-25.
 - `prds/backlog/00033-koolna-sidecar-self-healing-v1.md:123` - 0.0159 (repo copy in main checkout); other hits are 00038's own PRD. Portfolio not queried.
-- Topic: "backlog batch Operator controller split and CRD validation". Staleness (portfolio): code stale=198 dead=690, prd stale=13 dead=652.
+- `reviews/00032-koolna-bootstrap-silent-failure-resilience-v1-review-01.md:52` - 0.0161 (Blake's finding R14: the sidecar resolves TARGET_PID once and never recovers; 00033 fixes it). The portfolio query gave the same hits.
+- Topic (2026-12-26): "backlog batch Koolna sidecar self-healing on main-container restart". Staleness (portfolio): code stale=196 dead=690, prd stale=13 dead=681.
 
 ## Earlier Work
 
@@ -154,10 +155,10 @@ Post-PRD landings since 2026-04-28 (not in any open batch):
 - click-based CLIs without `@click.version_option` reject `--version`; goss should use `--help`.
 - mise pipx backend's `extras = "all"` syntax is the inline-table form.
 
-## GitHub State (refreshed 2026-12-25)
+## GitHub State (refreshed 2026-12-26)
 
 - Open: issue #424; PRs #782/#781 (Dependabot), #582 (ubuntu 26 runner, unmerged), #580 (TS 7, held on purpose).
-- Release, Test and CodeQL on master green 2026-12-25; latest release koolna-session-manager/v0.5.0.
+- Test on master green 2026-12-26, Release was still running; last Release failure 2026-12-20 (koolna-dev build); latest release koolna-session-manager/v0.5.0.
 
 ## GitHub State (2026-07-09, historical)
 
