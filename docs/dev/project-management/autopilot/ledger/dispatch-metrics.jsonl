@@ -801,3 +801,15 @@
 {"id":"15f1e534","kind":"pat","task":"1","queued_at":1798316080,"prompt_bytes":27724}
 {"id":"15f1e534","ended_at":1798316118,"elapsed_s":38,"outcome":"ok","detail":"native agent; sonnet-run.sh could not refresh OAuth"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798316167,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798316172,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"a9129c5c","kind":"tess","task":"2","queued_at":1798316201,"prompt_bytes":30835}
+{"id":"a9129c5c","ended_at":1798316272,"elapsed_s":71,"outcome":"ok","detail":null}
+{"id":"505e000c","kind":"devon","task":"2","queued_at":1798316291,"prompt_bytes":1570}
+{"id":"505e000c","ended_at":1798316359,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"744c2c21","kind":"tess","task":"2","queued_at":1798316362,"prompt_bytes":1570}
+{"id":"744c2c21","ended_at":1798316407,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"51abbc38","kind":"ivan","task":"2","queued_at":1798316416,"prompt_bytes":7519}
+{"id":"51abbc38","ended_at":1798316473,"elapsed_s":57,"outcome":"ok","detail":null}
+{"id":"492ff216","kind":"pat","task":"2","queued_at":1798316493,"prompt_bytes":11211}
+{"id":"492ff216","ended_at":1798316528,"elapsed_s":35,"outcome":"ok","detail":"native fallback after runner auth failure"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798316618,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
