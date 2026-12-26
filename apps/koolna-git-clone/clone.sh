@@ -28,6 +28,7 @@ GC="$KOOLNA_DIR/.gitconfig"
 export GIT_CONFIG_GLOBAL="$GC"
 
 mkdir -p "$KOOLNA_DIR"
+rm -f "$READY_MARKER" "$FAILED_MARKER" "$PHASE_FILE" "$PID_FILE"
 
 if [ -n "${GIT_USERNAME:-}" ] && [ -n "${GIT_TOKEN:-}" ]; then
   REPO_HOST=$(echo "$REPO_URL" | sed 's|https://\([^/]*\).*|\1|')
