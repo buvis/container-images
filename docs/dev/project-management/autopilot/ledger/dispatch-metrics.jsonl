@@ -707,3 +707,17 @@
 {"id":"e5289608","kind":"pat","task":"2","queued_at":1798277742,"prompt_bytes":20879}
 {"id":"e5289608","ended_at":1798277780,"elapsed_s":38,"outcome":"ok","detail":"native subagent route"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798277803,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798277811,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"id":"49a5dc6a","kind":"tess","task":"3","queued_at":1798277839,"prompt_bytes":13794}
+{"id":"49a5dc6a","ended_at":1798277924,"elapsed_s":85,"outcome":"ok","detail":null}
+{"id":"0b03dc06","kind":"ivan","task":"3","queued_at":1798277936,"prompt_bytes":11325}
+{"id":"0b03dc06","ended_at":1798278022,"elapsed_s":86,"outcome":"ok","detail":null}
+{"id":"cfeeb6ae","kind":"pat","task":"3","queued_at":1798278131,"prompt_bytes":17971}
+{"id":"cfeeb6ae","ended_at":1798278159,"elapsed_s":28,"outcome":"ok","detail":null}
+{"id":"3070dfbb","kind":"tess","task":"4","queued_at":1798278176,"prompt_bytes":13484}
+{"id":"3070dfbb","ended_at":1798278308,"elapsed_s":132,"outcome":"ok","detail":null}
+{"id":"7de38e3a","kind":"ivan","task":"4","queued_at":1798278383,"prompt_bytes":12653}
+{"id":"7de38e3a","ended_at":1798278427,"elapsed_s":44,"outcome":"ok","detail":null}
+{"id":"24908b59","kind":"pat","task":"4","queued_at":1798278444,"prompt_bytes":19620}
+{"id":"24908b59","ended_at":1798278469,"elapsed_s":25,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798278637,"phase":"review","prd":"00033-koolna-sidecar-self-healing-v1.md"}
