@@ -42,7 +42,7 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    Warden refused one command in each. Do this step only when the loop does not run.
    00042: the mode is fixed in `69df2f56` and the PRD is in the backlog. The loop must review its commits before a merge.
    00038: the change of `0943c483` is reverted in the worktree and is not committed.
-   The user approves warrant 704de2e5d2f2746c9f179a89012fdb0a (`make manifests generate fmt`).
+   The user approves warrant 181778ccd305333df0566f60ac324611 (`make manifests generate fmt`).
    Then run the operator tests, and commit with the title that the PRD names in "State of the branch".
    Then move 00038 to the backlog and start the loop.
    Closed 2026-12-26: 00032 and 00034 are in `prds/done/`. Reasons: `audit-results/backlog-review-2026-12-25.md`, last section.
