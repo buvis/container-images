@@ -24,6 +24,7 @@ brew install bats-core
 | `credentials_upload.bats` | how `lib.sh` captures credential files and uploads them |
 | `lib/credentials.bash` | setup, stubs and helpers shared by the credential tests |
 | `wait_for_bootstrap.bats` | `apps/koolna-session-manager/lib.sh:wait_for_bootstrap` polling and FAILED-marker handling |
+| `target_pid.bats` | `apps/koolna-session-manager/lib.sh:wait_for_target_pid`: which PID values it accepts, retries, timeout, and the recorded target PID |
 | `markers_contract.bats` | the bootstrap marker contract: both `koolna-markers.env` copies, `markers.go`, their loading by the scripts, and writer/reader agreement between `bootstrap.sh` and `lib.sh` |
 | `kube_exec.bats` | `apps/kube-exec`: SIGTERM exit status 143, `exec` entrypoint, non-root `USER` |
 | `koolna_attach.bats` | `apps/koolna-session-manager/koolna-attach.sh`: attach to or recreate the `web-remote` tmux session |

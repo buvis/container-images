@@ -5,29 +5,23 @@ set -eu
 unset KOOLNA_DIR
 . /koolna-markers.env
 
+# Helper functions (wait_for_target_pid, json_escape, credential sync, ...)
+# live in /lib.sh so they can be unit-tested via tests/shell/ without
+# spinning up the whole entrypoint. Source first: the PID wait below needs it,
+# and so does the EXIT trap (installed later), which relies on json_escape.
+. /lib.sh
+
 # The koolna container's bootstrap.sh writes its PID to this file as its
 # first action. We poll for it and verify the PID is still alive. This is
 # more reliable than scanning /proc for a distinctive cmdline because
 # bootstrap.sh changes what it's running mid-bootstrap (shell -> dotfiles
 # command -> mise install -> sleep infinity, all as the same PID via exec).
 echo "waiting for koolna bootstrap.sh to publish its PID at $PID_FILE..."
-i=0
-TARGET_PID=""
-while [ -z "$TARGET_PID" ]; do
-  i=$((i + 1))
-  if [ "$i" -ge 60 ]; then
-    echo "timeout: koolna PID file not found after 60s"
-    exit 1
-  fi
-  if [ -f "$PID_FILE" ]; then
-    candidate=$(cat "$PID_FILE" 2>/dev/null || true)
-    if [ -n "$candidate" ] && [ -d "/proc/$candidate" ]; then
-      TARGET_PID="$candidate"
-      break
-    fi
-  fi
-  sleep 1
-done
+TARGET_PID_FILE=/tmp/koolna-target-pid
+PROC_DIR=/proc
+PID_WAIT_ATTEMPTS=60
+POLL_INTERVAL=1
+wait_for_target_pid || exit 1
 echo "found koolna main container process at PID $TARGET_PID"
 
 # Auto-detect UID, GID, HOME, PATH, and username from main container
@@ -63,12 +57,6 @@ fi
 echo "detected uid=$KOOLNA_UID gid=$KOOLNA_GID home=$HOME user=$KOOLNA_USERNAME"
 
 NSENTER_USER="nsenter --target $TARGET_PID --mount --uts --ipc --net --pid --cgroup --setuid $KOOLNA_UID --setgid $KOOLNA_GID --"
-
-# Helper functions (json_escape, credential sync, wait_for_bootstrap, ...)
-# live in /lib.sh so they can be unit-tested via tests/shell/ without
-# spinning up the whole entrypoint. Source before defining set_bootstrap_step
-# so the EXIT trap (installed below) can rely on json_escape being available.
-. /lib.sh
 
 # Annotate the pod with the current bootstrap step so the operator can surface
 # it in the Koolna CR condition message. Uses the same SA token as credential sync.

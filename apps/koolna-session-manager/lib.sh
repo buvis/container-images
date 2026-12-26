@@ -2,7 +2,7 @@
 # Helper functions for entrypoint.sh, extracted into a sourceable lib so the
 # functions can be unit-tested standalone via tests/shell/.
 #
-# Required env when entrypoint.sh sources this:
+# Required env when the credential functions are called (not when sourcing):
 #   NSENTER_USER, NSENTER_ROOT, KOOLNA_UID, KOOLNA_GID, HOME
 #   KOOLNA_AUTH_SECRET, KOOLNA_SHARED_SECRET, KOOLNA_NAMESPACE
 #   KOOLNA_CREDENTIAL_PATHS
@@ -289,6 +289,40 @@ if cfg.get('hasCompletedOnboarding') is not True:
     done <"$err_file"
   fi
   rm -f "$err_file"
+}
+
+# Wait until PID_FILE holds the numeric PID of a live process, then set
+# TARGET_PID and record it in TARGET_PID_FILE. Call it directly, never in
+# $(...). Returns 1 on timeout or if the record cannot be written.
+#
+# Required env: PID_FILE. Optional: TARGET_PID_FILE, PROC_DIR,
+# PID_WAIT_ATTEMPTS, POLL_INTERVAL.
+wait_for_target_pid() {
+  attempts="${PID_WAIT_ATTEMPTS:-60}"
+  attempt=1
+  while true; do
+    value=""
+    if [ -f "$PID_FILE" ] && value=$(cat "$PID_FILE" 2>/dev/null); then
+      case "$value" in
+        '' | *[!0-9]*) ;;
+        *)
+          # The second read rejects a value that changed during the check.
+          if [ -d "${PROC_DIR:-/proc}/$value" ] &&
+            again=$(cat "$PID_FILE" 2>/dev/null) &&
+            [ "$again" = "$value" ]; then
+            TARGET_PID="$value"
+            printf '%s\n' "$TARGET_PID" > "${TARGET_PID_FILE:-/tmp/koolna-target-pid}" || return 1
+            return 0
+          fi
+          ;;
+      esac
+    fi
+    [ "$attempt" -ge "$attempts" ] && break
+    attempt=$((attempt + 1))
+    sleep "${POLL_INTERVAL:-1}" || return 1
+  done
+  echo "timeout: no live koolna PID in $PID_FILE after $attempts attempts (last value: '$value')"
+  return 1
 }
 
 # Wait for bootstrap.sh to write /cache/.koolna/ready, forwarding any phase
