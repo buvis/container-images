@@ -1,0 +1,288 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612242238",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00029-operator-retain-pvc-data-loss-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 11,
+        "escalated_decisions": 0,
+        "tasks_completed": 5,
+        "tasks_total": 5,
+        "lane": "full",
+        "lane_reason": "unparsed",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00030-ci-fail-closed-test-gate-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 5,
+        "escalated_decisions": 0,
+        "tasks_completed": 2,
+        "tasks_total": 2,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00035-webui-exec-surface-hardening-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 8,
+        "escalated_decisions": 0,
+        "tasks_completed": 8,
+        "tasks_total": 8,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00036-exchanger-backfill-timezone-and-backups-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 11,
+        "escalated_decisions": 0,
+        "tasks_completed": 11,
+        "tasks_total": 11,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00037-koolna-marker-contract-single-source-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 6,
+        "escalated_decisions": 0,
+        "tasks_completed": 7,
+        "tasks_total": 7,
+        "lane": "full",
+        "lane_reason": "security_path",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00039-webui-operator-type-drift-elimination-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 3,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00040-ci-reusable-build-workflow-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 4,
+        "escalated_decisions": 0,
+        "tasks_completed": 5,
+        "tasks_total": 5,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00041-release-automation-stranded-releases-and-guards-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 6,
+        "escalated_decisions": 0,
+        "tasks_completed": 8,
+        "tasks_total": 8,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00043-repo-hygiene-and-topology-docs-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 3,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "fast-track",
+        "lane_reason": "uncardable",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00044-packaging-hygiene-and-reproducibility-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 6,
+        "escalated_decisions": 0,
+        "tasks_completed": 15,
+        "tasks_total": 15,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00049-operator-pod-hash-spec-only-and-adoption-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 3,
+        "escalated_decisions": 0,
+        "tasks_completed": 5,
+        "tasks_total": 5,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "catchup_completed_at": "2026-12-25T22:22:19Z",
+    "catchup_head_sha": "ac7cff7f74cb4def3a7bb069aa9a2daeb74fae02",
+    "parks_consecutive": 0,
+    "minted_stubs": [
+      "00046-triage-r3-35373e3f-upload-credentials-called-th-v1.md",
+      "00047-triage-http-403-and-500-during-restore-return-s-v1.md",
+      "00048-triage-calling-upload-credentials-through-an-or-v1.md",
+      "00050-triage-r1-e9d2dbed-the-dry-run-before-the-drift-v1.md",
+      "00051-triage-the-dry-run-blocks-the-delete-only-on-in-v1.md",
+      "00052-triage-an-anonymous-listing-keeps-the-system-an-v1.md",
+      "00053-triage-fcs-network-and-api-errors-never-count-a-v1.md",
+      "00054-triage-populate-symbols-can-delete-data-a-non-2-v1.md",
+      "00055-triage-the-clone-sh-delivery-test-still-hardcod-v1.md",
+      "00056-triage-koolna-webui-handlers-api-go-1099-execin-v1.md"
+    ]
+  },
+  "prd": "00049-operator-pod-hash-spec-only-and-adoption-v1.md",
+  "catchup_mode": "force",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "design",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202612242238",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-24T21:39:10Z"
+  },
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "cycle": 1,
+  "applied_review_batches": [
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00029-operator-retain-pvc-data-loss-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00029-operator-retain-pvc-data-loss-v1-review-02.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00029-operator-retain-pvc-data-loss-v1-review-02.md::tail-sweep",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00030-ci-fail-closed-test-gate-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00030-ci-fail-closed-test-gate-v1-review-01.md::tail-sweep",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00032-koolna-bootstrap-silent-failure-resilience-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00034-operator-converging-reconcile-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00035-webui-exec-surface-hardening-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00035-webui-exec-surface-hardening-v1-review-02.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00036-exchanger-backfill-timezone-and-backups-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00036-exchanger-backfill-timezone-and-backups-v1-review-02.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00036-exchanger-backfill-timezone-and-backups-v1-review-02.md::tail-sweep",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00037-koolna-marker-contract-single-source-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00039-webui-operator-type-drift-elimination-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00039-webui-operator-type-drift-elimination-v1-review-01.md::tail-sweep",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00040-ci-reusable-build-workflow-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00040-ci-reusable-build-workflow-v1-review-01.md::tail-sweep",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00041-release-automation-stranded-releases-and-guards-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00041-release-automation-stranded-releases-and-guards-v1-review-02.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00043-repo-hygiene-and-topology-docs-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00044-packaging-hygiene-and-reproducibility-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00044-packaging-hygiene-and-reproducibility-v1-review-01.md::tail-sweep",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00049-operator-pod-hash-spec-only-and-adoption-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00049-operator-pod-hash-spec-only-and-adoption-v1-review-01.md::tail-sweep"
+  ],
+  "phases_completed": [
+    "review"
+  ],
+  "replan_count": 0,
+  "codex_probe": {
+    "batch_id": "202612242238",
+    "verdict": "unhealthy",
+    "backend": "codex",
+    "detail": "nested sandbox-exec: sandbox_apply Operation not permitted; no tool use possible",
+    "checked_at": "2026-12-24T23:18:10Z",
+    "hook_doctor": "stale: protect_config.py, block-suppression-markers.py, gateguard-fact-force.py, validate_commit_msg.py, block_working_document_redirects.py, _common.py"
+  },
+  "qwen_preflight": {
+    "batch_id": "202612242238",
+    "verdict": "healthy",
+    "detail": null,
+    "checked_at": "2026-12-26T00:00:00Z"
+  },
+  "contract_card": "step: 00049 converged, tail sweep done (tasks 4, 5; gate 235/235 at 11ee375f) | invariants: 13 validate_version.bats failures are baseline (held 00042); warden refusals are not worked around; make test cannot run (controller-gen download denied), gate is `python3 docs/dev/tmp/operator_gate.py`; do not push | next: Phase 9 finalize (references/phase-done.md)",
+  "prd_budget_since": "2026-12-26T02:22:16Z",
+  "design_mode": "run",
+  "design_doc": "docs/dev/project-management/designs/00049-operator-pod-hash-spec-only-and-adoption-v1-design.md",
+  "autonomous_decisions": [
+    {
+      "issue": "00049 design approach",
+      "action": "drop images param from podInputHash; adopt unannotated pod with an optimistic-lock merge patch",
+      "reason": "smallest diff; lock stops a stale read hiding a spec edit. Open non-blocker: CurrentBranch status may not match checkout after adoption",
+      "cycle": 1,
+      "severity": "low",
+      "type": "design"
+    },
+    {
+      "cycle": 1,
+      "issue": "The README states only one of the three restart rules (a new default image restarts nothing). It does not say that a pod-shaping spec edit, `spec.images` included, recreates the pod, or that an operator upgrade adopts older pods without a restart. The diff also removed \"A spec edit that affects the pod recreates it\", which is still true. The PRD must-have and success criterion require README and CHANGELOG to state what restarts and what does not. Add one sentence for each of the two missing rules",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The adoption patch handles NotFound explicitly, but the error tests cover only Conflict and Forbidden. Delete the pod through `adoptRunPatch` before the patch reaches the API server. Assert successful reconciliation, no immediate replacement and successful creation on the next reconcile.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    }
+  ],
+  "tasks": [],
+  "work_start_sha": "51699abbed2c51550af6e6d7fbf5c2d2287191f0",
+  "repo_root": "~/git/src/worktrees/container-images/backlog-batch",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "skipped"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "4",
+    "5"
+  ]
+}
