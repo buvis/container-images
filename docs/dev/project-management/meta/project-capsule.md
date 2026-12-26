@@ -56,6 +56,16 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 
 ## Active Work
 
+### Batch 202612262017 (autopilot, started 2026-12-26)
+
+Same branch. Third loop run: 00038, 00042, 00060. The code of 00038 and 00042 is already committed; the run closes what is left and reviews it.
+
+- [ ] 00038-operator-controller-split-and-crd-validation-v1 (wip)
+- [ ] 00042-supply-chain-security-hardening-v1 (backlog)
+- [ ] 00060-koolna-report-a-refused-edit-without-losing-the-pod-v1 (backlog)
+
+Review range of 00038: from b22cb16d (the parent of aaba0834). It also holds commits of other PRDs, so scope the review diff to `apps/koolna-operator`.
+
 ### Batch 202612261011 (autopilot, started 2026-12-26)
 
 Same branch. Second loop run: 00033 (tolerant probe, user decision 2026-12-25), then 00057. 00032 and 00034 are closed in `prds/done/`; 00038 and 00042 stay in hold for the user (plan step 4a).
@@ -93,6 +103,7 @@ Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so m
 - Repo hits for 00034 are only the PRD's own backlog copy in the main checkout; nothing else related surfaced. Portfolio not queried on 2026-12-25.
 - `prds/backlog/00033-koolna-sidecar-self-healing-v1.md:123` - 0.0159 (repo copy in main checkout); other hits are 00038's own PRD. Portfolio not queried.
 - `reviews/00032-koolna-bootstrap-silent-failure-resilience-v1-review-01.md:52` - 0.0161 (Blake's finding R14: the sidecar resolves TARGET_PID once and never recovers; 00033 fixes it). The portfolio query gave the same hits.
+- Topic (2026-12-26, third run): "backlog batch Split koolna_controller.go and move validation to CRD markers". Repo hits are only 00038 and 00037 backlog copies in the main checkout. Portfolio not queried. Staleness (portfolio): code stale=166 dead=690, prd stale=13 dead=567.
 - Topic (2026-12-26): "backlog batch Koolna sidecar self-healing on main-container restart". Staleness (portfolio): code stale=196 dead=690, prd stale=13 dead=681.
 
 ## Earlier Work
@@ -160,7 +171,7 @@ Post-PRD landings since 2026-04-28 (not in any open batch):
 ## GitHub State (refreshed 2026-12-26)
 
 - Open: issue #424; PRs #782/#781 (Dependabot), #582 (ubuntu 26 runner, unmerged), #580 (TS 7, held on purpose).
-- Test on master green 2026-12-26, Release was still running; last Release failure 2026-12-20 (koolna-dev build); latest release koolna-session-manager/v0.5.0.
+- Test, Release and CodeQL on master green 2026-12-26; last Release failure 2026-12-20 (koolna-dev build); latest release koolna-session-manager/v0.5.0.
 
 ## GitHub State (2026-07-09, historical)
 

@@ -1,5 +1,5 @@
-## 1: Keep the drifted pod unless the replacement clears after the delete
+## 00038: split koolna_controller.go and add CRD validation markers
 
-- The status before the edit is seeded (phase Running, non-empty LastError), so that "unchanged" and "Failed" are both real changes to detect.
-- A webhook outage and a non-Forbidden "exceeded quota" error count as non-transient (phase Failed).
-- The non-Forbidden "exceeded quota" error is `apierrors.NewBadRequest`.
+- Tasks 1 to 4 were built by an earlier run (aaba0834, 30c068c1, 47035a1b, bcfb83d3). This run checked their acceptance and did not build them again. They had no per-task review.
+- The API server of the target cluster has CRD validation ratcheting. The cluster version is not recorded in the repo. The CHANGELOG states the prerequisite.
+- Not run: `make manifests`, `make generate` and `make lint` (refused in the loop). The user ran `make manifests generate fmt` for bcfb83d3.

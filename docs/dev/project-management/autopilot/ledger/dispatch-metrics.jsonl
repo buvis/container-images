@@ -756,3 +756,5 @@
 {"id":"67fc992d","ended_at":1798280827,"elapsed_s":10,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798280867,"phase":"done","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798280882,"phase":"done","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798312637,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798312907,"phase":"review","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
