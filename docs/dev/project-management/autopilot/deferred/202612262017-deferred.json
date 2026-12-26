@@ -15,6 +15,36 @@
       "type": "unverified",
       "issue": "hadolint on apps/rompr/Dockerfile and apps/tqm/Dockerfile was not run (warden blocked it as an unknown command); close it with a hadolint run outside the sandbox",
       "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Confirm rompr lint with `hadolint apps/rompr/Dockerfile` and `shellcheck apps/rompr/entrypoint.sh`.",
+      "file": "apps/rompr/Dockerfile:58",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Confirm that non-root PHP-FPM can reopen stderr and create its socket through the rompr CI image build and goss HTTP check.",
+      "file": "apps/rompr/Dockerfile:59",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Confirm tqm lint with `hadolint apps/tqm/Dockerfile` and confirm checksum compatibility through the tqm CI image build.",
+      "file": "apps/tqm/Dockerfile:8",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
     }
   ]
 }

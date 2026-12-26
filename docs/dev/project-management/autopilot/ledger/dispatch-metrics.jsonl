@@ -791,3 +791,5 @@
 {"id":"85d39c90","kind":"pat","task":"8","queued_at":1798315214,"prompt_bytes":5698}
 {"id":"85d39c90","ended_at":1798315232,"elapsed_s":18,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798315358,"phase":"done","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798315372,"phase":"done","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798315407,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
