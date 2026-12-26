@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-/usr/bin/mopidy --config /config/mopidy.conf
+exec /usr/bin/mopidy --config /config/mopidy.conf
