@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Added
 
 - **koolna-webui**: render the operator's new `PullingImage` phase with the existing pending (amber) badge styling so users can distinguish "kubelet is pulling the image" from generic "Pending" without a Tailwind config change (PRD 00028).

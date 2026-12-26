@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Added
 
 - **exchanger**: retry failed auto-backfill after 5 min, doubling the delay each failure (capped at 1 h) until it succeeds

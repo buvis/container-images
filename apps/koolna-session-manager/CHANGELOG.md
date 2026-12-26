@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Added
 
 - **koolna-session-manager**: install `/usr/local/bin/koolna-attach` helper that ensures the `web-remote` tmux session exists (recreating it from the persisted command at `/tmp/koolna-web-remote-cmd` if the user killed it) before attaching. Used by the webui terminal proxy.

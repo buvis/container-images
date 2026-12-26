@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Fixed
 
 - **koolna-git-clone**: a failed mise installation (including a mise that cannot run, whether just installed or left by an earlier start) now stops the bootstrap and reports `Failed: mise install` instead of carrying on without mise

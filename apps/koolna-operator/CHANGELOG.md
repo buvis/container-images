@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Added
 
 - **koolna-operator**: surface the kubelet image-pull window as a new `KoolnaPhasePullingImage` value on `Koolna.Status.Phase` (PRD 00028). While any init or main container reports `Waiting.Reason=ContainerCreating` with an empty `imageID`, the CR reports `Phase: PullingImage` and the `Ready` condition flips to `Reason=PullingImage, Message="kubelet is pulling the image"` so `kubectl describe koolna` and the webui can distinguish "still pulling" from "stuck pending". Existing `Pending` behavior is preserved for `PodScheduled=False`, `ImagePullBackOff`, and stale-imageID edge cases.
