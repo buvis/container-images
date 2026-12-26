@@ -130,7 +130,7 @@ func TestPhaseFromPodStatus_PullingImage(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			got := PhaseFromPodStatus(tc.pod)
 			if got != tc.want {
-				t.Errorf("PhaseFromPodStatus:got %q, want %q", got, tc.want)
+				t.Errorf("PhaseFromPodStatus: got %q, want %q", got, tc.want)
 			}
 		})
 	}
