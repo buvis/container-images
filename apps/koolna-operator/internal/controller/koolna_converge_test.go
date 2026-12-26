@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -160,11 +161,11 @@ func convergeEdit(name string, edit func(*koolnav1alpha1.KoolnaSpec)) {
 	Expect(k8sClient.Update(ctx, koolna)).To(Succeed())
 }
 
-func convergeExpectedHash(name, sessionManagerImage string) string {
+func convergeExpectedHash(name string) string {
 	GinkgoHelper()
 	koolna := &koolnav1alpha1.Koolna{}
 	Expect(k8sClient.Get(ctx, convergeKey(name), koolna)).To(Succeed())
-	return podInputHash(koolna, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: sessionManagerImage})
+	return podInputHash(koolna)
 }
 
 func convergeExpectNoPod(name string) {
@@ -188,13 +189,18 @@ func convergeExpectGoneOrTerminating(name string, old types.UID) {
 // convergeReplace runs the two reconciles of a drift replacement and returns the new pod.
 func convergeReplace(name string, old *corev1.Pod) *corev1.Pod {
 	GinkgoHelper()
-	convergeReconcile(name)
+	return convergeReplaceWith(convergeReconciler(k8sClient), name, old)
+}
+
+func convergeReplaceWith(r *KoolnaReconciler, name string, old *corev1.Pod) *corev1.Pod {
+	GinkgoHelper()
+	Expect(convergeRun(r, name)).To(Succeed())
 	convergeExpectGoneOrTerminating(name, old.UID)
-	convergeReconcile(name)
+	Expect(convergeRun(r, name)).To(Succeed())
 	pod := convergePod(name)
 	Expect(pod.UID).NotTo(Equal(old.UID))
 	Expect(pod.DeletionTimestamp).To(BeNil())
-	Expect(pod.Annotations).To(HaveKeyWithValue(convergeHashKey, convergeExpectedHash(name, testSessionManagerImage)))
+	Expect(pod.Annotations).To(HaveKeyWithValue(convergeHashKey, convergeExpectedHash(name)))
 	return pod
 }
 
@@ -220,7 +226,7 @@ var _ = Describe("Koolna pod convergence on image drift", func() {
 		pod := convergeStart(name, "")
 
 		Expect(podInputHashAnnotation).To(Equal(convergeHashKey))
-		Expect(pod.Annotations).To(HaveKeyWithValue(convergeHashKey, convergeExpectedHash(name, testSessionManagerImage)))
+		Expect(pod.Annotations).To(HaveKeyWithValue(convergeHashKey, convergeExpectedHash(name)))
 		Expect(pod.Annotations[convergeHashKey]).NotTo(BeEmpty())
 	})
 
@@ -243,21 +249,45 @@ var _ = Describe("Koolna pod convergence on image drift", func() {
 		}
 	})
 
-	It("replaces the pod when the operator-managed sidecar image changes", func() {
-		const upgraded = "ghcr.io/buvis/koolna-session-manager:next@sha256:" +
-			"feed000000000000000000000000000000000000000000000000000000000000"
+	It("a new default image does not restart a running pod", func() {
+		newGitClone := "ghcr.io/buvis/koolna-git-clone:next@sha256:" + strings.Repeat("b", 64)
+		newSessionManager := "ghcr.io/buvis/koolna-session-manager:next@sha256:" + strings.Repeat("c", 64)
 		old := convergeStart(name, "")
-		r := convergeReconciler(k8sClient)
-		r.SessionManagerImage = upgraded
+		Expect(old.Spec.InitContainers).To(ContainElement(HaveField("Image", testGitCloneImage)))
+		recorder := &podCallRecorder{Client: k8sClient}
+		r := convergeReconciler(recorder)
+		r.GitCloneImage, r.SessionManagerImage = newGitClone, newSessionManager
 
 		Expect(convergeRun(r, name)).To(Succeed())
-		convergeExpectGoneOrTerminating(name, old.UID)
 		Expect(convergeRun(r, name)).To(Succeed())
 
-		pod := convergePod(name)
-		Expect(pod.UID).NotTo(Equal(old.UID))
-		Expect(pod.Spec.Containers[1].Image).To(Equal(upgraded))
-		Expect(pod.Annotations).To(HaveKeyWithValue(convergeHashKey, convergeExpectedHash(name, upgraded)))
+		kept := convergePod(name)
+		Expect(kept.UID).To(Equal(old.UID))
+		Expect(kept.DeletionTimestamp).To(BeNil())
+		Expect(kept.Spec.Containers[1].Image).To(Equal(testSessionManagerImage))
+		Expect(recorder.deletes).To(BeZero())
+		Expect(recorder.creates).To(BeZero())
+
+		convergeEdit(name, func(s *koolnav1alpha1.KoolnaSpec) { s.Image = convergeImageTwo })
+		pod := convergeReplaceWith(r, name, old)
+
+		Expect(pod.Spec.InitContainers).To(ContainElement(HaveField("Image", newGitClone)))
+		Expect(pod.Spec.InitContainers).NotTo(ContainElement(HaveField("Image", testGitCloneImage)))
+		Expect(pod.Spec.Containers[1].Image).To(Equal(newSessionManager))
+	})
+
+	It("an edit of spec.images.sessionManager restarts the pod", func() {
+		override := "ghcr.io/buvis/koolna-session-manager:next@sha256:" + strings.Repeat("d", 64)
+		old := convergeStart(name, "")
+
+		convergeEdit(name, func(s *koolnav1alpha1.KoolnaSpec) {
+			s.Images = &koolnav1alpha1.KoolnaImages{SessionManager: &override}
+		})
+		pod := convergeReplace(name, old)
+
+		Expect(pod.Spec.Containers[1].Image).To(Equal(override))
+		Expect(pod.Spec.InitContainers).To(ContainElement(HaveField("Image", testGitCloneImage)))
+		Expect(pod.Annotations[convergeHashKey]).NotTo(Equal(old.Annotations[convergeHashKey]))
 	})
 
 	It("surfaces a failed delete of a drifted pod and creates nothing", func() {
