@@ -65,6 +65,7 @@ coverage/
 # Data & backups
 *.db
 backups/
+apps/clara/backend/uploads/
 
 # Local overrides
 .local/
