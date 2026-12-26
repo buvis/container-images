@@ -2,6 +2,9 @@
 # The goss setup script, taken from the build-image composite action and run
 # with stubbed curl and install. Its /tmp/ paths point into the test's own dir.
 # Also checks what the four workflow callers pass in and which steps need a push.
+# Also checks that both builds get VERSION and DIGEST as build args, and runs the
+# Prepare script in a temp tree to check its digest output, with and without a
+# DIGEST file.
 
 load lib/common
 
@@ -39,7 +42,7 @@ echo "not the release binary" > "$dest"'
 echo install >> "$CALL_LOG"'
 
   SCRIPT="$TEST_TMPDIR/goss-setup.sh"
-  extract_goss_script | sed "s|/tmp/|$DL/|g" > "$SCRIPT"
+  extract_step_script "Set up goss/dgoss" | sed "s|/tmp/|$DL/|g" > "$SCRIPT"
   if [ ! -s "$SCRIPT" ]; then
     echo "no run script found in the goss setup step of $ACTION"
     return 1
@@ -50,9 +53,10 @@ teardown() {
   teardown_isolated_dirs
 }
 
-# The `run: |` block of the `Set up goss/dgoss` step, with its indentation removed.
-extract_goss_script() {
-  awk '
+# The `run: |` block of the step named $1, with its indentation removed.
+extract_step_script() {
+  awk -v step="$1" '
+    BEGIN { name = "name: *.?" step ".? *$" }
     in_block {
       if ($0 !~ /[^ ]/) { print ""; next }
       match($0, /^ */)
@@ -62,7 +66,7 @@ extract_goss_script() {
       next
     }
     /^ *- / { in_step = 0 }
-    /name: *.?Set up goss\/dgoss.? *$/ { in_step = 1; next }
+    $0 ~ name { in_step = 1; next }
     in_step && /^ *(- )?run: *\|-? *$/ { key = index($0, "run:") - 1; in_block = 1 }
   ' "$ACTION"
 }
@@ -170,7 +174,10 @@ run_goss_setup() {
 
 @test "build-image final build publishes, tags and caches only when pushing" {
   diff - <(awk '/^    - name: Build$/ { on = 1 }
-    on && /^        (secrets|push|platforms|tags|cache-from|cache-to):|^          / { sub(/^ +/, ""); print }' "$ACTION") <<'EOF'
+    on && /^        (build-args|secrets|push|platforms|tags|cache-from|cache-to):|^          / { sub(/^ +/, ""); print }' "$ACTION") <<'EOF'
+build-args: |
+VERSION=${{ steps.prep.outputs.version }}
+DIGEST=${{ steps.prep.outputs.digest }}
 secrets: ${{ inputs.mise-github-token != '' && format('github_token={0}', inputs.mise-github-token) || '' }}
 push: ${{ inputs.push }}
 platforms: ${{ inputs.push == 'true' && steps.prep.outputs.platform || '' }}
@@ -204,4 +211,92 @@ EOF
 
   # 1 is "no match"; 2 would mean the file could not be read.
   [ "$status" -eq 1 ]
+}
+
+# The `build-args` entry of the step named $1, with its indentation removed.
+step_build_args() {
+  awk -v header="    - name: $1" '
+    /^    - / { on = ($0 == header); args = 0 }
+    on && /^        [^ ]/ { args = /^        build-args:/ }
+    args && /[^ ]/ { sub(/^ +/, ""); print }
+  ' "$ACTION"
+}
+
+@test "both build steps pass the version and the digest" {
+  version='VERSION=${{ steps.prep.outputs.version }}'
+  digest='DIGEST=${{ steps.prep.outputs.digest }}'
+
+  for line in "$version" "$digest"; do
+    count="$(awk -v want="$line" '{ sub(/^ +/, "") } $0 == want { n++ } END { print n + 0 }' "$ACTION")"
+    echo "$line occurs $count times"
+    [ "$count" -eq 2 ]
+  done
+
+  for step in "Build test image" "Build"; do
+    diff <(printf '%s\n' 'build-args: |' "$version" "$digest") <(step_build_args "$step")
+  done
+}
+
+# A container directory $1 (like apps/web) in the temp tree, with version $2.
+make_container() {
+  mkdir -p "$TREE/$1"
+  echo "FROM scratch" > "$TREE/$1/Dockerfile"
+  echo "$2" > "$TREE/$1/VERSION"
+  echo "linux/amd64" > "$TREE/$1/PLATFORM"
+}
+
+# Runs the Prepare script for container $1 from the root of the temp tree.
+run_prepare() {
+  extract_step_script Prepare | sed "s|\${{ inputs.container }}|$1|g" > "$TEST_TMPDIR/prepare.sh"
+  [ -s "$TEST_TMPDIR/prepare.sh" ]
+  : > "$TEST_TMPDIR/github_output"
+  run prepare_in_tree
+}
+
+prepare_in_tree() (
+  cd "$TREE" && GITHUB_OUTPUT="$TEST_TMPDIR/github_output" bash -eo pipefail "$TEST_TMPDIR/prepare.sh"
+)
+
+# The `digest=` lines of the last Prepare run are exactly the one line $1.
+assert_digest_output() {
+  [ "$status" -eq 0 ]
+  diff <(printf '%s\n' "$1") <(grep '^digest=' "$TEST_TMPDIR/github_output")
+}
+
+@test "Prepare outputs the content of the container's DIGEST file, for apps and base" {
+  TREE="$TEST_TMPDIR/tree"
+  make_container apps/web 1.2.3
+  make_container apps/web-debug 1.2.4
+  make_container base/os 4.5.6
+  echo "sha256:1111aaaa" > "$TREE/apps/web/DIGEST"
+  echo "sha256:9999ffff" > "$TREE/apps/web-debug/DIGEST"
+  printf '%s' "sha256:2222bbbb" > "$TREE/base/os/DIGEST"
+  echo "sha256:dec0y000" > "$TREE/DIGEST"
+
+  run_prepare web
+  assert_digest_output "digest=sha256:1111aaaa"
+
+  run_prepare os
+  assert_digest_output "digest=sha256:2222bbbb"
+}
+
+@test "Prepare outputs an empty digest and succeeds without a DIGEST file, for apps and base" {
+  TREE="$TEST_TMPDIR/tree"
+  make_container apps/web 1.2.3
+  make_container apps/web-debug 1.2.4
+  make_container base/os 4.5.6
+  make_container base/os-slim 4.5.7
+  echo "sha256:9999ffff" > "$TREE/apps/web-debug/DIGEST"
+  echo "sha256:8888eeee" > "$TREE/base/os-slim/DIGEST"
+  echo "sha256:dec0y000" > "$TREE/DIGEST"
+
+  for container in web os; do
+    run_prepare "$container"
+    assert_digest_output "digest="
+  done
+
+  # A missing required file still fails the step.
+  rm "$TREE/apps/web/VERSION"
+  run_prepare web
+  [ "$status" -ne 0 ]
 }
