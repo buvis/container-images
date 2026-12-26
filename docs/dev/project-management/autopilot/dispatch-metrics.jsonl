@@ -507,3 +507,23 @@
 {"id":"2da8c7e2","ended_at":1798243189,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"id":"593b4d5b","ended_at":1798243189,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798243189,"phase":"build","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798243374,"phase":"build","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"c6618bc8","kind":"tess","task":"2","queued_at":1798243399,"prompt_bytes":12034}
+{"id":"c6618bc8","ended_at":1798243452,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"2b48a550","kind":"ivan","task":"2","queued_at":1798243471,"prompt_bytes":7596}
+{"id":"2b48a550","ended_at":1798243574,"elapsed_s":103,"outcome":"ok","detail":null}
+{"id":"de62b5b2","kind":"pat","task":"2","queued_at":1798243589,"prompt_bytes":8997}
+{"id":"de62b5b2","ended_at":1798243603,"elapsed_s":14,"outcome":"ok","detail":null}
+{"id":"a474bbe7","kind":"tess","task":"3","queued_at":1798243622,"prompt_bytes":12181}
+{"id":"a474bbe7","ended_at":1798243710,"elapsed_s":88,"outcome":"ok","detail":null}
+{"id":"92d88d49","kind":"tess","task":"3","queued_at":1798243716,"prompt_bytes":5122}
+{"id":"92d88d49","ended_at":1798243741,"elapsed_s":25,"outcome":"ok","detail":null}
+{"id":"8772137a","kind":"ivan","task":"3","queued_at":1798243758,"prompt_bytes":11128}
+{"id":"8772137a","ended_at":1798243784,"elapsed_s":26,"outcome":"ok","detail":null}
+{"id":"1e8b30c4","kind":"ivan","task":"4","queued_at":1798243809,"prompt_bytes":4667}
+{"id":"1e8b30c4","ended_at":1798243974,"elapsed_s":165,"outcome":"ok","detail":null}
+{"id":"e5ebb088","kind":"ivan","task":"5","queued_at":1798244004,"prompt_bytes":5240}
+{"id":"e5ebb088","ended_at":1798244041,"elapsed_s":37,"outcome":"ok","detail":null}
+{"id":"0c022d7f","kind":"ivan","task":"6","queued_at":1798244069,"prompt_bytes":5283}
+{"id":"0c022d7f","ended_at":1798244095,"elapsed_s":26,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798244205,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}

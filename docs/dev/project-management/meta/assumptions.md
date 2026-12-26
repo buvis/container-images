@@ -1,14 +1,9 @@
-## 1: Create build-image composite action with hash-checked goss
+## 2: Add release notes guard script
 
-- Downloads happen in contract order (goss, then dgoss); `sha256sum` runs once, before `install`.
-- `if:` conditions use the `${{ }}` form; the wording of action and input descriptions is the implementor's.
-- A comment that mentions `continue-on-error` is allowed; only a non-comment occurrence fails the test.
+- A dated heading is any line matching `^## [0-9]`; the stderr line is exactly `no dated section in <file>`.
+- A missing file fails through awk; an unreadable file has no separate test.
 
-## 3: Call build-image from release.yaml build jobs
+## 3: Release step skips and reports containers with empty notes
 
-- The single step in each job is named `Build image`; `goss-sleep` stays at the default `'30'`.
-
-## 4: Pin caller and push-mode parity in bats
-
-- The push-only test requires exactly QEMU, both logins and the cache step.
-- The `ci_gate.bats` job-block awk is copied into `build_image_action.bats`.
+- `::error::` and `Releases skipped:` lines go to stdout.
+- The release step tests use `apps/` containers only, not `base/`.
