@@ -1,3 +1,4 @@
 {
-  "koolna-base": ["koolna-rust", "koolna-python", "koolna-node", "koolna-dev"]
+  "koolna-base": ["koolna-rust", "koolna-python", "koolna-node", "koolna-dev"],
+  "debian-slim": ["mopidy", "rompr", "snapserver", "vifm"]
 }
