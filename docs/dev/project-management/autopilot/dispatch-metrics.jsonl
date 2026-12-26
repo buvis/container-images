@@ -733,3 +733,11 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798279204,"phase":"done","prd":"00033-koolna-sidecar-self-healing-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798279225,"phase":"done","prd":"00033-koolna-sidecar-self-healing-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798279259,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798279266,"phase":"build","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"id":"8b254716","kind":"tess","task":"1","queued_at":1798279652,"prompt_bytes":43036}
+{"id":"8b254716","ended_at":1798279742,"elapsed_s":90,"outcome":"ok","detail":null}
+{"id":"e1f9cc5f","kind":"ivan","task":"1","queued_at":1798279858,"prompt_bytes":19713}
+{"id":"e1f9cc5f","ended_at":1798279916,"elapsed_s":58,"outcome":"ok","detail":null}
+{"id":"571110fe","kind":"pat","task":"1","queued_at":1798279937,"prompt_bytes":13882}
+{"id":"571110fe","ended_at":1798279965,"elapsed_s":28,"outcome":"ok","detail":"native agent; sonnet-run.sh could not authenticate"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798280029,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
