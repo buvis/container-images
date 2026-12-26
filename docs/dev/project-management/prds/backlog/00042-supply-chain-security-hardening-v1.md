@@ -4,6 +4,12 @@ catchup: force
 
 # Supply-chain security hardening
 
+## State of the branch (2026-12-26)
+
+An earlier run built this PRD and stopped before the review, because `chmod` was refused. The mode is now fixed in 69df2f56 and `bats tests/shell/` passes. The code is in these commits: cecf883e, a6548389, 148a8d05, 6fade5f5, 292cd0d6, 7ba4c0e9, 69df2f56.
+
+Do not build a task again when its acceptance already passes: check it and close it. Build only what is missing. The review covers all the commits above, because none of them had a review.
+
 ## Problem
 
 Three confirmed supply-chain exposures let untrusted input reach an executable or a privileged token:

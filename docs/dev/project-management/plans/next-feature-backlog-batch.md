@@ -23,9 +23,9 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    The raw logs of 00045 stay on the local branch `feature/validate-ubuntu-runner`.
 >>> 2. [ ] Let the loop run the 15 PRDs
    Started 2026-12-24 22:38 CET with `autoclaude` in this worktree. The first run ended 2026-12-26 04:35 CET.
-   State 2026-12-26: 12 of the 15 PRDs are in `prds/done/`. 00033 runs now. See step 4a for 00038 and 00042.
-   The second run does two PRDs: 00033 (tolerant probe, decided by the user 2026-12-25) and 00057.
-   00049 and 00057 are not in the list of 15. Each one is a part of 00034 that was split off, so they are in the scope.
+   The second run ended 2026-12-26 with 00033 and 00057 done. 13 of the 15 PRDs are in `prds/done/`.
+   The third run does 00038, 00042 and 00060. Start it after step 4a.
+   00049, 00057 and 00060 are not in the list of 15. They complete or correct the code of 00034, so they are in the scope.
    Do not commit in this worktree while the loop runs. Such a commit lands in the review diff of the loop.
    Progress: run `rg --files docs/dev/project-management/prds/wip docs/dev/project-management/prds/done`.
    The batch is complete when `prds/wip/` is empty and `prds/backlog/` holds no PRD of the scope.
@@ -40,12 +40,11 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    00040 after 00030. 00041 after 00040. 00044 after 00030, 00040 and 00041.
 4a. [ ] Finish 00038 and 00042 from `prds/hold/`
    Warden refused one command in each. Do this step only when the loop does not run.
-   00042: all code is on this branch, but `validate-version.sh` has mode 644, so 13 bats tests and the update workflow fail.
-   The user approves warrant 5a328b183c80a9fec4402f1caaac87e6. Then commit the mode, move 00042 to the backlog, run the loop.
-   Its commits `a6a4ef4a..7ba4c0e9` have no review yet. Do not merge the branch before that review.
-   00038: the refactor is on this branch. The CRD validation is reverted in `0943c483`.
-   Run `git revert 0943c483`. Then the user approves warrant 704de2e5d2f2746c9f179a89012fdb0a (`make manifests generate fmt`).
-   Then commit, move 00038 to the backlog and run the loop.
+   00042: the mode is fixed in `69df2f56` and the PRD is in the backlog. The loop must review its commits before a merge.
+   00038: the change of `0943c483` is reverted in the worktree and is not committed.
+   The user approves warrant 704de2e5d2f2746c9f179a89012fdb0a (`make manifests generate fmt`).
+   Then run the operator tests, and commit with the title that the PRD names in "State of the branch".
+   Then move 00038 to the backlog and start the loop.
    Closed 2026-12-26: 00032 and 00034 are in `prds/done/`. Reasons: `audit-results/backlog-review-2026-12-25.md`, last section.
 4. [ ] Merge `origin/master` into the branch
    Do this only when the loop does not run. Run `git fetch origin`, then `git merge origin/master`.

@@ -4,6 +4,12 @@ catchup: force
 
 # Split koolna_controller.go and move validation to CRD markers
 
+## State of the branch (2026-12-26)
+
+An earlier run built the refactor and stopped, because `make manifests` was refused. The refactor is in aaba0834, 30c068c1 and 47035a1b. The validation markers with their tests, and the generated CRD, are in the commit "feat(koolna-operator)!: validate repo, branch and dotfiles fields at admission".
+
+Do not build a task again when its acceptance already passes: check it and close it. The user ran `make manifests generate fmt` outside the sandbox for that commit. `make test` and each make target that downloads controller-gen are refused in the loop: use the test gate of PRDs 00034, 00049 and 00057. No API type changes after that commit, so nothing needs a new generation. The review covers all the commits above, because none of them had a review.
+
 ## Problem
 
 `apps/koolna-operator/internal/controller/koolna_controller.go` is over 1100 lines (1125 on the batch branch on 2026-12-25, before PRD 00034 was complete), well past the repo's own 800-line cap, and holds 8 distinct concerns: reconcile orchestration + finalizer, four child reconcilers (PVC/Service/ConfigMap/Pod), credential merge, input validation, phase heuristics, status writing, and the pod-spec builder with its helpers (about 430 lines), plus naming helpers. This is a churn magnet by construction (the file has 108 total changes, 37 fixes). The good news: the hot paths are already pure functions with real unit tests (`apps/koolna-operator/internal/controller/podspec_test.go`, `apps/koolna-operator/internal/controller/phase_test.go`), so the split is mechanical, not risky.
