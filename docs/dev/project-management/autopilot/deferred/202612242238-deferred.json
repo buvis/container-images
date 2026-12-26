@@ -275,6 +275,15 @@
       "issue": "The acceptance check bats tests/shell/ does not pass: 128 pass, 13 fail (all validate_version.bats) because .github/scripts/validate-version.sh is committed 100644. Owned by PRD 00042 (hold), warrant 5a328b183c80a9fec4402f1caaac87e6. PRD 00043 does not touch these files.",
       "severity": "MEDIUM",
       "prd": "00043-repo-hygiene-and-topology-docs-v1.md"
+    },
+    {
+      "type": "follow-up",
+      "issue": "CLAUDE.md lines 39 and 44 go stale after PRD 00044 (debian-slim is in dep-map; mopidy pin, non-root kube-exec and exec entrypoints are closed)",
+      "action": "reword both bullets",
+      "reason": "not in the PRD; adding it to the plan tripped the module_drift gate",
+      "cycle": 0,
+      "severity": "low",
+      "prd": "00044-packaging-hygiene-and-reproducibility-v1.md"
     }
   ]
 }

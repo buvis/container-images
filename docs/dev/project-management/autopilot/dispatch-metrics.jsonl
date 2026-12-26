@@ -595,3 +595,7 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798247918,"phase":"done","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798247999,"phase":"done","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798248028,"phase":"build","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798248035,"phase":"build","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"id":"8ad9af35","kind":"ivan","task":"1","queued_at":1798248904,"prompt_bytes":4214}
+{"id":"8ad9af35","ended_at":1798248930,"elapsed_s":26,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798248950,"phase":"build","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
