@@ -302,4 +302,16 @@ var _ = Describe("Koolna pod adoption with a rejected patch", func() {
 		Expect(pod.Annotations).To(Equal(old.Annotations))
 		Expect(pod.Annotations).NotTo(HaveKey(convergeHashKey))
 	})
+
+	It("leaves a pod that vanished before the patch to the next reconcile", func() {
+		old := adoptStart(name, nil)
+
+		Expect(adoptRunPatch(name, func(int) error { return k8sClient.Delete(ctx, old) })).To(Succeed())
+
+		convergeExpectNoPod(name)
+		convergeReconcile(name)
+		fresh := convergePod(name)
+		Expect(fresh.UID).NotTo(Equal(old.UID))
+		Expect(fresh.Annotations).To(HaveKeyWithValue(convergeHashKey, convergeExpectedHash(name)))
+	})
 })
