@@ -141,6 +141,8 @@ jobs:
         run: bats tests/shell/
       - name: Lint CHANGELOGs
         run: .github/scripts/lint-changelog.sh apps/*/CHANGELOG.md base/*/CHANGELOG.md
+      - name: Compile kube-exec
+        run: python3 -m py_compile apps/kube-exec/scripts/kube_exec.py
 
   koolna-operator-go:
     name: Go lint+test (koolna-operator)
