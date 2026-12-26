@@ -9,6 +9,7 @@ on:
 jobs:
   detect-updates:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
       matrix: ${{ steps.check.outputs.matrix }}
       has-updates: ${{ steps.check.outputs.has-updates }}
@@ -26,8 +27,12 @@ jobs:
             app=$(basename "${dir}")
             if test -f "./${category}/${app}/latest-version.sh"; then
               current=$(cat "./${category}/${app}/VERSION")
-              latest=$(bash "./${category}/${app}/latest-version.sh")
-              if [[ -n "${latest}" && "${latest}" != "null" && "${latest}" != "${current}" ]]; then
+              latest=$(bash "./${category}/${app}/latest-version.sh") || latest=""
+              if [[ -z "${latest}" || "${latest}" == "null" ]]; then
+                echo "::warning::${category}/${app}: latest-version.sh gave no version"
+                continue
+              fi
+              if [[ "${latest}" != "${current}" ]]; then
                 echo "${category}/${app}: ${current} -> ${latest}"
                 updates=$(echo "${updates}" | jq -c --arg cat "${category}" --arg app "${app}" --arg ver "${latest}" '. + [{"category": $cat, "app": $app, "version": $ver}]')
               fi
@@ -45,6 +50,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: detect-updates
     if: needs.detect-updates.outputs.has-updates == 'true'
+    timeout-minutes: 10
     strategy:
       matrix: ${{ fromJson(needs.detect-updates.outputs.matrix) }}
       fail-fast: false
@@ -53,7 +59,13 @@ jobs:
       with:
         fetch-depth: 1
     - name: Update VERSION file
-      run: echo "${{ matrix.version }}" > "./${{ matrix.category }}/${{ matrix.app }}/VERSION"
+      env:
+        VERSION: ${{ matrix.version }}
+        CATEGORY: ${{ matrix.category }}
+        APP: ${{ matrix.app }}
+      run: |
+        .github/scripts/validate-version.sh "$VERSION"
+        printf '%s\n' "$VERSION" > "./${CATEGORY}/${APP}/VERSION"
     - name: Create pull request
       id: create-pr
       uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8
