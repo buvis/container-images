@@ -19,7 +19,7 @@
     "cycle": 1,
     "disposition": "discarded",
     "severity": "low",
-    "issue": "`CLAUDE.md` still lists repo/branch/dotfilesMethod validation as an open gap (\"Gap for repo/branch/dotfilesMethod → PRD 00038\"), which bcfb83d3 closes; drop that parenthetical",
+    "issue": "`CLAUDE.md` still lists repo/branch/dotfilesMethod validation as an open gap (\"Gap for repo/branch/dotfilesMethod → PRD 00038\"), which 9494ca99 closes; drop that parenthetical",
     "file": "CLAUDE.md:14",
     "reason": "single-voice: the note is stale, documentation only"
   },
@@ -85,15 +85,15 @@
     "severity": "low",
     "issue": "Generated-file drift remains an open acceptance check. Run `make generate manifests` again with intended changes staged, then require an empty `git diff` and no unexpected `git status --short` entries.",
     "file": "N/A",
-    "reason": "single-voice: the user generated the files for bcfb83d3, and api and config have no change after it"
+    "reason": "single-voice: the user generated the files for 9494ca99, and api and config have no change after it"
   },
   {
     "cycle": 1,
     "disposition": "discarded",
     "severity": "low",
-    "issue": "The supplied passing gate does not establish fail-first behavior. In an isolated checkout, run the four admission rejection cases against the CRD from `bcfb83d3^`, confirm all four fail, then repeat with the generated CRD.",
+    "issue": "The supplied passing gate does not establish fail-first behavior. In an isolated checkout, run the four admission rejection cases against the CRD from `9494ca99^`, confirm all four fail, then repeat with the generated CRD.",
     "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:755",
-    "reason": "closed in this cycle: 33 rejection specs fail against the CRD of bcfb83d3^ and pass with the new one"
+    "reason": "closed in this cycle: 33 rejection specs fail against the CRD of 9494ca99^ and pass with the new one"
   },
   {
     "cycle": 1,

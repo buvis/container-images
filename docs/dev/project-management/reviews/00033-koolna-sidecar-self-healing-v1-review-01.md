@@ -2,7 +2,7 @@
 prd: docs/dev/project-management/prds/wip/00033-koolna-sidecar-self-healing-v1.md
 review: 1
 date: 2026-12-26
-head_sha: be2bf28f3b719daa740a7cf9bf146d46e2b1f023
+head_sha: 489807704658d3d0bc2d22221dca98680046e5ee
 codex_thread_id: 01a2b1c5-e8c3-7f73-a7e7-117105e50602
 reviewers: alice,blake,bob
 agents:
@@ -18,7 +18,7 @@ dispatch_rows:
 
 # Review: 00033-koolna-sidecar-self-healing-v1
 
-Diff range: `1ad63909c72373328982a9264d00dcfc26275481..be2bf28f3b719daa740a7cf9bf146d46e2b1f023`
+Diff range: `c6717d29aae6303f0bae1613f213e2f805993d46..489807704658d3d0bc2d22221dca98680046e5ee`
 
 codex_rung_guard: not fired
 

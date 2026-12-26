@@ -11,7 +11,7 @@ Autonomous: 3  |  Deferred: 1  |  Doubts: 0
 
 **Choice**: work_start_sha is b22cb16d (the parent of aaba0834), not HEAD
 
-**Rationale**: The PRD requires that the review covers aaba0834, 30c068c1, 47035a1b and bcfb83d3. The range also holds commits of other PRDs; the ones of 00042 are reviewed by 00042.
+**Rationale**: The PRD requires that the review covers aaba0834, 30c068c1, 47035a1b and 9494ca99. The range also holds commits of other PRDs; the ones of 00042 are reviewed by 00042.
 
 ### [autonomous] 2026-12-26T19:35:56Z
 
@@ -27,7 +27,7 @@ Autonomous: 3  |  Deferred: 1  |  Doubts: 0
 
 **Choice**: Converged with no sweep. 16 findings are discarded in the ledger, the make lint check (R4) is deferred to the pull request CI job koolna-operator-go
 
-**Rationale**: Every finding has one voice or repeats a constraint of the PRD. Fail-first is proven: 33 rejection specs fail against the CRD of bcfb83d3^
+**Rationale**: Every finding has one voice or repeats a constraint of the PRD. Fail-first is proven: 33 rejection specs fail against the CRD of 9494ca99^
 
 ### [deferred] 2026-12-26T19:35:56Z
 

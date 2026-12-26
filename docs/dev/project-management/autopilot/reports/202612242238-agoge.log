@@ -12,7 +12,7 @@ Peggy has now fully finished and about 879 MB is free. Still waiting for heidi a
 
 Wendy finished (8 release findings). Only heidi is left, and the disk is down to 281 MB free.
 
-Partly done. The agoge run on `container-images` (`feature/backlog-batch`, 3b378ae2) is reported and committed (`dc35fd00`, not pushed), but **the security lane did not run**.
+Partly done. The agoge run on `container-images` (`feature/backlog-batch`, 3b378ae2) is reported and committed (`001b5113`, not pushed), but **the security lane did not run**.
 
 **Result:** 53 findings: 2 critical, 22 high, 17 medium, 12 low. 34 were observed running the product, 17 against mocks and 2 are unverified.
 

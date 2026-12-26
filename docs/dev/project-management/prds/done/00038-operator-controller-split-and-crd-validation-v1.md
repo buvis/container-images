@@ -6,7 +6,7 @@ catchup: force
 
 ## State of the branch (2026-12-26)
 
-An earlier run built the refactor and stopped, because `make manifests` was refused. The refactor is in aaba0834, 30c068c1 and 47035a1b. The validation markers with their tests, and the generated CRD, and the CHANGELOG bullet are in bcfb83d3.
+An earlier run built the refactor and stopped, because `make manifests` was refused. The refactor is in aaba0834, 30c068c1 and 47035a1b. The validation markers with their tests, and the generated CRD, and the CHANGELOG bullet are in 9494ca99.
 
 Do not build a task again when its acceptance already passes: check it and close it. The user ran `make manifests generate fmt` outside the sandbox for that commit. `make test` and each make target that downloads controller-gen are refused in the loop: use the test gate of PRDs 00034, 00049 and 00057. No API type changes after that commit, so nothing needs a new generation. The review covers all the commits above, because none of them had a review.
 

@@ -40,8 +40,8 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    00040 after 00030. 00041 after 00040. 00044 after 00030, 00040 and 00041.
 4a. [ ] Finish 00038 and 00042 from `prds/hold/`
    Warden refused one command in each. Do this step only when the loop does not run.
-   00042: the mode is fixed in `69df2f56` and the PRD is in the backlog. The loop must review its commits before a merge.
-   00038: the CRD validation is back in `bcfb83d3` with the generated CRD. The operator tests pass. The loop must review it.
+   00042: the mode is fixed in `b2e3f1f2` and the PRD is in the backlog. The loop must review its commits before a merge.
+   00038: the CRD validation is back in `9494ca99` with the generated CRD. The operator tests pass. The loop must review it.
    This step is done when the loop has moved both PRDs to `prds/done/`.
    Closed 2026-12-26: 00032 and 00034 are in `prds/done/`. Reasons: `audit-results/backlog-review-2026-12-25.md`, last section.
 4. [ ] Merge `origin/master` into the branch

@@ -2,7 +2,7 @@
 prd: docs/dev/project-management/prds/wip/00042-supply-chain-security-hardening-v1.md
 review: 1
 date: 2026-12-26
-head_sha: e0595a545320e486261c66e82599521322888183
+head_sha: 9f62c5e94f8db4bb23cbcc6e8dce3dfb3adc51d6
 codex_thread_id: 01a2b3e3-a201-7351-b310-ce1b7c8c343b
 reviewers: alice,blake,bob
 agents:
@@ -18,13 +18,13 @@ dispatch_rows:
 
 # Review: 00042-supply-chain-security-hardening-v1
 
-Diff range: `a6a4ef4a72b53ca26148e26e98d2c5b6fe9773e1..e0595a545320e486261c66e82599521322888183`, limited to the files of this PRD
+Diff range: `a6a4ef4a72b53ca26148e26e98d2c5b6fe9773e1..9f62c5e94f8db4bb23cbcc6e8dce3dfb3adc51d6`, limited to the files of this PRD
 
 codex_rung_guard: not fired
 
 carl: failed (exit 1, first run and retry; backend copilot, model gemini-3.8-flash: "Model is not available"). Not latched for the batch: exit 1 is a runtime failure, not exit 4. The frontend lens did not run; the diff has no frontend file. The retry has dispatch row 0f268396.
 
-Reviewed: full, tasks 1 to 6. Context pack: ok. The range also holds commits of other PRDs, each with its own review. The staged diff and context were cut to the 19 files of this PRD by hand after review-stage ran. Alice and Bob were told that the target is cecf883e, a6548389, 148a8d05, 6fade5f5, 292cd0d6, 7ba4c0e9, 69df2f56 and 7783ffbf. Blake got the same list, because the PRD text names those commits.
+Reviewed: full, tasks 1 to 6. Context pack: ok. The range also holds commits of other PRDs, each with its own review. The staged diff and context were cut to the 19 files of this PRD by hand after review-stage ran. Alice and Bob were told that the target is cecf883e, a6548389, 148a8d05, 6fade5f5, 292cd0d6, 7ba4c0e9, b2e3f1f2 and 7783ffbf. Blake got the same list, because the PRD text names those commits.
 
 Not run: hadolint (warden refuses it), the image builds and the goss run (no Docker). CI runs them on the pull request. The fail-first replay did not run (pytest only), and the tautological-shape check covered no file.
 

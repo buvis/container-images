@@ -36,7 +36,7 @@
       "warden@buvis-plugins": "0.14.2"
     },
     "catchup_completed_at": "2026-12-26T09:30:00Z",
-    "catchup_head_sha": "1ad63909c72373328982a9264d00dcfc26275481",
+    "catchup_head_sha": "c6717d29aae6303f0bae1613f213e2f805993d46",
     "parks_consecutive": 0,
     "minted_stubs": [
       "00058-triage-the-suite-is-still-red-from-a-cause-outs-v1.md"
@@ -77,7 +77,7 @@
     "review"
   ],
   "replan_count": 0,
-  "contract_card": "step: 00057 review converged at cycle 1, tail sweep committed (e7a03ae5, 243/0/0) | invariants: do not push; do not edit the worktree plan; do not chmod validate-version.sh (warrant pending); held stub 00058 duplicates 00042's mode-644 item; batch-end report note: R2 of 00033 (sidecar trusts PID file and PATH of the main container) | next: done gate (phase-done.md)",
+  "contract_card": "step: 00057 review converged at cycle 1, tail sweep committed (d7d9ec93, 243/0/0) | invariants: do not push; do not edit the worktree plan; do not chmod validate-version.sh (warrant pending); held stub 00058 duplicates 00042's mode-644 item; batch-end report note: R2 of 00033 (sidecar trusts PID file and PATH of the main container) | next: done gate (phase-done.md)",
   "prd_budget_since": "2026-12-26T10:01:06Z",
   "design_mode": "run",
   "design_doc": "docs/dev/project-management/designs/00057-operator-keep-pod-when-replacement-is-refused-v1-design.md",
@@ -113,7 +113,7 @@
     }
   ],
   "tasks": [],
-  "work_start_sha": "bf176409d10caabd2c055b7873635909f703edb4",
+  "work_start_sha": "6db35b6f0cd829eeabc206d1ffe1803e96c19cb7",
   "repo_root": "~/git/src/worktrees/container-images/backlog-batch",
   "qwen_breaker": {
     "tripped": false,

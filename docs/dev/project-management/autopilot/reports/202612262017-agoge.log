@@ -1,4 +1,4 @@
-Waiting. The agoge run on `container-images` (`feature/backlog-batch`, HEAD b5d60c48) is in its lane phase.
+Waiting. The agoge run on `container-images` (`feature/backlog-batch`, HEAD 348023d2) is in its lane phase.
 
 - **Recon:** the profile is refreshed, and the pins section is byte-identical. The target comparison after recon shows no changes.
 - **Lanes:** all six are running: walter, heidi, judy, wendy, peggy and trudy. Trudy is authorized by `--authorized autoclaude-drain`, because the profile line reads `not asserted`.
@@ -37,7 +37,7 @@ Call to action
 - Required: none
 - Waiting: peggy. When it returns, I compare the target again and write the report.
 
-Partly done. This was the third agoge run on `container-images` (worktree `backlog-batch`, branch `feature/backlog-batch`, HEAD b5d60c48). The security lane gave no result, and the target check failed because `master` moved during the run.
+Partly done. This was the third agoge run on `container-images` (worktree `backlog-batch`, branch `feature/backlog-batch`, HEAD 348023d2). The security lane gave no result, and the target check failed because `master` moved during the run.
 
 **Result:** 76 findings: 0 CRITICAL, 10 HIGH, 36 MEDIUM, 30 LOW. Of these, 50 are verified, 23 were seen only against stand-ins, and 3 are unverified.
 

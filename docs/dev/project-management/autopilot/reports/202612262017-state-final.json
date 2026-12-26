@@ -47,7 +47,7 @@
       "aegis@buvis-plugins": "0.5.0",
       "warden@buvis-plugins": "0.14.2"
     },
-    "catchup_head_sha": "1d5ef973f21428657275dde99c3d06b538f8cdf5",
+    "catchup_head_sha": "b77e1a93568e3ea1dbe567a10da0351bb657a63d",
     "catchup_completed_at": "2026-12-26T19:40:00Z",
     "parks_consecutive": 0
   },
@@ -81,7 +81,7 @@
     "review"
   ],
   "replan_count": 0,
-  "contract_card": "step: 00060 review loop complete (cycle 2 converged, sweep task 6 done at cdd6b6d2, verification 457/0/0) | invariants: do not push; do not edit the worktree plan; never git add -A | next: Phase 9 finalize (references/phase-done.md)",
+  "contract_card": "step: 00060 review loop complete (cycle 2 converged, sweep task 6 done at c2485a36, verification 457/0/0) | invariants: do not push; do not edit the worktree plan; never git add -A | next: Phase 9 finalize (references/phase-done.md)",
   "prd_budget_since": "2026-12-26T20:03:34Z",
   "design_mode": "run",
   "design_doc": "docs/dev/project-management/designs/00060-koolna-report-a-refused-edit-without-losing-the-pod-v1-design.md",
@@ -153,7 +153,7 @@
       "reason": "two reviewers; test-only, the shipped fix is not affected"
     }
   ],
-  "work_start_sha": "2f53366d9f9d6255b0d8ff770d5b763d30068911",
+  "work_start_sha": "ff3127d20b077afe7ab5a5e297773244f8ba9007",
   "repo_root": "~/git/src/worktrees/container-images/backlog-batch",
   "review_lenses": {
     "consensus": "done",

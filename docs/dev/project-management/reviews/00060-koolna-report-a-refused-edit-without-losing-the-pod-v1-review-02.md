@@ -2,7 +2,7 @@
 prd: docs/dev/project-management/prds/wip/00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md
 review: 2
 date: 2026-12-26
-head_sha: 7e5c7452eaeae03b850a9ed2382ece9b7949e9a9
+head_sha: 8eb0c7a46d18060c0f32f54d3ed4e0074a4e516b
 codex_thread_id: 01a2b407-3d5e-71c3-80c1-c8e1fabea31d
 reviewers: alice,blake,bob
 agents:
@@ -18,7 +18,7 @@ dispatch_rows:
 
 # Review: 00060-koolna-report-a-refused-edit-without-losing-the-pod-v1
 
-Diff range: `b978c54289d7d246e32096e3843ce6a063a90e27..7e5c7452eaeae03b850a9ed2382ece9b7949e9a9`
+Diff range: `1327b7fc31aa80dde77d7972a691ceec897f0172..8eb0c7a46d18060c0f32f54d3ed4e0074a4e516b`
 
 codex_rung_guard: not fired
 
@@ -118,4 +118,4 @@ D4: pass
 D5: pass
 
 Verdict: 5 findings
-Tests: 457 passed, 0 failed, 0 skipped (reused from last-verification.json at 661cdae)
+Tests: 457 passed, 0 failed, 0 skipped (reused from last-verification.json at d0e552d)

@@ -2,7 +2,7 @@
 prd: docs/dev/project-management/prds/wip/00057-operator-keep-pod-when-replacement-is-refused-v1.md
 review: 1
 date: 2026-12-26
-head_sha: 4de541f71d3cc75dab7975fd29de19fc5ba38877
+head_sha: 94d00c9bc1cd431e7fb04791f23776c9c27c7cb2
 codex_thread_id: 01a2b1d8-cbe8-7440-ad20-7e50fad85323
 reviewers: alice,blake,bob
 agents:
@@ -18,7 +18,7 @@ dispatch_rows:
 
 # Review: 00057-operator-keep-pod-when-replacement-is-refused-v1
 
-Diff range: `bf176409d10caabd2c055b7873635909f703edb4..4de541f71d3cc75dab7975fd29de19fc5ba38877`
+Diff range: `6db35b6f0cd829eeabc206d1ffe1803e96c19cb7..94d00c9bc1cd431e7fb04791f23776c9c27c7cb2`
 
 codex_rung_guard: not fired
 
@@ -107,4 +107,4 @@ D4: pass
 D5: pass
 
 Verdict: 7 findings
-Tests: 242 passed, 0 failed, 0 skipped (reused from last-verification.json at 8e35014)
+Tests: 242 passed, 0 failed, 0 skipped (reused from last-verification.json at 2d82c1c)

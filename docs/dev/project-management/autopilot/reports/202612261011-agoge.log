@@ -10,7 +10,7 @@ peggy returned 8 findings. heidi and judy are still running.
 
 heidi returned 38 findings. Only judy is still running.
 
-Partly done. I ran agoge on `container-images`, branch `feature/backlog-batch`, at `c7dbde87`. Five of the six lanes finished. **The security lane did not complete:** an API safeguard (`[cyber]`) stopped it, as in run 1, so there is no security result.
+Partly done. I ran agoge on `container-images`, branch `feature/backlog-batch`, at `55dcc5af`. Five of the six lanes finished. **The security lane did not complete:** an API safeguard (`[cyber]`) stopped it, as in run 1, so there is no security result.
 
 **Result:** 122 findings: 2 CRITICAL, 35 HIGH, 52 MEDIUM and 33 LOW. Of these, 64 are verified, 56 were seen only against a stand-in (`mocked`), and 2 are unverified. 77 have no match in run 1.
 
@@ -44,5 +44,5 @@ Partly done. I ran agoge on `container-images`, branch `feature/backlog-batch`, 
   2. Accept, defer or reject each finding. No PRD is made before that.
   3. Run the same command for `agoge-2026-12-26.md`. Its 10 findings that no lane filed again are still open.
 - **Follow-up:**
-  - Plan step 5 now fails: commits `dc35fd00` and `b9c71b79` contain a personal path. Remove it before the first push.
+  - Plan step 5 now fails: commits `001b5113` and `bb45095b` contain a personal path. Remove it before the first push.
   - Security has no coverage from run 1 or run 2. The gap is recorded in the report.
