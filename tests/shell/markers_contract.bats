@@ -81,11 +81,9 @@ relocate() {
     "$1" > "$2"
 }
 
-# Run clone.sh with its container paths below a temp root and assert that it
-# installs both files in the default marker directory. That directory does not
-# exist beforehand, and the inherited KOOLNA_DIR (set by setup_isolated_dirs)
-# points elsewhere. The second run finds an existing checkout.
-assert_clone_installs_env_and_bootstrap() {
+# Lay out clone.sh and its files with their container paths below a temp root,
+# and stub what it cannot run here. Sets root and installed.
+setup_clone_container() {
   root="$TEST_TMPDIR/container"
   env_dir="$(env_marker_dir "$git_clone/koolna-markers.env")"
   [ -n "$env_dir" ]
@@ -104,11 +102,24 @@ assert_clone_installs_env_and_bootstrap() {
     [ -f '$installed/koolna-markers.env' ] || { echo 'bootstrap.sh copied first' >&2; exit 1; } ;;
 esac
 exec /bin/cp \"\$@\""
+}
+
+# Run the laid-out clone.sh. $1 says which checkout it finds, for the log.
+run_clone() {
+  run env REPO_URL=https://example.com/repo.git REPO_BRANCH=master sh "$root/clone.sh"
+  echo "clone.sh, $1 checkout: status $status, $output"
+}
+
+# Run clone.sh with its container paths below a temp root and assert that it
+# installs both files in the default marker directory. That directory does not
+# exist beforehand, and the inherited KOOLNA_DIR (set by setup_isolated_dirs)
+# points elsewhere. The second run finds an existing checkout.
+assert_clone_installs_env_and_bootstrap() {
+  setup_clone_container
 
   for checkout in fresh existing; do
     rm -rf "$installed"
-    run env REPO_URL=https://example.com/repo.git REPO_BRANCH=master sh "$root/clone.sh"
-    echo "clone.sh, $checkout checkout: status $status, $output"
+    run_clone "$checkout"
     [ "$status" -eq 0 ]
     cmp "$root/koolna-markers.env" "$installed/koolna-markers.env"
     cmp "$root/bootstrap.sh" "$installed/bootstrap.sh"
@@ -211,6 +222,38 @@ chmod +x "$HOME/.local/bin/mise"'
     'cp /koolna-markers.env "$KOOLNA_DIR/koolna-markers.env"' \
     'cp /bootstrap.sh "$BOOTSTRAP_SH"'
   assert_clone_installs_env_and_bootstrap
+}
+
+@test "clone.sh removes an earlier pod's state markers and nothing else" {
+  setup_clone_container
+  markers="$(env -u KOOLNA_DIR sh -c '. "$1" &&
+    printf "%s\n" "$READY_MARKER" "$FAILED_MARKER" "$PHASE_FILE" "$PID_FILE"' \
+    sh "$root/koolna-markers.env")"
+  echo "markers: $markers"
+  [ "$(sort -u <<< "$markers" | grep -c "^$installed/.")" -eq 4 ]
+
+  # Neighbors that must survive, some with names close to a marker's.
+  kept=("$installed/git-credentials" "$installed/dotfiles/config"
+    "$installed/ready.bak" "$installed/stale-pid" "$root/cache/ready")
+
+  # A recreated pod normally finds the checkout already there.
+  for checkout in fresh existing; do
+    mkdir -p "$installed/dotfiles"
+    for file in "${kept[@]}"; do echo "keep $file" > "$file"; done
+    while read -r marker; do echo "stale from before $checkout" > "$marker"; done <<< "$markers"
+
+    run_clone "$checkout"
+    [ "$status" -eq 0 ]
+    for file in "${kept[@]}"; do
+      echo "must keep $file"
+      [ "$(cat "$file")" = "keep $file" ]
+    done
+    cmp "$root/bootstrap.sh" "$installed/bootstrap.sh"
+    while read -r marker; do
+      echo "must remove $marker"
+      [ ! -e "$marker" ]
+    done <<< "$markers"
+  done
 }
 
 @test "markers.go agrees with koolna-markers.env" {
