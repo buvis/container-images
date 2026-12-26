@@ -10,7 +10,7 @@ import pathlib
 import sys
 
 OLD = "from mopidy.models.serialize import ModelJSONEncoder\n"
-NEW = '''
+NEW = """
 
 class ModelJSONEncoder(json.JSONEncoder):
     def default(self, obj):
@@ -19,9 +19,11 @@ class ModelJSONEncoder(json.JSONEncoder):
         return super().default(obj)
 
 
-'''
+"""
 
-core_py = pathlib.Path(importlib.util.find_spec("mopidy_iris").origin).with_name("core.py")
+core_py = pathlib.Path(importlib.util.find_spec("mopidy_iris").origin).with_name(
+    "core.py"
+)
 source = core_py.read_text(encoding="utf-8")
 if source.count(OLD) != 1:
     sys.exit(f"{core_py}: serialize import not found, this patch is no longer needed")
