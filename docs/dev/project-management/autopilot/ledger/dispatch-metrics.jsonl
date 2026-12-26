@@ -758,3 +758,13 @@
 {"kind":"handoff","site":"done","edge":"resume","at":1798280882,"phase":"done","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798312637,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798312907,"phase":"review","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798312926,"phase":"review","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"id":"685b9f7e","kind":"bob","task":"review-00038c1-20261226","queued_at":1798312968,"prompt_bytes":13593}
+{"id":"48c6f5f9","kind":"carl","task":"review-00038c1-20261226","queued_at":1798312968,"prompt_bytes":6657}
+{"id":"ca92befb","kind":"carl","task":"review-00038c1-20261226","queued_at":1798313587,"detail":"retry of 48c6f5f9"}
+{"id":"685b9f7e","ended_at":1798313644,"elapsed_s":676,"outcome":"ok","detail":null}
+{"id":"48c6f5f9","ended_at":1798313645,"elapsed_s":677,"outcome":"error","detail":"exit 1"}
+{"id":"ca92befb","ended_at":1798313646,"elapsed_s":59,"outcome":"error","detail":"retry: exit 1"}
+{"id":"685b9f7e","ended_at":1798313710,"elapsed_s":742,"outcome":"ok","detail":null}
+{"id":"48c6f5f9","ended_at":1798313710,"elapsed_s":742,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798313724,"phase":"done","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}

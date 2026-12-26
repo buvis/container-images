@@ -1,0 +1,138 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The webui writes the `<name>-git` and `<name>-env` Secrets before it creates the Koolna, so a CR that admission now rejects (for example repo `github.com/o/r`; I saw no frontend check on repo) leaves them behind, and a retry ignores AlreadyExists and keeps the old token and env vars (the ignore is older, admission rejection is a new trigger)",
+    "file": "apps/koolna-webui/handlers/api.go:722",
+    "reason": "single-voice: verified in the code, but the secrets-before-CR order and the ignored AlreadyExists are older and in the webui, outside this PRD"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The rejection table repeats a mutation closure for every value. Use `field, value string` entries with `unstructuredKoolna` and `unstructured.SetNestedField`, including the explicit-empty cases. Preserve the field-specific assertions.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:861",
+    "reason": "single-voice: style of a test table, no behavior"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`CLAUDE.md` still lists repo/branch/dotfilesMethod validation as an open gap (\"Gap for repo/branch/dotfilesMethod → PRD 00038\"), which bcfb83d3 closes; drop that parenthetical",
+    "file": "CLAUDE.md:14",
+    "reason": "single-voice: the note is stale, documentation only"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Task 5 acceptance \"`make lint` reports no new finding\" is still unverified (refused in the sandbox); the CI job `koolna-operator-go` runs `make lint`, so close it on that result",
+    "file": ".github/workflows/test.yaml:169",
+    "reason": "open acceptance check: make lint is refused in the sandbox; the CI job koolna-operator-go runs it on the pull request"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The newly exported symbols have no Go doc comments (`DotfilesConfig`, `ResolveRepoURL`, `BuildPodSpec`, `AuthSecretName` and others here, plus `ReadyConditionFor` and `PhaseFromPodStatus` in apps/koolna-operator/internal/status/phase.go:10); add one line each",
+    "file": "apps/koolna-operator/internal/podspec/podspec.go:35",
+    "reason": "single-voice: the symbols moved without comments, and the PRD asks for a pure move"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`BuildPodSpec` is about 170 lines, over the 50-line limit; it was moved as it was and this PRD requires a pure move, so no change is due in this cycle",
+    "file": "apps/koolna-operator/internal/podspec/podspec.go:194",
+    "reason": "the PRD asks for a pure move of this function"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The test file is about 1980 lines, over the 800-line cap; it was already over before, and the new admission specs add to it (they could move to their own `_test.go` file)",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:854",
+    "reason": "the file was over the cap before; the design puts the new cases there"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `make lint` acceptance is unverified: I found no golangci-lint binary and the warden hook blocked `gofmt -l`; `go vet ./...` passes and the full suite result comes from the test gate",
+    "file": "apps/koolna-operator/.golangci.yml:1",
+    "reason": "duplicate of R4"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The PRD allows no test line changes beyond the listed ones, but two PVC tests now run through a new fake client `storedBeforeMarkers` (also lines 264 and 311). The markers force this because `Create` would reject those objects, and the expected error matchers are unchanged, so this is a gap in the PRD rather than a code defect",
+    "file": "apps/koolna-operator/internal/controller/koolna_pvc_ownership_test.go:193",
+    "reason": "single-voice: the design approves this setup change; no assertion changed"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The changelog bullet misses the required `**koolna-operator**:` prefix. Move `(BREAKING)` after the colon and explicitly require ratcheting to be enabled.",
+    "file": "apps/koolna-operator/CHANGELOG.md:22",
+    "reason": "single-voice: '**koolna-operator** (BREAKING):' is the form that this file already uses, and the bullet names ratcheting"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Generated-file drift remains an open acceptance check. Run `make generate manifests` again with intended changes staged, then require an empty `git diff` and no unexpected `git status --short` entries.",
+    "file": "N/A",
+    "reason": "single-voice: the user generated the files for bcfb83d3, and api and config have no change after it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied passing gate does not establish fail-first behavior. In an isolated checkout, run the four admission rejection cases against the CRD from `bcfb83d3^`, confirm all four fail, then repeat with the generated CRD.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:755",
+    "reason": "closed in this cycle: 33 rejection specs fail against the CRD of bcfb83d3^ and pass with the new one"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The prescribed HTTPS pattern accepts malformed hosts containing spaces. Both validation layers share this limitation. Tightening the pattern changes the approved input contract.",
+    "file": "apps/koolna-operator/api/v1alpha1/koolna_types.go:38",
+    "reason": "single-voice: the PRD prescribes the pattern"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Positive admission cases and direct validation tests also pass against the previous implementation. They protect compatibility and existing controller behavior expressly required by the PRD, despite the literal R2 criterion.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:923",
+    "reason": "single-voice: compatibility cases pass on the old code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Credential ordering discards both `ParseInt` errors. This behavior predates the extraction, and changing its ordering semantics exceeds the pure-move contract.",
+    "file": "apps/koolna-operator/internal/controller/credentials.go:55",
+    "reason": "single-voice: older behavior, moved unchanged"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`BuildPodSpec` and `reconcileCredentials` exceed the function-size limit. The binding extraction contract preserves their existing implementations.",
+    "file": "apps/koolna-operator/internal/podspec/podspec.go:193",
+    "reason": "the PRD asks for a pure move; same point as R6"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The existing controller test file exceeds 800 lines. The design explicitly requires the new admission cases in that file and excludes broader restructuring.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:1791",
+    "reason": "the design puts the new cases there; same point as R7"
+  }
+]
