@@ -126,7 +126,7 @@ Precedence: a non-empty `Spec.Images.<x>` wins; an unset field or an explicit em
 
 ### 2. `koolna-images` ConfigMap (default for the cluster)
 
-The operator's kustomize tree ships a ConfigMap named `koolna-images` whose two data keys (`KOOLNA_GIT_CLONE_IMAGE`, `KOOLNA_SESSION_MANAGER_IMAGE`) are loaded into the operator pod via `envFrom`. Renovate tracks each value via `# renovate: datasource=docker depName=...` markers and opens PRs on upstream releases. Bumping a pin is therefore: merge the Renovate PR, the stakater reloader (annotation `reloader.stakater.com/auto: "true"` on the operator Deployment) restarts the operator, and new Koolna pods use the new digest. A spec edit that affects the pod recreates it, and so does a new default image, so already-running pods restart with the new digest too.
+The operator's kustomize tree ships a ConfigMap named `koolna-images` whose two data keys (`KOOLNA_GIT_CLONE_IMAGE`, `KOOLNA_SESSION_MANAGER_IMAGE`) are loaded into the operator pod via `envFrom`. Renovate tracks each value via `# renovate: datasource=docker depName=...` markers and opens PRs on upstream releases. Bumping a pin is therefore: merge the Renovate PR, the stakater reloader (annotation `reloader.stakater.com/auto: "true"` on the operator Deployment) restarts the operator, and new Koolna pods use the new digest. Running pods keep their image until they are recreated. To force it, set `spec.suspended` to `true`, wait for the pod to be gone, then set it to `false`.
 
 If the ConfigMap is missing or either env var is empty, the operator refuses to start (clear log message naming the missing var). Better than silently shipping `:latest`.
 
