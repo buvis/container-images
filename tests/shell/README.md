@@ -25,6 +25,7 @@ brew install bats-core
 | `lib/credentials.bash` | setup, stubs and helpers shared by the credential tests |
 | `wait_for_bootstrap.bats` | `apps/koolna-session-manager/lib.sh:wait_for_bootstrap` polling and FAILED-marker handling |
 | `markers_contract.bats` | the bootstrap marker contract: both `koolna-markers.env` copies, `markers.go`, their loading by the scripts, and writer/reader agreement between `bootstrap.sh` and `lib.sh` |
+| `kube_exec.bats` | `apps/kube-exec`: SIGTERM exit status 143, `exec` entrypoint, non-root `USER` |
 | `koolna_attach.bats` | `apps/koolna-session-manager/koolna-attach.sh`: attach to or recreate the `web-remote` tmux session |
 | `renovate.bats` | dependency bot config: Dependabot owns the frontends' npm updates, Renovate holds Postgres majors |
 | `lint_changelog.bats` | `.github/scripts/lint-changelog.sh`: duplicate `###` headings within a CHANGELOG section |
