@@ -165,22 +165,19 @@ func (r *KoolnaReconciler) Reconcile(ctx context.Context, req ctrl.Request) (res
 	}
 
 	pod, err = r.reconcilePod(ctx, &koolna, pvcName, cachePVCName)
-	if err != nil && pod == nil {
+	if err != nil {
 		log.Error(err, "unable to reconcile pod", "name", req.NamespacedName)
-		return ctrl.Result{}, err
+		if pod == nil {
+			return ctrl.Result{}, err
+		}
 	}
 
 	// A refused replacement (err with a pod) must not stop the Service from converging.
 	if _, svcErr := r.reconcileService(ctx, &koolna); svcErr != nil {
-		if err != nil {
-			log.Error(err, "unable to reconcile pod", "name", req.NamespacedName)
-		}
 		log.Error(svcErr, "unable to reconcile service", "name", req.NamespacedName)
 		pod, err = nil, svcErr
-		return ctrl.Result{}, err
 	}
 	if err != nil {
-		log.Error(err, "unable to reconcile pod", "name", req.NamespacedName)
 		return ctrl.Result{}, err
 	}
 
@@ -525,13 +522,13 @@ var (
 
 func validateSpec(spec koolnav1alpha1.KoolnaSpec) error {
 	if !validURLPattern.MatchString(spec.Repo) && !validLegacyPattern.MatchString(spec.Repo) {
-		return fmt.Errorf("invalid repo format %q: use https://host/owner/repo or owner/repo", spec.Repo)
+		return fmt.Errorf("invalid repo format: use https://host/owner/repo or owner/repo")
 	}
 	if !validBranchPattern.MatchString(spec.Branch) {
 		return fmt.Errorf("invalid branch format %q", spec.Branch)
 	}
 	if spec.DotfilesRepo != "" && !validURLPattern.MatchString(spec.DotfilesRepo) && !validLegacyPattern.MatchString(spec.DotfilesRepo) {
-		return fmt.Errorf("invalid dotfilesRepo format %q: use https://host/owner/repo or owner/repo", spec.DotfilesRepo)
+		return fmt.Errorf("invalid dotfilesRepo format: use https://host/owner/repo or owner/repo")
 	}
 	switch spec.DotfilesMethod {
 	case "", podspec.DotfilesMethodNone:
