@@ -1,0 +1,50 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The lint strips only spaces and tabs. A trailing carriage return prevents duplicate detection with mixed line endings. Use `[[:space:]]+$` and add a mixed-line-ending regression test.",
+    "file": ".github/scripts/lint-changelog.sh:14",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The release test skips only one container. Replacing the accumulated list with the last skipped name would pass. Add two invalid containers and assert both names in the final summary.",
+    "file": "tests/shell/release_notes.bats:196",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Both new suites define identical `write_fixture` helpers. Move the helper into the shared `lib/common.bash` already loaded by both suites.",
+    "file": "tests/shell/release_notes.bats:13",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`teardown` deletes the temp tree while the shell is still inside it (`cd \"$TREE\"` at line 173), so the two release step tests print `shell-init: error retrieving current directory: getcwd` in the bats run; add `cd \"$BATS_TEST_TMPDIR\"` before `teardown_isolated_dirs`",
+    "file": "tests/shell/release_notes.bats:192",
+    "reason": "single-voice; the fix of R1 removes this teardown"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The guardrail for a stranded release still says \"Gap → PRD 00041\", but this PRD dropped the sweep and accepts the risk, so once the PRD is done the document names a tracker that does not cover the gap",
+    "file": "CLAUDE.md:37",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied checks omit the required extraction check of `release-notes.sh` across every image CHANGELOG.",
+    "file": ".github/scripts/release-notes.sh:4",
+    "reason": "single-voice; the check was run in this review and exits 0 for every image"
+  }
+]

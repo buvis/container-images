@@ -527,3 +527,13 @@
 {"id":"0c022d7f","kind":"ivan","task":"6","queued_at":1798244069,"prompt_bytes":5283}
 {"id":"0c022d7f","ended_at":1798244095,"elapsed_s":26,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798244205,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798244221,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"e073cc53","kind":"bob","task":"review-20261226011718","queued_at":1798244334,"prompt_bytes":13704}
+{"id":"6f733bac","kind":"carl","task":"review-20261226011718","queued_at":1798244334,"prompt_bytes":6651}
+{"id":"6f733bac","ended_at":1798244941,"elapsed_s":607,"outcome":"error","detail":"exit 1"}
+{"id":"b20b30a2","kind":"carl","task":"review-20261226011718","queued_at":1798244942,"detail":"retry of 6f733bac"}
+{"id":"b20b30a2","ended_at":1798244950,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e073cc53","ended_at":1798244951,"elapsed_s":617,"outcome":"ok","detail":null}
+{"id":"e073cc53","ended_at":1798245001,"elapsed_s":667,"outcome":"ok","detail":null}
+{"id":"b20b30a2","ended_at":1798245001,"elapsed_s":59,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798245015,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
