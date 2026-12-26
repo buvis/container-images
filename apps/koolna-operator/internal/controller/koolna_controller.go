@@ -165,13 +165,22 @@ func (r *KoolnaReconciler) Reconcile(ctx context.Context, req ctrl.Request) (res
 	}
 
 	pod, err = r.reconcilePod(ctx, &koolna, pvcName, cachePVCName)
-	if err != nil {
+	if err != nil && pod == nil {
 		log.Error(err, "unable to reconcile pod", "name", req.NamespacedName)
 		return ctrl.Result{}, err
 	}
 
-	if _, err = r.reconcileService(ctx, &koolna); err != nil {
-		log.Error(err, "unable to reconcile service", "name", req.NamespacedName)
+	// A refused replacement (err with a pod) must not stop the Service from converging.
+	if _, svcErr := r.reconcileService(ctx, &koolna); svcErr != nil {
+		if err != nil {
+			log.Error(err, "unable to reconcile pod", "name", req.NamespacedName)
+		}
+		log.Error(svcErr, "unable to reconcile service", "name", req.NamespacedName)
+		pod, err = nil, svcErr
+		return ctrl.Result{}, err
+	}
+	if err != nil {
+		log.Error(err, "unable to reconcile pod", "name", req.NamespacedName)
 		return ctrl.Result{}, err
 	}
 
@@ -198,8 +207,13 @@ func (r *KoolnaReconciler) updateStatus(ctx context.Context, koolna *koolnav1alp
 		ObservedGeneration: koolna.Generation,
 	}
 
+	koolna.Status.LastError = ""
 	if reconcileErr != nil {
 		koolna.Status.LastError = reconcileErr.Error()
+	}
+
+	// An error with a pod means the pod is kept, so its state is still reported.
+	if reconcileErr != nil && pod == nil {
 		koolna.Status.Phase = koolnav1alpha1.KoolnaPhaseFailed
 		koolna.Status.PodName = ""
 		koolna.Status.IP = ""
@@ -210,7 +224,6 @@ func (r *KoolnaReconciler) updateStatus(ctx context.Context, koolna *koolnav1alp
 		return r.Status().Update(ctx, koolna)
 	}
 
-	koolna.Status.LastError = ""
 	if koolna.Spec.Suspended {
 		koolna.Status.Phase = koolnav1alpha1.KoolnaPhaseSuspended
 		koolna.Status.PodName = ""
@@ -489,7 +502,12 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 
 	// A drifted pod is only deleted here; a later reconcile creates its replacement.
 	if current != nil {
-		return nil, r.deleteDriftedPod(ctx, current, pod)
+		// A pod returned with an error means the replacement was refused and this pod is kept.
+		refused, err := r.deleteDriftedPod(ctx, current, pod)
+		if refused {
+			return current, err
+		}
+		return nil, err
 	}
 
 	if err := r.Create(ctx, pod); err != nil {

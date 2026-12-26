@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"strings"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
@@ -71,19 +72,22 @@ func (r *KoolnaReconciler) adoptPod(ctx context.Context, koolna *koolnav1alpha1.
 
 // clearsAfterDelete reports whether a dry-run result still allows the create once the old pod is gone.
 func clearsAfterDelete(err error) bool {
-	// Quota and other refusals are both Forbidden, so only the message tells them apart.
-	return err == nil || apierrors.IsAlreadyExists(err) ||
-		(apierrors.IsForbidden(err) && strings.Contains(err.Error(), "exceeded quota"))
+	return err == nil || apierrors.IsAlreadyExists(err)
 }
 
 // deleteDriftedPod deletes pod only if the dry run of replacement succeeds or
-// fails in a way the delete itself clears.
-func (r *KoolnaReconciler) deleteDriftedPod(ctx context.Context, pod, replacement *corev1.Pod) error {
-	// Only a refusal that the delete clears (name taken, quota held by the old pod) may cost the running pod.
+// fails in a way the delete itself clears. refused reports that the dry run did
+// not clear, so pod is kept and err says why.
+func (r *KoolnaReconciler) deleteDriftedPod(ctx context.Context, pod, replacement *corev1.Pod) (refused bool, err error) {
+	// Only a refusal that the delete clears (name taken) may cost the running pod.
 	if err := r.Create(ctx, replacement.DeepCopy(), client.DryRunAll); !clearsAfterDelete(err) {
-		return err
+		// Quota and other refusals are both Forbidden, so only the message tells them apart.
+		if apierrors.IsForbidden(err) && strings.Contains(err.Error(), "exceeded quota") {
+			err = fmt.Errorf("%w; suspend and resume the Koolna to replace the pod", err)
+		}
+		return true, err
 	}
-	return client.IgnoreNotFound(r.Delete(ctx, pod, client.Preconditions{UID: &pod.UID}))
+	return false, client.IgnoreNotFound(r.Delete(ctx, pod, client.Preconditions{UID: &pod.UID}))
 }
 
 // podInputHash returns the hex SHA-256 of the spec fields that shape the pod.
