@@ -21,7 +21,7 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
 1. [x] Make the worktree from `origin/master` and close PRD 00045
    Base `c846a7ec`. Commit `76e7c7bd` moves the PRD to `prds/done/` and adds `autopilot/reports/00045-finalization.md`.
    The raw logs of 00045 stay on the local branch `feature/validate-ubuntu-runner`.
->>> 2. [ ] Let the loop run the 15 PRDs
+2. [x] Let the loop run the 15 PRDs
    Started 2026-12-24 22:38 CET with `autoclaude` in this worktree. The first run ended 2026-12-26 04:35 CET.
    The second run ended 2026-12-26 with 00033 and 00057 done. 13 of the 15 PRDs are in `prds/done/`.
    The third run does 00038, 00042 and 00060. It started 2026-12-26 in the Herdr space `backlog-batch`.
@@ -32,32 +32,32 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    If the loop stops before that, run `autoclaude` again in a herdr terminal in this worktree. Never start it in an agent session.
    If the loop reports `paused`, a person must decide. Read the newest file in `docs/dev/project-management/autopilot/reports/` first.
    Each loop of the account uses the same five-hour usage window. A younger loop can yield to an older loop.
-3. [ ] Optional: stop the loop after a group of dependent PRDs
+3. [x] Optional: stop the loop after a group of dependent PRDs
    Run `touch docs/dev/project-management/autopilot/pause-requested`.
    The loop stops at the next session boundary and keeps its state. A later `autoclaude` continues it.
    Use this to open one pull request for each group. Do steps 4 to 8 for each group, then start the loop again.
    Order from the backlog review: 00033 after 00032. 00034 after 00029. 00037 after 00032 and 00033. 00038 after 00034.
    00040 after 00030. 00041 after 00040. 00044 after 00030, 00040 and 00041.
-4a. [ ] Finish 00038 and 00042 from `prds/hold/`
+4a. [x] Finish 00038 and 00042 from `prds/hold/`
    Warden refused one command in each. Do this step only when the loop does not run.
    00042: the mode is fixed in `b2e3f1f2` and the PRD is in the backlog. The loop must review its commits before a merge.
    00038: the CRD validation is back in `9494ca99` with the generated CRD. The operator tests pass. The loop must review it.
    This step is done when the loop has moved both PRDs to `prds/done/`.
    Closed 2026-12-26: 00032 and 00034 are in `prds/done/`. Reasons: `audit-results/backlog-review-2026-12-25.md`, last section.
-4. [ ] Merge `origin/master` into the branch
+4. [x] Merge `origin/master` into the branch
    Do this only when the loop does not run. Run `git fetch origin`, then `git merge origin/master`.
    Renovate merges to `master` many times a day. A conflict is probable where a PRD and Renovate changed the same file.
    Do not rebase after the first push: a rebase then needs a force push.
-5. [ ] Check the commits of the branch for personal paths
+5. [x] Check the commits of the branch for personal paths
    Why: this repository is public. A push publishes each commit, also a path that a later commit removed.
    Do: run `git log --oneline -G"/Users/[A-Za-z]" origin/master..HEAD`.
    Check: no output. State 2026-12-25 01:10 CET: no output.
    If the command prints commits, do not push. Have an agent session remove the paths from those commits first.
    Such a rewrite needs no force push while the commits are not on `origin`.
    Corrected 2026-12-25: the old command searched the record files for the bare pattern. It found its own text in this plan.
-6. [ ] Push the branch
+6. [x] Push the branch
    Run `git push -u origin feature/backlog-batch`.
-7. [ ] Open the pull request
+>>> 7. [ ] Open the pull request
    Run `gh pr create --base master --web`. Expected result: the browser opens the pull request form.
 8. [ ] Check CI on the pull request
    Run `gh pr checks --watch`. Fix each failure with a commit in this branch, then push again.
