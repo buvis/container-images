@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
 import pytest
@@ -77,6 +77,33 @@ def _setup_symbols(db: SQLiteDatabase, provider: str, symbols: list[tuple[str, s
         for sym_type, sym in symbols
     ])
     db.commit()
+
+
+class RecordingSource(MockSource):
+    """MockSource that records every fetched symbol and raises for the failing ones."""
+
+    def __init__(self, symbols: list[str], failing: tuple[str, ...] = (), empty: tuple[str, ...] = ()) -> None:
+        infos = [SymbolInfo(symbol=s, provider_symbol=s, type="forex", name=s) for s in symbols]
+        history = {s: {"2024-01-15": float(n)} for n, s in enumerate(symbols, start=1) if s not in empty}
+        super().__init__("fcs", infos, history)
+        self._failing = failing
+        self.fetched: list[str] = []
+
+    def fetch_history(self, symbols, days, on_progress=None, on_rates=None, symbol_types=None):
+        self.fetched.extend(symbols)
+        if any(s in self._failing for s in symbols):
+            raise ConnectionError("API down")
+        return super().fetch_history(symbols, days, on_progress, on_rates, symbol_types)
+
+
+class Interrupted(BaseException):
+    """Stands for the process stopping in the middle of a run."""
+
+
+def _service_for(db: SQLiteDatabase, source: MockSource) -> BackfillService:
+    registry = SourceRegistry()
+    registry.register(source)
+    return BackfillService(db=db, registry=registry, auto_backfill_times=("16:30",))
 
 
 class TestBackfillService:
@@ -181,6 +208,14 @@ class TestBackfillService:
         results, failures = service.backfill("unknown", ["EURUSD"], length=5)
         assert results == {}
         assert failures == []
+
+    def test_provider_without_symbols_returns_empty_results_and_failures(self, temp_db: SQLiteDatabase) -> None:
+        _setup_symbols(temp_db, "cnb", [("forex", "EURCZK")])
+        source = RecordingSource(["EURUSD"])
+        service = _service_for(temp_db, source)
+
+        assert service.backfill("fcs", [], length=5) == ({}, [])
+        assert source.fetched == []
 
     def test_backfill_stores_rates_in_db(self, temp_db: SQLiteDatabase) -> None:
         _setup_symbols(temp_db, "fcs", [("forex", "EURUSD")])
@@ -301,6 +336,63 @@ class TestCheckpointResume:
 
         assert "fcs:EURUSD" in results
         assert "GBPUSD" in failures
+
+    def test_partial_failure_keeps_rewound_checkpoint_until_healthy_run(self, temp_db: SQLiteDatabase) -> None:
+        _setup_symbols(temp_db, "fcs", [("forex", "EURUSD"), ("forex", "GBPUSD")])
+        symbols = ["EURUSD", "GBPUSD"]
+        failing = _service_for(temp_db, RecordingSource(symbols, failing=("GBPUSD",)))
+
+        _, failures = failing.backfill("fcs", symbols, length=5)
+
+        assert failures == ["GBPUSD"]
+        assert temp_db.get_backfill_checkpoint("fcs") == {"last_symbol_idx": -1, "length": 5}
+        failing.mark_done("fcs")  # only the checkpoint can keep the provider due now
+        assert failing.needs_backfill("fcs") is True
+
+        healthy = RecordingSource(symbols)
+        _, failures = _service_for(temp_db, healthy).backfill("fcs", symbols, length=5)
+
+        assert failures == []
+        assert healthy.fetched == symbols
+        assert temp_db.get_backfill_checkpoint("fcs") is None
+
+    def test_full_run_after_failed_subset_fetches_all_symbols(self, temp_db: SQLiteDatabase) -> None:
+        symbols = ["EURUSD", "GBPUSD", "CHFUSD"]
+        _setup_symbols(temp_db, "fcs", [("forex", s) for s in symbols])
+        failing = RecordingSource(symbols, failing=("GBPUSD",))
+        _service_for(temp_db, failing).backfill("fcs", ["GBPUSD"], length=9)
+
+        assert temp_db.get_backfill_checkpoint("fcs") == {"last_symbol_idx": -1, "length": 9}
+
+        healthy = RecordingSource(symbols)
+        _service_for(temp_db, healthy).backfill("fcs", [], length=9)
+
+        assert sorted(healthy.fetched) == sorted(symbols)
+        assert temp_db.get_backfill_checkpoint("fcs") is None
+
+    @pytest.mark.parametrize("empty", [(), ("GBPUSD",)], ids=["later_success", "later_empty_history"])
+    def test_run_interrupted_after_failure_is_refetched_from_start(
+        self, temp_db: SQLiteDatabase, empty: tuple[str, ...]
+    ) -> None:
+        symbols = ["EURUSD", "GBPUSD", "CHFUSD"]
+        _setup_symbols(temp_db, "fcs", [("forex", s) for s in symbols])
+        failing = RecordingSource(symbols, failing=("EURUSD",), empty=empty)
+
+        def stop_before_third(update) -> None:
+            if "CHFUSD" in str(update):
+                raise Interrupted
+
+        with pytest.raises(Interrupted):
+            _service_for(temp_db, failing).backfill("fcs", symbols, length=5, on_progress=stop_before_third)
+
+        assert failing.fetched == ["EURUSD", "GBPUSD"]
+        assert temp_db.get_backfill_checkpoint("fcs") == {"last_symbol_idx": -1, "length": 5}
+
+        healthy = RecordingSource(symbols)
+        _service_for(temp_db, healthy).backfill("fcs", symbols, length=5)
+
+        assert healthy.fetched == symbols
+        assert temp_db.get_backfill_checkpoint("fcs") is None
 
     def test_needs_backfill_true_with_checkpoint(self, temp_db: SQLiteDatabase) -> None:
         """needs_backfill returns True when checkpoint exists."""

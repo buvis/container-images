@@ -17,6 +17,7 @@ limitations under the License.
 package controller
 
 import (
+	"net/url"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -25,11 +26,64 @@ import (
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
+	"github.com/buvis/koolna-operator/internal/markers"
+	"github.com/buvis/koolna-operator/internal/podspec"
 )
+
+// cleanupKoolna removes a Koolna and its child resources (envtest doesn't run GC).
+func cleanupKoolna(name, namespace string) {
+	GinkgoHelper()
+	meta := metav1.ObjectMeta{Name: name, Namespace: namespace}
+
+	err := k8sClient.Delete(ctx, &koolnav1alpha1.Koolna{ObjectMeta: meta})
+	Expect(client.IgnoreNotFound(err)).To(Succeed())
+	// Reconcile to process finalizer
+	reconciler := &KoolnaReconciler{
+		Client:              k8sClient,
+		Scheme:              k8sClient.Scheme(),
+		GitCloneImage:       testGitCloneImage,
+		SessionManagerImage: testSessionManagerImage,
+	}
+	_, err = reconciler.Reconcile(ctx, reconcile.Request{
+		NamespacedName: types.NamespacedName{Name: name, Namespace: namespace},
+	})
+	Expect(client.IgnoreNotFound(err)).To(Succeed())
+
+	for _, pvcSuffix := range ownedPVCSuffixes {
+		deletePVC(name+pvcSuffix, namespace)
+	}
+	for _, child := range []client.Object{&corev1.Pod{ObjectMeta: meta}, &corev1.Service{ObjectMeta: meta}} {
+		Expect(client.IgnoreNotFound(k8sClient.Delete(ctx, child))).To(Succeed(), "%T", child)
+	}
+}
+
+// expectInvalidField asserts that the API server rejected the object and named the field.
+func expectInvalidField(err error, field string) {
+	GinkgoHelper()
+	Expect(errors.IsInvalid(err)).To(BeTrue(), "want an Invalid error for %s, got: %v", field, err)
+	Expect(err.Error()).To(ContainSubstring(field + ": "))
+}
+
+// unstructuredKoolna is a valid Koolna with only the required spec fields.
+func unstructuredKoolna(name string) *unstructured.Unstructured {
+	return &unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": koolnav1alpha1.GroupVersion.String(),
+		"kind":       "Koolna",
+		"metadata":   map[string]any{"name": name, "namespace": "default"},
+		"spec": map[string]any{
+			"repo":    "https://github.com/owner/repo",
+			"branch":  "main",
+			"image":   "ghcr.io/buvis/koolna-base:latest",
+			"storage": "1Gi",
+		},
+	}}
+}
 
 var _ = Describe("Koolna Controller", func() {
 	const (
@@ -47,33 +101,6 @@ var _ = Describe("Koolna Controller", func() {
 			SessionManagerImage: testSessionManagerImage,
 		}
 	})
-
-	// Helper to clean up Koolna and its child resources
-	cleanupKoolna := func(name, namespace string) {
-		koolna := &koolnav1alpha1.Koolna{}
-		if err := k8sClient.Get(ctx, types.NamespacedName{Name: name, Namespace: namespace}, koolna); err == nil {
-			_ = k8sClient.Delete(ctx, koolna)
-			// Reconcile to process finalizer
-			_, _ = reconciler.Reconcile(ctx, reconcile.Request{
-				NamespacedName: types.NamespacedName{Name: name, Namespace: namespace},
-			})
-		}
-		// Clean up child resources (envtest doesn't run GC)
-		for _, pvcSuffix := range []string{"-workspace", "-cache"} {
-			pvc := &corev1.PersistentVolumeClaim{}
-			if err := k8sClient.Get(ctx, types.NamespacedName{Name: name + pvcSuffix, Namespace: namespace}, pvc); err == nil {
-				_ = k8sClient.Delete(ctx, pvc)
-			}
-		}
-		pod := &corev1.Pod{}
-		if err := k8sClient.Get(ctx, types.NamespacedName{Name: name, Namespace: namespace}, pod); err == nil {
-			_ = k8sClient.Delete(ctx, pod)
-		}
-		svc := &corev1.Service{}
-		if err := k8sClient.Get(ctx, types.NamespacedName{Name: name, Namespace: namespace}, svc); err == nil {
-			_ = k8sClient.Delete(ctx, svc)
-		}
-	}
 
 	Context("When creating Koolna", func() {
 		const resourceName = "test-create"
@@ -126,7 +153,7 @@ var _ = Describe("Koolna Controller", func() {
 			koolnaContainer := pod.Spec.Containers[0]
 			Expect(koolnaContainer.Name).To(Equal("koolna"))
 			Expect(koolnaContainer.Image).To(Equal("ghcr.io/buvis/koolna-base:latest"))
-			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec /cache/.koolna/bootstrap.sh"}))
+			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec " + markers.BootstrapScript}))
 			Expect(koolnaContainer.Ports).To(BeEmpty())
 			Expect(koolnaContainer.WorkingDir).To(Equal("/workspace"))
 			Expect(koolnaContainer.VolumeMounts).To(HaveLen(2))
@@ -565,6 +592,10 @@ var _ = Describe("Koolna Controller", func() {
 				Name:      resourceName + "-cache",
 				Namespace: "default",
 			}, cachePvc)).To(Succeed())
+
+			By("Checking neither PVC is marked for deletion")
+			Expect(pvc.DeletionTimestamp).To(BeNil())
+			Expect(cachePvc.DeletionTimestamp).To(BeNil())
 		})
 	})
 
@@ -681,43 +712,6 @@ var _ = Describe("Koolna Controller", func() {
 			Expect(pvc.Spec.StorageClassName).To(Equal(&sc))
 		})
 
-		It("should set cache PVC owner reference to Koolna CR", func() {
-			const resourceName = "test-cache-owner"
-			defer func() { cleanupKoolna(resourceName, "default") }()
-
-			koolna := &koolnav1alpha1.Koolna{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      resourceName,
-					Namespace: "default",
-				},
-				Spec: koolnav1alpha1.KoolnaSpec{
-					Repo:         "https://github.com/owner/repo",
-					Branch:       "main",
-					GitSecretRef: "git-creds",
-					Image:        "ghcr.io/buvis/koolna-base:latest",
-					Storage:      resource.MustParse("1Gi"),
-				},
-			}
-
-			By("Creating the Koolna resource")
-			Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
-
-			By("Reconciling to create resources")
-			_, err := reconciler.Reconcile(ctx, reconcile.Request{
-				NamespacedName: types.NamespacedName{Name: resourceName, Namespace: "default"},
-			})
-			Expect(err).NotTo(HaveOccurred())
-
-			By("Checking cache PVC has owner reference to Koolna CR")
-			pvc := &corev1.PersistentVolumeClaim{}
-			Expect(k8sClient.Get(ctx, types.NamespacedName{
-				Name:      resourceName + "-cache",
-				Namespace: "default",
-			}, pvc)).To(Succeed())
-			Expect(pvc.OwnerReferences).To(HaveLen(1))
-			Expect(pvc.OwnerReferences[0].Name).To(Equal(resourceName))
-		})
-
 		It("should set cachePVCName in status after reconcile", func() {
 			const resourceName = "test-cache-status"
 			defer func() { cleanupKoolna(resourceName, "default") }()
@@ -759,7 +753,7 @@ var _ = Describe("Koolna Controller", func() {
 			cleanupKoolna(resourceName, "default")
 		})
 
-		It("should fail reconciliation", func() {
+		It("should be rejected at admission", func() {
 			koolna := &koolnav1alpha1.Koolna{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      resourceName,
@@ -774,13 +768,7 @@ var _ = Describe("Koolna Controller", func() {
 				},
 			}
 
-			Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
-
-			_, err := reconciler.Reconcile(ctx, reconcile.Request{
-				NamespacedName: types.NamespacedName{Name: resourceName, Namespace: "default"},
-			})
-			Expect(err).To(HaveOccurred())
-			Expect(err.Error()).To(ContainSubstring("invalid repo"))
+			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.repo")
 		})
 	})
 
@@ -791,7 +779,7 @@ var _ = Describe("Koolna Controller", func() {
 			cleanupKoolna(resourceName, "default")
 		})
 
-		It("should fail reconciliation", func() {
+		It("should be rejected at admission", func() {
 			koolna := &koolnav1alpha1.Koolna{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      resourceName,
@@ -806,13 +794,7 @@ var _ = Describe("Koolna Controller", func() {
 				},
 			}
 
-			Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
-
-			_, err := reconciler.Reconcile(ctx, reconcile.Request{
-				NamespacedName: types.NamespacedName{Name: resourceName, Namespace: "default"},
-			})
-			Expect(err).To(HaveOccurred())
-			Expect(err.Error()).To(ContainSubstring("invalid branch"))
+			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.branch")
 		})
 	})
 
@@ -823,7 +805,7 @@ var _ = Describe("Koolna Controller", func() {
 			cleanupKoolna(resourceName, "default")
 		})
 
-		It("should fail reconciliation", func() {
+		It("should be rejected at admission", func() {
 			koolna := &koolnav1alpha1.Koolna{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      resourceName,
@@ -839,13 +821,178 @@ var _ = Describe("Koolna Controller", func() {
 				},
 			}
 
+			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.dotfilesRepo")
+		})
+	})
+
+	Context("When Koolna has an unknown dotfilesMethod", func() {
+		const resourceName = "test-invalid-method"
+
+		AfterEach(func() {
+			cleanupKoolna(resourceName, "default")
+		})
+
+		It("should be rejected at admission", func() {
+			koolna := &koolnav1alpha1.Koolna{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      resourceName,
+					Namespace: "default",
+				},
+				Spec: koolnav1alpha1.KoolnaSpec{
+					Repo:           "https://github.com/owner/repo",
+					Branch:         "main",
+					GitSecretRef:   "git-creds",
+					DotfilesMethod: "bogus",
+					Image:          "ghcr.io/buvis/koolna-base:latest",
+					Storage:        resource.MustParse("1Gi"),
+				},
+			}
+
+			expectInvalidField(k8sClient.Create(ctx, koolna), "spec.dotfilesMethod")
+		})
+	})
+
+	Context("When admission validates spec values", func() {
+		const resourceName = "test-admission"
+
+		AfterEach(func() {
+			cleanupKoolna(resourceName, "default")
+		})
+
+		DescribeTable("should reject a value that only resembles a valid one",
+			func(field string, mutate func(*koolnav1alpha1.KoolnaSpec)) {
+				koolna := newOwnershipKoolna(resourceName)
+				mutate(&koolna.Spec)
+				expectInvalidField(k8sClient.Create(ctx, koolna), field)
+			},
+			Entry("repo is empty", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "" }),
+			Entry("repo is an http URL", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "http://github.com/owner/repo" }),
+			Entry("repo URL has no path", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://github.com/" }),
+			Entry("legacy repo has a third segment", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo/extra" }),
+			Entry("legacy repo has a trailing command", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo;id" }),
+			Entry("repo URL has a prefix", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "x https://github.com/owner/repo" }),
+			Entry("legacy repo has a trailing substitution", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo$(id)" }),
+			Entry("legacy repo owner has a space", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner name/repo" }),
+			Entry("repo URL has a second line", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://github.com/owner/repo\nid" }),
+			Entry("repo URL has no host", "spec.repo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https:///owner/repo" }),
+			Entry("branch is empty", "spec.branch",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "" }),
+			Entry("branch has a leading space", "spec.branch",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = " main" }),
+			Entry("branch has a trailing substitution", "spec.branch",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main$(id)" }),
+			Entry("branch has backticks", "spec.branch",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main`id`" }),
+			Entry("branch has a pipe", "spec.branch",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main|id" }),
+			Entry("branch has an inner space", "spec.branch",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main dev" }),
+			Entry("branch has a second line", "spec.branch",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "main\nid" }),
+			Entry("dotfilesRepo has one segment", "spec.dotfilesRepo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "dotfiles" }),
+			Entry("dotfilesRepo has a third segment", "spec.dotfilesRepo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "owner/dotfiles/extra" }),
+			Entry("dotfilesRepo is an http URL", "spec.dotfilesRepo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "http://github.com/owner/dotfiles" }),
+			Entry("dotfilesRepo URL has a prefix", "spec.dotfilesRepo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "x https://github.com/owner/dotfiles" }),
+			Entry("dotfilesRepo URL has no path", "spec.dotfilesRepo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "https://github.com/" }),
+			Entry("dotfilesRepo has a trailing substitution", "spec.dotfilesRepo",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "owner/dotfiles$(id)" }),
+			Entry("dotfilesMethod has another case", "spec.dotfilesMethod",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "Clone" }),
+			Entry("dotfilesMethod is a prefix of a method", "spec.dotfilesMethod",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "bare" }),
+			Entry("dotfilesMethod has a trailing command", "spec.dotfilesMethod",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "clone;id" }),
+			Entry("dotfilesMethod starts with a method", "spec.dotfilesMethod",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "clonefoo" }),
+		)
+
+		DescribeTable("should store a valid value unchanged",
+			func(mutate func(*koolnav1alpha1.KoolnaSpec)) {
+				koolna := newOwnershipKoolna(resourceName)
+				mutate(&koolna.Spec)
+				want := koolna.Spec.DeepCopy()
+				Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
+
+				stored := &koolnav1alpha1.Koolna{}
+				Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(koolna), stored)).To(Succeed())
+				Expect(stored.Spec.Repo).To(Equal(want.Repo))
+				Expect(stored.Spec.Branch).To(Equal(want.Branch))
+				Expect(stored.Spec.DotfilesRepo).To(Equal(want.DotfilesRepo))
+				Expect(stored.Spec.DotfilesMethod).To(Equal(want.DotfilesMethod))
+			},
+			Entry("legacy repo", func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "owner/repo" }),
+			Entry("legacy repo with punctuation", func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "my-org/my_repo.io" }),
+			Entry("repo URL with nested groups",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://gitlab.com/group/sub/project.git" }),
+			Entry("repo URL with a port, capitals and digits",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "https://git.example.com:8443/Team1/repo2" }),
+			Entry("legacy repo with capitals and digits",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Repo = "Owner1/Repo2" }),
+			Entry("branch with slashes and punctuation",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "feature/my_fix-1.2" }),
+			Entry("branch master", func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "master" }),
+			Entry("branch with capitals and digits", func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "JIRA-123" }),
+			Entry("branch with two slashes", func(s *koolnav1alpha1.KoolnaSpec) { s.Branch = "release/v1/rc" }),
+			Entry("legacy dotfilesRepo", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "owner/dotfiles" }),
+			Entry("legacy dotfilesRepo with punctuation",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "my-org/dot_files.git" }),
+			Entry("dotfilesRepo URL with nested groups",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "https://gitlab.com/group/sub/dotfiles" }),
+			Entry("dotfilesRepo URL",
+				func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesRepo = "https://github.com/owner/dotfiles" }),
+			Entry("method none", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "none" }),
+			Entry("method bare-git", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "bare-git" }),
+			Entry("method clone", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "clone" }),
+			Entry("method command", func(s *koolnav1alpha1.KoolnaSpec) { s.DotfilesMethod = "command" }),
+		)
+
+		// The Go type drops empty strings (omitempty), so an explicit "" needs an
+		// unstructured object.
+		DescribeTable("should reject an explicit empty optional field",
+			func(field string) {
+				koolna := unstructuredKoolna(resourceName)
+				Expect(unstructured.SetNestedField(koolna.Object, "", "spec", field)).To(Succeed())
+				expectInvalidField(k8sClient.Create(ctx, koolna), "spec."+field)
+			},
+			Entry("dotfilesRepo", "dotfilesRepo"),
+			Entry("dotfilesMethod", "dotfilesMethod"),
+		)
+
+		DescribeTable("should reject an omitted required field",
+			func(field string) {
+				koolna := unstructuredKoolna(resourceName)
+				unstructured.RemoveNestedField(koolna.Object, "spec", field)
+				expectInvalidField(k8sClient.Create(ctx, koolna), "spec."+field)
+			},
+			Entry("repo", "repo"),
+			Entry("branch", "branch"),
+		)
+
+		It("should accept omitted optional fields and leave them unset", func() {
+			koolna := unstructuredKoolna(resourceName)
 			Expect(k8sClient.Create(ctx, koolna)).To(Succeed())
 
-			_, err := reconciler.Reconcile(ctx, reconcile.Request{
-				NamespacedName: types.NamespacedName{Name: resourceName, Namespace: "default"},
-			})
-			Expect(err).To(HaveOccurred())
-			Expect(err.Error()).To(ContainSubstring("invalid dotfilesRepo"))
+			spec, found, err := unstructured.NestedMap(koolna.Object, "spec")
+			Expect(err).NotTo(HaveOccurred())
+			Expect(found).To(BeTrue())
+			Expect(spec).To(HaveKeyWithValue("repo", "https://github.com/owner/repo"))
+			Expect(spec).NotTo(HaveKey("dotfilesRepo"))
+			Expect(spec).NotTo(HaveKey("dotfilesMethod"))
 		})
 	})
 
@@ -861,7 +1008,7 @@ var _ = Describe("Koolna Controller", func() {
 					Storage:      resource.MustParse("1Gi"),
 				},
 			}
-			c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+			c := podspec.BuildGitCloneInitContainer(koolna, testGitCloneImage)
 			Expect(c.Image).To(HavePrefix("ghcr.io/buvis/koolna-git-clone"))
 			Expect(c.Command).To(BeEmpty())
 			Expect(c.Args).To(BeEmpty())
@@ -878,7 +1025,7 @@ var _ = Describe("Koolna Controller", func() {
 					Storage:      resource.MustParse("1Gi"),
 				},
 			}
-			c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+			c := podspec.BuildGitCloneInitContainer(koolna, testGitCloneImage)
 			names := make([]string, len(c.Env))
 			for i, e := range c.Env {
 				names[i] = e.Name
@@ -899,7 +1046,7 @@ var _ = Describe("Koolna Controller", func() {
 					Storage: resource.MustParse("1Gi"),
 				},
 			}
-			c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+			c := podspec.BuildGitCloneInitContainer(koolna, testGitCloneImage)
 			for _, e := range c.Env {
 				Expect(e.Name).NotTo(Equal("GIT_USERNAME"))
 				Expect(e.Name).NotTo(Equal("GIT_TOKEN"))
@@ -916,20 +1063,20 @@ var _ = Describe("Koolna Controller", func() {
 					Storage: resource.MustParse("1Gi"),
 				},
 			}
-			c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+			c := podspec.BuildGitCloneInitContainer(koolna, testGitCloneImage)
 			mounts := make(map[string]string, len(c.VolumeMounts))
 			for _, m := range c.VolumeMounts {
 				mounts[m.Name] = m.MountPath
 			}
-			Expect(mounts[workspaceVolumeName]).To(Equal("/workspace"))
-			Expect(mounts[cacheVolumeName]).To(Equal("/cache"))
+			Expect(mounts[podspec.WorkspaceVolumeName]).To(Equal("/workspace"))
+			Expect(mounts[podspec.CacheVolumeName]).To(Equal("/cache"))
 		})
 	})
 
 	Context("When building dotfiles env vars", func() {
 		It("should not include git secret env vars (now in buildGitCredentialEnvVars)", func() {
-			cfg := dotfilesConfig{Repo: "https://github.com/owner/dotfiles"}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{Repo: "https://github.com/owner/dotfiles"}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			Expect(envVars).NotTo(BeEmpty())
 			names := make([]string, len(envVars))
 			for i, e := range envVars {
@@ -942,14 +1089,14 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should return nil when repo is empty", func() {
-			cfg := dotfilesConfig{}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			Expect(envVars).To(BeNil())
 		})
 
 		It("should default method to clone", func() {
-			cfg := dotfilesConfig{Repo: "https://github.com/owner/dotfiles"}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{Repo: "https://github.com/owner/dotfiles"}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			var method string
 			for _, e := range envVars {
 				if e.Name == "DOTFILES_METHOD" {
@@ -960,8 +1107,8 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should include DOTFILES_BARE_DIR when set", func() {
-			cfg := dotfilesConfig{Repo: "https://github.com/owner/dotfiles", Method: "bare-git", BareDir: ".buvis"}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{Repo: "https://github.com/owner/dotfiles", Method: "bare-git", BareDir: ".buvis"}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			names := make([]string, len(envVars))
 			for i, e := range envVars {
 				names[i] = e.Name
@@ -970,14 +1117,14 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should return nil when method is none", func() {
-			cfg := dotfilesConfig{Method: "none", Repo: "https://github.com/owner/dotfiles"}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{Method: "none", Repo: "https://github.com/owner/dotfiles"}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			Expect(envVars).To(BeNil())
 		})
 
 		It("should support command method without repo", func() {
-			cfg := dotfilesConfig{Method: "command", Command: "curl -Ls https://example.com | bash"}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{Method: "command", Command: "curl -Ls https://example.com | bash"}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			Expect(envVars).NotTo(BeEmpty())
 			names := make([]string, len(envVars))
 			for i, e := range envVars {
@@ -989,8 +1136,8 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should support command method", func() {
-			cfg := dotfilesConfig{Method: "command", Command: "curl -Ls https://example.com | bash"}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{Method: "command", Command: "curl -Ls https://example.com | bash"}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			names := make([]string, len(envVars))
 			for i, e := range envVars {
 				names[i] = e.Name
@@ -1001,8 +1148,8 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should not set DOTFILES_BARE_DIR for clone method", func() {
-			cfg := dotfilesConfig{Repo: "https://github.com/owner/dotfiles", Method: "clone", BareDir: ".stale"}
-			envVars := buildDotfilesEnvVars(cfg)
+			cfg := podspec.DotfilesConfig{Repo: "https://github.com/owner/dotfiles", Method: "clone", BareDir: ".stale"}
+			envVars := podspec.BuildDotfilesEnvVars(cfg)
 			names := make([]string, len(envVars))
 			for i, e := range envVars {
 				names[i] = e.Name
@@ -1013,12 +1160,12 @@ var _ = Describe("Koolna Controller", func() {
 
 	Context("When resolving repo URLs", func() {
 		It("should pass through full HTTPS URLs", func() {
-			Expect(resolveRepoURL("https://github.com/owner/repo")).To(Equal("https://github.com/owner/repo"))
-			Expect(resolveRepoURL("https://gitlab.com/group/project")).To(Equal("https://gitlab.com/group/project"))
+			Expect(podspec.ResolveRepoURL("https://github.com/owner/repo")).To(Equal("https://github.com/owner/repo"))
+			Expect(podspec.ResolveRepoURL("https://gitlab.com/group/project")).To(Equal("https://gitlab.com/group/project"))
 		})
 
 		It("should prepend https://github.com/ for legacy format", func() {
-			Expect(resolveRepoURL("owner/repo")).To(Equal("https://github.com/owner/repo"))
+			Expect(podspec.ResolveRepoURL("owner/repo")).To(Equal("https://github.com/owner/repo"))
 		})
 	})
 
@@ -1172,7 +1319,7 @@ var _ = Describe("Koolna Controller", func() {
 			Expect(koolnaContainer.VolumeMounts[0].MountPath).To(Equal("/workspace"))
 			Expect(koolnaContainer.SecurityContext).NotTo(BeNil())
 			Expect(*koolnaContainer.SecurityContext.RunAsUser).To(Equal(int64(1000)))
-			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec /cache/.koolna/bootstrap.sh"}))
+			Expect(koolnaContainer.Command).To(Equal([]string{"sh", "-c", "exec " + markers.BootstrapScript}))
 		})
 	})
 
@@ -1185,6 +1332,64 @@ var _ = Describe("Koolna Controller", func() {
 				Storage: resource.MustParse("1Gi"),
 			}
 			Expect(validateSpec(spec)).To(Succeed())
+		})
+
+		It("should reject invalid branch format", func() {
+			for _, branch := range []string{"main; rm -rf /", "feature/$(id)"} {
+				spec := koolnav1alpha1.KoolnaSpec{
+					Repo:    "https://github.com/owner/repo",
+					Branch:  branch,
+					Image:   "ghcr.io/buvis/koolna-base:latest",
+					Storage: resource.MustParse("1Gi"),
+				}
+				Expect(validateSpec(spec)).To(MatchError(ContainSubstring("invalid branch")), branch)
+			}
+		})
+
+		It("should reject invalid dotfilesRepo format", func() {
+			for _, repo := range []string{"not a valid repo", "owner/dotfiles/extra"} {
+				spec := koolnav1alpha1.KoolnaSpec{
+					Repo:         "https://github.com/owner/repo",
+					Branch:       "main",
+					DotfilesRepo: repo,
+					Image:        "ghcr.io/buvis/koolna-base:latest",
+					Storage:      resource.MustParse("1Gi"),
+				}
+				Expect(validateSpec(spec)).To(MatchError(ContainSubstring("invalid dotfilesRepo")), repo)
+			}
+		})
+
+		It("should not echo the login of a rejected repo or dotfilesRepo", func() {
+			logins := []struct{ user, password, suffix string }{
+				{user: "alice", password: "s3cretAlpha"},
+				{user: "bob", password: "p@ss w0rd/Beta"},
+				// a value that does not parse as a URL still holds the login
+				{user: "carol", password: "s3cretGamma", suffix: "%zz"},
+			}
+			for _, login := range logins {
+				userinfo := url.UserPassword(login.user, login.password)
+				rejected := (&url.URL{Scheme: "http", User: userinfo, Host: "git.example.com", Path: "/owner/repo"}).String() + login.suffix
+				valid := koolnav1alpha1.KoolnaSpec{
+					Repo:    "https://github.com/owner/repo",
+					Branch:  "main",
+					Image:   "ghcr.io/buvis/koolna-base:latest",
+					Storage: resource.MustParse("1Gi"),
+				}
+				badRepo, badDotfiles := valid, valid
+				badRepo.Repo = rejected
+				badDotfiles.DotfilesRepo = rejected
+
+				for prefix, spec := range map[string]koolnav1alpha1.KoolnaSpec{
+					"invalid repo format":         badRepo,
+					"invalid dotfilesRepo format": badDotfiles,
+				} {
+					err := validateSpec(spec)
+					Expect(err).To(MatchError(HavePrefix(prefix)), login.user)
+					Expect(err.Error()).NotTo(ContainSubstring(login.password), prefix)
+					Expect(err.Error()).NotTo(ContainSubstring(userinfo.String()), prefix)
+					Expect(err.Error()).NotTo(ContainSubstring(login.user), prefix)
+				}
+			}
 		})
 	})
 
@@ -1392,13 +1597,13 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should mount PVC at /workspace with subpath in main container", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-workspace", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-workspace", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			koolnaC := pod.Spec.Containers[0]
 			var wsMount *corev1.VolumeMount
 			for i := range koolnaC.VolumeMounts {
-				if koolnaC.VolumeMounts[i].Name == workspaceVolumeName {
+				if koolnaC.VolumeMounts[i].Name == podspec.WorkspaceVolumeName {
 					wsMount = &koolnaC.VolumeMounts[i]
 					break
 				}
@@ -1409,13 +1614,13 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should mount PVC at /workspace with subpath in sidecar", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-workspace", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-workspace", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			sidecar := pod.Spec.Containers[1]
 			var wsMount *corev1.VolumeMount
 			for i := range sidecar.VolumeMounts {
-				if sidecar.VolumeMounts[i].Name == workspaceVolumeName {
+				if sidecar.VolumeMounts[i].Name == podspec.WorkspaceVolumeName {
 					wsMount = &sidecar.VolumeMounts[i]
 					break
 				}
@@ -1426,11 +1631,11 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should mount PVC at /workspace with subpath in init container", func() {
-			c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+			c := podspec.BuildGitCloneInitContainer(koolna, testGitCloneImage)
 
 			var wsMount *corev1.VolumeMount
 			for i := range c.VolumeMounts {
-				if c.VolumeMounts[i].Name == workspaceVolumeName {
+				if c.VolumeMounts[i].Name == podspec.WorkspaceVolumeName {
 					wsMount = &c.VolumeMounts[i]
 					break
 				}
@@ -1441,12 +1646,12 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should include cache PVC volume in pod spec", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-cache", "vol-test-cache-pvc", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-cache", "vol-test-cache-pvc", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			var cacheVol *corev1.Volume
 			for i := range pod.Spec.Volumes {
-				if pod.Spec.Volumes[i].Name == cacheVolumeName {
+				if pod.Spec.Volumes[i].Name == podspec.CacheVolumeName {
 					cacheVol = &pod.Spec.Volumes[i]
 					break
 				}
@@ -1457,13 +1662,13 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should mount cache volume at /cache in main container", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-cache", "vol-test-cache-pvc", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-cache", "vol-test-cache-pvc", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			koolnaC := pod.Spec.Containers[0]
 			var cacheMount *corev1.VolumeMount
 			for i := range koolnaC.VolumeMounts {
-				if koolnaC.VolumeMounts[i].Name == cacheVolumeName {
+				if koolnaC.VolumeMounts[i].Name == podspec.CacheVolumeName {
 					cacheMount = &koolnaC.VolumeMounts[i]
 					break
 				}
@@ -1473,13 +1678,13 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should mount cache volume at /cache in sidecar", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-cache", "vol-test-cache-pvc", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-cache", "vol-test-cache-pvc", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			sidecar := pod.Spec.Containers[1]
 			var cacheMount *corev1.VolumeMount
 			for i := range sidecar.VolumeMounts {
-				if sidecar.VolumeMounts[i].Name == cacheVolumeName {
+				if sidecar.VolumeMounts[i].Name == podspec.CacheVolumeName {
 					cacheMount = &sidecar.VolumeMounts[i]
 					break
 				}
@@ -1489,11 +1694,11 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should mount cache volume in init container for .koolna config", func() {
-			c := buildGitCloneInitContainer(koolna, testGitCloneImage)
+			c := podspec.BuildGitCloneInitContainer(koolna, testGitCloneImage)
 
 			var cacheMount *corev1.VolumeMount
 			for i, vm := range c.VolumeMounts {
-				if vm.Name == cacheVolumeName {
+				if vm.Name == podspec.CacheVolumeName {
 					cacheMount = &c.VolumeMounts[i]
 				}
 			}
@@ -1503,8 +1708,8 @@ var _ = Describe("Koolna Controller", func() {
 
 		It("should pass git credential env vars to sidecar when gitSecretRef set", func() {
 			koolna.Spec.GitSecretRef = "git-creds"
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-creds", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-creds", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			sidecar := pod.Spec.Containers[1]
 			envNames := map[string]bool{}
@@ -1519,8 +1724,8 @@ var _ = Describe("Koolna Controller", func() {
 
 		It("should not pass git credential env vars to sidecar when gitSecretRef empty", func() {
 			koolna.Spec.GitSecretRef = ""
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-no-creds", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-no-creds", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			sidecar := pod.Spec.Containers[1]
 			for _, e := range sidecar.Env {
@@ -1530,8 +1735,8 @@ var _ = Describe("Koolna Controller", func() {
 		})
 
 		It("should pass REPO_URL to sidecar", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-repo-url", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-repo-url", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			sidecar := pod.Spec.Containers[1]
 			var repoURL string
@@ -1544,9 +1749,9 @@ var _ = Describe("Koolna Controller", func() {
 			Expect(repoURL).To(Equal("https://github.com/owner/repo"))
 		})
 
-		It("should set GIT_CONFIG_GLOBAL on main container pointing to /cache/.koolna/.gitconfig", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-gitconfig", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+		It("should set GIT_CONFIG_GLOBAL on main container pointing to the koolna gitconfig", func() {
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-gitconfig", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			koolnaC := pod.Spec.Containers[0]
 			var gitConfigGlobal string
@@ -1556,12 +1761,12 @@ var _ = Describe("Koolna Controller", func() {
 					break
 				}
 			}
-			Expect(gitConfigGlobal).To(Equal("/cache/.koolna/.gitconfig"))
+			Expect(gitConfigGlobal).To(Equal(markers.GitConfig))
 		})
 
 		It("should not include proxy env vars on containers", func() {
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-no-proxy", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-no-proxy", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			for _, c := range pod.Spec.Containers {
 				for _, e := range c.Env {
@@ -1573,8 +1778,8 @@ var _ = Describe("Koolna Controller", func() {
 
 		It("should add EnvFrom with SecretRef on both containers when envSecretRef is set", func() {
 			koolna.Spec.EnvSecretRef = testEnvSecretRef
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-envfrom", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-envfrom", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			for _, c := range pod.Spec.Containers {
 				var found bool
@@ -1591,8 +1796,8 @@ var _ = Describe("Koolna Controller", func() {
 
 		It("should not add env secret EnvFrom when envSecretRef is empty", func() {
 			koolna.Spec.EnvSecretRef = ""
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-no-envfrom", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-no-envfrom", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			for _, c := range pod.Spec.Containers {
 				for _, ef := range c.EnvFrom {
@@ -1605,8 +1810,8 @@ var _ = Describe("Koolna Controller", func() {
 
 		It("should include koolna-env-defaults in envFrom before per-workspace secret", func() {
 			koolna.Spec.EnvSecretRef = testEnvSecretRef
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-env-defaults", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-env-defaults", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			for _, c := range pod.Spec.Containers {
 				Expect(len(c.EnvFrom)).To(BeNumerically(">=", 2), "container %s should have at least 2 envFrom entries", c.Name)
@@ -1620,8 +1825,8 @@ var _ = Describe("Koolna Controller", func() {
 
 		It("should include koolna-env-defaults even without per-workspace secret", func() {
 			koolna.Spec.EnvSecretRef = ""
-			dotfiles := dotfilesConfigFromSpec(koolna.Spec)
-			pod := buildPodSpec(koolna, "vol-test-env-defaults-only", "vol-test-cache", dotfiles, podImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+			dotfiles := podspec.DotfilesConfigFromSpec(koolna.Spec)
+			pod := podspec.BuildPodSpec(koolna, "vol-test-env-defaults-only", "vol-test-cache", dotfiles, podspec.PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
 
 			for _, c := range pod.Spec.Containers {
 				Expect(c.EnvFrom).To(HaveLen(1), "container %s should have 1 envFrom entry", c.Name)

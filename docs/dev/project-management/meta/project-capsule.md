@@ -56,6 +56,58 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 
 ## Active Work
 
+### Batch 202612262017 (autopilot, started 2026-12-26)
+
+Same branch. Third loop run: 00038, 00042, 00060. The code of 00038 and 00042 is already committed; the run closes what is left and reviews it.
+
+- [x] 00038-operator-controller-split-and-crd-validation-v1 (1 cycle; 1 deferral: `make lint` not run, close on CI job `koolna-operator-go`)
+- [x] 00042-supply-chain-security-hardening-v1 (1 cycle; 3 deferrals: hadolint/shellcheck on rompr and tqm not confirmed, image builds and goss run first in CI)
+- [x] 00060-koolna-report-a-refused-edit-without-losing-the-pod-v1 (2 cycles; 1 deferral: no frontend test for the new error display, not checked in a browser; backlog drained 2026-12-26)
+
+Observations: warden refused `make lint` in the sandbox. The operator test gate of 00038 was `python3 docs/dev/tmp/operator_gate.py`.
+
+### Batch 202612261011 (autopilot, started 2026-12-26)
+
+Same branch. Second loop run: 00033 (tolerant probe, user decision 2026-12-25), then 00057. 00032 and 00034 are closed in `prds/done/`; 00038 and 00042 stay in hold for the user (plan step 4a).
+
+- [x] 00033-koolna-sidecar-self-healing-v1 (1 cycle; 1 deferral: `validate_version.bats` failures, owned by held 00042; stub 00058 minted in hold for the same item)
+- [x] 00057-operator-keep-pod-when-replacement-is-refused-v1 (1 cycle; backlog drained 2026-12-26)
+
+Observations: held stub 00058 repeats the 00042 mode-644 item; close it when 00042 lands. Carl (Gemini) failed twice in the 00033 review (model not available).
+
+### Batch 202612242238 (autopilot, 2026-12-24 to 2026-12-26, closed)
+
+Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer dep commits). 00045 is done (runner validation inconclusive).
+
+- [x] 00029-operator-retain-pvc-data-loss-v1 (2 cycles)
+- [x] 00030-ci-fail-closed-test-gate-v1 (1 cycle; gate behavior is confirmed only by the next real CI run, note it in the PR)
+- [x] 00032-koolna-bootstrap-silent-failure-resilience-v1 (closed 2026-12-26; stubs 00046-00048 closed)
+- [x] 00033-koolna-sidecar-self-healing-v1 (second run, 1 cycle; stub 00059 in hold)
+- [x] 00034-operator-converging-reconcile-v1 (closed 2026-12-26; its open finding became 00057, corrected by 00060)
+- [x] 00035-webui-exec-surface-hardening-v1 (2 cycles; 3 deferrals in the batch deferred JSON, stub 00052 in hold)
+- [x] 00036-exchanger-backfill-timezone-and-backups-v1 (2 cycles; 3 deferrals; stubs 00053-00054 in hold)
+- [x] 00037-koolna-marker-contract-single-source-v1 (2 cycles; 2 deferrals, one HIGH test hardcodes bootstrap.sh; stub 00055 in hold)
+- [ ] 00038-operator-controller-split-and-crd-validation-v1 (backlog; all code committed, the last part in 9494ca99; needs its review)
+- [x] 00039-webui-operator-type-drift-elimination-v1 (1 cycle; 1 deferral: CLAUDE.md webui guardrail still describes the deleted `k8s/types.go`)
+- [x] 00040-ci-reusable-build-workflow-v1 (1 cycle; the release push path first runs on the merge to `master`, note it in the PR)
+- [x] 00041-release-automation-stranded-releases-and-guards-v1 (2 cycles; empty-notes guard and CHANGELOG lint only; the guard first runs in the next release, note it in the PR)
+- [ ] 00042-supply-chain-security-hardening-v1 (backlog; all code committed, mode fixed in b2e3f1f2; needs its review)
+- [x] 00043-repo-hygiene-and-topology-docs-v1 (1 cycle; stub 00056 minted in hold)
+- [x] 00044-packaging-hygiene-and-reproducibility-v1 (1 cycle; hadolint refused by warden, not run; the 13 `validate_version.bats` failures belong to held 00042)
+- [x] 00049-operator-pod-hash-spec-only-and-adoption-v1 (1 cycle; batch drained 2026-12-26, held PRDs above stay in `prds/hold/`)
+
+Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests. The full gate for 00037 was `python3 docs/dev/tmp/koolna_gate.py`.
+
+## Related context
+
+- Repo hits for 00034 are only the PRD's own backlog copy in the main checkout; nothing else related surfaced. Portfolio not queried on 2026-12-25.
+- `prds/backlog/00033-koolna-sidecar-self-healing-v1.md:123` - 0.0159 (repo copy in main checkout); other hits are 00038's own PRD. Portfolio not queried.
+- `reviews/00032-koolna-bootstrap-silent-failure-resilience-v1-review-01.md:52` - 0.0161 (Blake's finding R14: the sidecar resolves TARGET_PID once and never recovers; 00033 fixes it). The portfolio query gave the same hits.
+- Topic (2026-12-26, third run): "backlog batch Split koolna_controller.go and move validation to CRD markers". Repo hits are only 00038 and 00037 backlog copies in the main checkout. Portfolio not queried. Staleness (portfolio): code stale=166 dead=690, prd stale=13 dead=567.
+- Topic (2026-12-26): "backlog batch Koolna sidecar self-healing on main-container restart". Staleness (portfolio): code stale=196 dead=690, prd stale=13 dead=681.
+
+## Earlier Work
+
 ### Evolution assessment 2026-07-09 → PRD batch 00029-00044 (backlog, not yet started)
 
 Status 2026-12-11: 00031 (Renovate unjam) shipped as PR #540 and sits in `prds/done/`. The other 15 (00029-00030, 00032-00044) are in `prds/backlog/`; the 2026-12-10 backlog review gives GO with 0 Blocking (`audit-results/backlog-review-2026-12-10.md`). Working docs now live in tracked `docs/dev/project-management/` (PR #692).
@@ -116,7 +168,12 @@ Post-PRD landings since 2026-04-28 (not in any open batch):
 - click-based CLIs without `@click.version_option` reject `--version`; goss should use `--help`.
 - mise pipx backend's `extras = "all"` syntax is the inline-table form.
 
-## GitHub State (refreshed 2026-07-09)
+## GitHub State (refreshed 2026-12-26)
+
+- Open: issue #424; PRs #782/#781 (Dependabot), #582 (ubuntu 26 runner, unmerged), #580 (TS 7, held on purpose).
+- Test, Release and CodeQL on master green 2026-12-26; last Release failure 2026-12-20 (koolna-dev build); latest release koolna-session-manager/v0.5.0.
+
+## GitHub State (2026-07-09, historical)
 
 - **1 open issue**: #424 (bake runtime tools to cut 13 min bootstrap) — partially addressed via PRD 00020.
 - **10 open Renovate PRs**, several RED: #536 lock-file, #532 xterm v6 (BLOCKED, see memory), #526/#512/#507 koolna-dev mise, #525 kubernetes v36, #520 eslint v10, #516/#502 all-non-major, #508 pnpm v11. Test job red on koolna-node/rust/dev builds — root-caused (see below), fixed by PRD 00031.

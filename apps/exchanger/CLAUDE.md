@@ -62,6 +62,7 @@ curl -X POST "http://localhost:8000/api/restore?timestamp=20250122_163000"
 ## Env vars
 
 - `PROVIDER_FCS_API_KEY` - FCSAPI key (optional)
+- `EXCHANGER_API_TOKEN` - bearer token required on `POST /api/backfill`, `/api/restore` and `/api/backup` (optional; unset or empty means no check)
 - `DB_PATH` - SQLite path (default: `/data/exchanger.db`)
 - `BACKUP_DIR` - backup directory (default: `backups/` next to DB file)
 - `SYMBOLS` - format: `provider:symbol,...` (e.g. `fcs:BTCEUR,cnb:USDCZK`)

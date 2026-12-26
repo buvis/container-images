@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
-import { createKoolna, type CreateKoolnaRequest, type DotfilesMethod, type EnvVar, getDefaults, getEnvDefaults, listBranches } from '../api/koolna'
+import { createBranchLoader, REPO_PATTERN } from '../api/branchLoader'
+import { createKoolna, type CreateKoolnaRequest, type DotfilesMethod, type EnvVar, getDefaults, getEnvDefaults } from '../api/koolna'
 import { EnvVarEditor } from './EnvVarEditor'
 
 const IMAGE_OPTIONS = [
@@ -10,7 +11,6 @@ const IMAGE_OPTIONS = [
 ] as const
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]*[a-z0-9]$/
-const REPO_PATTERN = /^https:\/\/[^/]+\/.+$/
 const DOTFILES_METHODS: DotfilesMethod[] = ['none', 'bare-git', 'clone', 'command']
 
 type FormState = {
@@ -138,16 +138,10 @@ export function KoolnaCreate({ onCreated, onCancel }: KoolnaCreateProps) {
     }).catch(() => {})
   }, [])
 
+  const [loadBranches] = useState(() => createBranchLoader(setBranches))
   const fetchBranches = useCallback(() => {
-    const repo = formState.repo.trim()
-    if (!REPO_PATTERN.test(repo)) return
-    const secret = formState.gitToken.trim()
-      ? `${formState.name}-git`
-      : undefined
-    listBranches(repo, secret)
-      .then((result) => setBranches(result))
-      .catch(() => setBranches([]))
-  }, [formState.repo, formState.gitToken, formState.name])
+    loadBranches(formState.repo, formState.gitToken)
+  }, [loadBranches, formState.repo, formState.gitToken])
 
   const revalidate = (field: ValidatableField, state: FormState) => {
     setFieldErrors((prev) => {
@@ -373,7 +367,7 @@ export function KoolnaCreate({ onCreated, onCancel }: KoolnaCreateProps) {
               type="password"
               value={formState.gitToken}
               onChange={(event) => handleFieldChange('gitToken', event.target.value)}
-              onBlur={() => handleBlur('gitToken')}
+              onBlur={() => { handleBlur('gitToken'); fetchBranches() }}
               className={inputClass('gitToken')}
               autoComplete="off"
             />

@@ -1,0 +1,18 @@
+[
+  {
+    "cycle": 1,
+    "finding": "Confirm the manifest acceptance gate with yamllint.",
+    "file": "apps/koolna-webui/deploy/networkpolicy.yaml:1",
+    "command": "yamllint -c .github/yamllint.config.yaml apps/koolna-webui/deploy",
+    "source": "bob",
+    "result": {"exit": 0}
+  },
+  {
+    "cycle": 1,
+    "finding": "Confirm that both new TypeScript test files compile in the frontend build.",
+    "file": "apps/koolna-webui/frontend/package.json:8",
+    "command": "npm --prefix apps/koolna-webui/frontend run build",
+    "source": "bob",
+    "result": {"exit": 0}
+  }
+]

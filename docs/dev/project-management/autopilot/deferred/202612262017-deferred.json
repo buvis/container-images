@@ -1,0 +1,60 @@
+{
+  "batch_id": "202612262017",
+  "items": [
+    {
+      "type": "deferred_decision",
+      "prd": "00038-operator-controller-split-and-crd-validation-v1.md",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Task 5 acceptance \"make lint reports no new finding\" is still unverified (refused in the sandbox); the CI job koolna-operator-go runs make lint, so close it on that result",
+      "file": ".github/workflows/test.yaml:169",
+      "action": "deferred",
+      "reason": "deferred by review-close"
+    },
+    {
+      "type": "unverified",
+      "issue": "hadolint on apps/rompr/Dockerfile and apps/tqm/Dockerfile was not run (warden blocked it as an unknown command); close it with a hadolint run outside the sandbox",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Confirm rompr lint with `hadolint apps/rompr/Dockerfile` and `shellcheck apps/rompr/entrypoint.sh`.",
+      "file": "apps/rompr/Dockerfile:58",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Confirm that non-root PHP-FPM can reopen stderr and create its socket through the rompr CI image build and goss HTTP check.",
+      "file": "apps/rompr/Dockerfile:59",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Confirm tqm lint with `hadolint apps/tqm/Dockerfile` and confirm checksum compatibility through the tqm CI image build.",
+      "file": "apps/tqm/Dockerfile:8",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\ud83d\udfe1",
+      "issue": "No frontend regression test covers the new error display or shell availability. Render a Running fixture with `lastError` and assert both views show literal error text and enable Open shell.",
+      "file": "apps/koolna-webui/frontend/src/components/KoolnaList.tsx:258",
+      "action": "deferred",
+      "reason": "needs a new component-test dependency (jsdom and a render library); the PRD accepts build, lint and rg for the list. The new text was also not checked in a browser",
+      "prd": "00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"
+    }
+  ]
+}

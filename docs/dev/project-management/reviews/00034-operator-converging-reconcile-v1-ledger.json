@@ -1,0 +1,210 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "A permanent AlreadyExists (a pod named like the Koolna but without the name label) counts as transient forever: status is never written, so Phase, PodName, IP and LastError stay stale or empty where it used to show Failed. This follows the PRD's classification.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:192",
+    "reason": "The PRD lists AlreadyExists as transient and mandates no status write; changing that is a requirements decision for the user."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The controller file is 1129 lines, over the 800-line limit. This predates the change; PRD 00038 already plans the split.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:1",
+    "reason": "Pre-existing; the split is PRD 00038. Both reviewers ask for no action here."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "CreateOrUpdate refuses any existing Service that this Koolna does not control, including one with no ownerReference, and returns a new terminal error. The spec asks only for CreateOrUpdate as used for the SSH ConfigMap, which adopts an orphan.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:461",
+    "reason": "single-voice; also the reviewed design's fix for a blocker (an adopted foreign Service is later garbage-collected)."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`convergeExpectGoneOrTerminating` is an either-or assert (NotFound, or same UID and terminating). Replace it with the existing `convergeExpectNoPod(name)`.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:153",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The same Koolna literal (repo, branch, image, storage) is built in both `convergeStart` and `convergeForeignService`. Extract one `convergeNewKoolna(name)` constructor.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:558",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The SSH rotation fixtures differ only in their comment. The assertions accept a mount on either container and never inspect the ConfigMap payload. Use distinct public keys and assert the session-manager mount, referenced ConfigMap and updated authorized_keys value.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:396",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The drift-delete error tests omit the required NotFound case. Inject `apierrors.NewNotFound` on Delete and assert successful reconciliation without a same-cycle Create.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:240",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The unchanged-pod test also passes against the old create-only controller. Start with a completed drift replacement, then assert that repeated reconciles preserve its UID and issue no pod writes.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:260",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The Service restoration test derives its expected ports and selector from the implementation's initial output. Assert the required TCP ports 3000 and 2222, their target ports and the exact selector independently.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:459",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`convergeKeepPorts` manually implements slice filtering. Replace it with `slices.DeleteFunc` in the two table entries.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:479",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`validationError` constructs a scheme, fake client and reconciler solely to obtain a validation error. Call `validateSpec(spec)` directly in the classifier test.",
+    "file": "apps/koolna-operator/internal/controller/converge_test.go:232",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "[Unreleased] has two `### Added` blocks and two `### Changed` blocks. Duplicate blocks corrupt cut release notes. This may predate this PRD.",
+    "file": "apps/koolna-operator/CHANGELOG.md:18",
+    "reason": "single-voice; pre-existing, PRD 00041 merges the blocks."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The README implies every running pod restarts when a default image changes. Explicit per-CR image overrides keep the resolved hash unchanged. Qualify the statement.",
+    "file": "apps/koolna-operator/README.md:129",
+    "reason": "single-voice; PRD 00049 rewrites this paragraph."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Generated manifest and deepcopy consistency is not verified statically. Run `make manifests generate` and check for drift in config and api.",
+    "file": "N/A",
+    "reason": "single-voice; the diff changes no file under apps/koolna-operator/api or apps/koolna-operator/config."
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "The dry run blocks the delete only on Invalid. A permanent Forbidden (LimitRange maximum, Pod Security or webhook denial) or an unchecked result (timeout, throttling, webhook outage) still deletes the working pod, and the real create can then fail. The dry-run error is not logged. Delete only on success, AlreadyExists or an exceeded-quota Forbidden, return every other error, and test that the pod UID survives them.",
+    "file": "apps/koolna-operator/internal/controller/converge.go:59",
+    "reason": "confirmed by reading the code, not reproduced"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "A labelled pod that has the name of the Koolna but is not controlled by it is now skipped, so Create returns AlreadyExists on every retry. That is transient, so status is never written and the Service is never reconciled; the code before the rework replaced this pod. Return a terminal error before Create, as the Service path does, and test it.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:551",
+    "reason": "confirmed by reading the code; new variant of the cycle 1 deferral, which covered only a pod without the label"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The race test discards the reconcile error, so it accepts a reported or a swallowed UID conflict. Assert `apierrors.IsConflict(err)` and that the previous status survives.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_drift_test.go:175",
+    "reason": "confirmed by reading the test"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`controlledPod` selects the first controlled pod regardless of its name. A second controlled pod with the same label can divert drift handling. Require the name of the Koolna as well.",
+    "file": "apps/koolna-operator/internal/controller/converge.go:37",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The equal-memory-limit test passes against the previous controller, which deleted without validation. Assert in the `beforeDelete` hook that the dry run already examined the replacement.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_drift_test.go:68",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`replacement.DeepCopy()` duplicates a freshly built pod that the caller discards. Pass `replacement` directly to the dry-run create.",
+    "file": "apps/koolna-operator/internal/controller/converge.go:59",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "reconcileService adds a terminal rejection the spec does not ask for: a same-named Service with no controller ownerReference sets the Koolna to Failed while the pod is healthy.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:461",
+    "reason": "single-voice; discarded in cycle 1 for the same reason (reviewed design)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The dry-run gate is behavior beyond the spec: on an Invalid replacement the old pod is kept, and status shows Failed with PodName and IP cleared although that pod is still running.",
+    "file": "apps/koolna-operator/internal/controller/converge.go:57",
+    "reason": "single-voice; the gate is the cycle 1 fix for R1"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Service is reconciled only after reconcilePod succeeds, so a persistent pod error also stops Service convergence.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:172",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The controller does not watch Services, so a drifted Service is restored only at the next 60s requeue or an unrelated event.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:1114",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The suspend path deletes every pod that carries the name label with no ownership check.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:543",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Status.CurrentBranch is still copied from spec.branch when the running pod or checkout is on another branch.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:198",
+    "reason": "single-voice"
+  }
+]

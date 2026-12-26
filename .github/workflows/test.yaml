@@ -14,9 +14,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  GOSS_SLEEP: 30
-
 jobs:
   changes:
     name: Get changes
@@ -101,63 +98,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Prepare
-        id: prep
-        run: |
-          if test -f "./apps/${{ matrix.container }}/Dockerfile"; then
-            CATEGORY="apps"
-          else
-            CATEGORY="base"
-          fi
-          echo "category=${CATEGORY}" >> $GITHUB_OUTPUT
-          VERSION=$(cat ./${CATEGORY}/${{ matrix.container }}/VERSION)
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          if test -f "./${CATEGORY}/${{ matrix.container }}/goss.yaml"; then
-            echo "goss=true" >> $GITHUB_OUTPUT
-          else
-            echo "goss=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build image
+        uses: ./.github/actions/build-image
         with:
-          version: latest
-          driver-opts: image=moby/buildkit:latest
-
-      - name: Set up goss/dgoss
-        if: ${{ steps.prep.outputs.goss == 'true' }}
-        run: |
-          curl -fsSL "https://github.com/goss-org/goss/releases/download/v0.3.16/goss-linux-amd64" -o /usr/local/bin/goss
-          chmod +x /usr/local/bin/goss
-          curl -fsSL "https://github.com/goss-org/goss/releases/download/v0.3.16/dgoss" -o /usr/local/bin/dgoss
-          chmod +x /usr/local/bin/dgoss
-
-      - name: Build test image
-        if: ${{ steps.prep.outputs.goss == 'true' }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          build-args: VERSION=${{ steps.prep.outputs.version }}
-          context: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}
-          file: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}/Dockerfile
-          load: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/${{ matrix.container }}:test
-
-      - name: Run GOSS tests
-        if: ${{ steps.prep.outputs.goss == 'true' }}
-        env:
-          GOSS_FILE: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}/goss.yaml
-        run: |
-          dgoss run ghcr.io/${{ github.repository_owner }}/${{ matrix.container }}:test
-
-      - name: Build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          build-args: VERSION=${{ steps.prep.outputs.version }}
-          context: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}
-          file: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}/Dockerfile
-          push: false
+          container: ${{ matrix.container }}
+          push: 'false'
 
   build-stack:
     name: Build stack
@@ -177,65 +122,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Prepare
-        id: prep
-        run: |
-          if test -f "./apps/${{ matrix.container }}/Dockerfile"; then
-            CATEGORY="apps"
-          else
-            CATEGORY="base"
-          fi
-          echo "category=${CATEGORY}" >> $GITHUB_OUTPUT
-          VERSION=$(cat ./${CATEGORY}/${{ matrix.container }}/VERSION)
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          if test -f "./${CATEGORY}/${{ matrix.container }}/goss.yaml"; then
-            echo "goss=true" >> $GITHUB_OUTPUT
-          else
-            echo "goss=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build image
+        uses: ./.github/actions/build-image
         with:
-          version: latest
-          driver-opts: image=moby/buildkit:latest
-
-      - name: Set up goss/dgoss
-        if: ${{ steps.prep.outputs.goss == 'true' }}
-        run: |
-          curl -fsSL "https://github.com/goss-org/goss/releases/download/v0.3.16/goss-linux-amd64" -o /usr/local/bin/goss
-          chmod +x /usr/local/bin/goss
-          curl -fsSL "https://github.com/goss-org/goss/releases/download/v0.3.16/dgoss" -o /usr/local/bin/dgoss
-          chmod +x /usr/local/bin/dgoss
-
-      - name: Build test image
-        if: ${{ steps.prep.outputs.goss == 'true' }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          build-args: VERSION=${{ steps.prep.outputs.version }}
-          secrets: github_token=${{ secrets.MISE_GITHUB_TOKEN }}
-          context: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}
-          file: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}/Dockerfile
-          load: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/${{ matrix.container }}:test
-
-      - name: Run GOSS tests
-        if: ${{ steps.prep.outputs.goss == 'true' }}
-        env:
-          GOSS_FILE: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}/goss.yaml
-        run: |
-          dgoss run ghcr.io/${{ github.repository_owner }}/${{ matrix.container }}:test
-
-      - name: Build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          build-args: VERSION=${{ steps.prep.outputs.version }}
-          secrets: github_token=${{ secrets.MISE_GITHUB_TOKEN }}
-          context: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}
-          file: ./${{ steps.prep.outputs.category }}/${{ matrix.container }}/Dockerfile
-          push: false
+          container: ${{ matrix.container }}
+          push: 'false'
+          mise-github-token: ${{ secrets.MISE_GITHUB_TOKEN }}
 
   shell-tests:
     name: Shell tests (bats)
@@ -247,6 +139,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y bats
       - name: Run bats
         run: bats tests/shell/
+      - name: Lint CHANGELOGs
+        run: .github/scripts/lint-changelog.sh apps/*/CHANGELOG.md base/*/CHANGELOG.md
+      - name: Compile kube-exec
+        run: python3 -m py_compile apps/kube-exec/scripts/kube_exec.py
 
   koolna-operator-go:
     name: Go lint+test (koolna-operator)
@@ -278,12 +174,14 @@ jobs:
 
   test-success:
     name: Test
-    needs: [hadolint, build-base, build-stack, shell-tests, koolna-operator-go]
+    needs: [changes, hadolint, build-base, build-stack, shell-tests, koolna-operator-go]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - name: Check results
-        run: |
-          if [[ "${{ needs.hadolint.result }}" == "failure" || "${{ needs.build-base.result }}" == "failure" || "${{ needs.build-stack.result }}" == "failure" || "${{ needs.shell-tests.result }}" == "failure" || "${{ needs.koolna-operator-go.result }}" == "failure" ]]; then
-            exit 1
-          fi
+      # "skipped" passes: path filtering skips builds that have nothing to do.
+      # "failure" and "cancelled" must block the merge. Every job belongs in
+      # `needs` (tests/shell/ci_gate.bats enforces it), including `changes`:
+      # if the filter breaks, the builds are only "skipped".
+      - name: Fail on failed or cancelled jobs
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

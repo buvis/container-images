@@ -7,24 +7,11 @@ import {
   mountScriptUrl,
   type Koolna,
 } from '../api/koolna'
+import { badgeStyle } from '../lib/phaseBadge'
 
 type KoolnaListProps = {
   onCreate: () => void
   onTerminal: (name: string) => void
-}
-
-const phaseBadgeStyles: Record<string, string> = {
-  Running: 'border border-phase-running/40 bg-phase-running/10 text-phase-running',
-  Pending: 'border border-phase-pending/40 bg-phase-pending/10 text-phase-pending',
-  PullingImage: 'border border-phase-pending/40 bg-phase-pending/10 text-phase-pending',
-  Suspended: 'border border-phase-suspended/40 bg-phase-suspended/10 text-phase-suspended',
-  Failed: 'border border-phase-failed/40 bg-phase-failed/10 text-phase-failed',
-}
-
-const bootstrappingStyle = 'border border-phase-bootstrapping/40 bg-phase-bootstrapping/10 text-phase-bootstrapping'
-
-function badgeStyle(phase: string): string {
-  return phaseBadgeStyles[phase] ?? bootstrappingStyle
 }
 
 const PauseIcon = () => (
@@ -268,6 +255,9 @@ const KoolnaList = ({ onCreate, onTerminal }: KoolnaListProps) => {
                   >
                     {koolna.phase}
                   </span>
+                  {koolna.lastError && (
+                    <p className="mt-1 max-w-xs break-words text-xs text-danger">{koolna.lastError}</p>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <KoolnaActions {...actionProps(koolna)} />
@@ -295,11 +285,16 @@ const KoolnaList = ({ onCreate, onTerminal }: KoolnaListProps) => {
                 <p className="truncate text-xs text-text-muted">{koolna.repo}</p>
                 <p className="text-xs text-text-muted">{koolna.branch}</p>
               </div>
-              <span
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${badgeStyle(koolna.phase)}`}
-              >
-                {koolna.phase}
-              </span>
+              <div className="flex min-w-0 max-w-[50%] flex-col items-end">
+                <span
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${badgeStyle(koolna.phase)}`}
+                >
+                  {koolna.phase}
+                </span>
+                {koolna.lastError && (
+                  <p className="mt-1 max-w-full wrap-anywhere text-xs text-danger">{koolna.lastError}</p>
+                )}
+              </div>
             </div>
             <KoolnaActions {...actionProps(koolna)} />
           </div>

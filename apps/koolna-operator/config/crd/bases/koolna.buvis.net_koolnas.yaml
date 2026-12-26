@@ -56,6 +56,7 @@ spec:
             description: spec defines the desired state of Koolna
             properties:
               branch:
+                pattern: ^[\w./-]+$
                 type: string
               cacheSize:
                 anyOf:
@@ -79,8 +80,14 @@ spec:
               dotfilesCommand:
                 type: string
               dotfilesMethod:
+                enum:
+                - none
+                - bare-git
+                - clone
+                - command
                 type: string
               dotfilesRepo:
+                pattern: ^(https://[^/]+/.+|[\w.-]+/[\w.-]+)$
                 type: string
               envSecretRef:
                 type: string
@@ -114,6 +121,7 @@ spec:
               initCommand:
                 type: string
               repo:
+                pattern: ^(https://[^/]+/.+|[\w.-]+/[\w.-]+)$
                 type: string
               resources:
                 description: |-

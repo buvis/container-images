@@ -1,0 +1,1004 @@
+{
+  "fixture": "backlog-batch",
+  "findings": [
+    {
+      "domain": "journey",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-webui/handlers/api.go",
+        "apps/koolna-operator/internal/controller/koolna_controller.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: recreating an environment, or retrying a refused create, silently keeps the old Git token and env vars",
+      "lanes": [
+        "walter",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-operator/VERSION",
+        "apps/koolna-webui/VERSION",
+        "apps/koolna-git-clone/VERSION",
+        "apps/koolna-session-manager/VERSION",
+        ".github/actions/build-image/action.yaml",
+        ".github/workflows/release.yaml"
+      ],
+      "status": "verified",
+      "title": "Release: the breaking operator change will ship under the existing version v0.7.1, whose image is already overwritten by later builds",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-operator/internal/controller/credentials.go",
+        "apps/koolna-webui/handlers/api.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: Claude credentials pasted in Settings disappear, or an older token overwrites them",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "HIGH",
+      "paths": [
+        "apps/mkdocs-git-sync/container-files/syncer/mkdocs/builder.py"
+      ],
+      "status": "verified",
+      "title": "Docs site: a build that prints many warnings hangs for good, and the site stops updating",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-git-clone/clone.sh"
+      ],
+      "status": "mocked",
+      "title": "Koolna: a mistyped branch fails once, then the environment comes up on the default branch",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-git-clone/clone.sh"
+      ],
+      "status": "verified",
+      "title": "Koolna: private clones get no usable login when the username is an email or the token has `@`, `/` or `%`",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/Settings.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: if one of three loads in Settings fails, the form goes blank and Save erases the stored defaults and env vars",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaList.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: one click on Delete removes the environment and its volumes, with no warning",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "HIGH",
+      "paths": [
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/tasks/+page.svelte",
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/reminders/+page.svelte"
+      ],
+      "status": "mocked",
+      "title": "Clara: tasks and reminders without a linked contact cannot be edited; the user sees [object Object]",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "HIGH",
+      "paths": [
+        "apps/koolna-session-manager/lib.sh",
+        "apps/koolna-operator/internal/podspec/podspec.go",
+        "tests/shell/credentials.bats"
+      ],
+      "status": "mocked",
+      "title": "Koolna: credential sync copies `.codex` files under wrong names until the Secret is too large to save",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/handlers/api.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: env vars saved for a recreated environment are accepted and shown back, but never reach it",
+      "lanes": [
+        "walter",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-operator/internal/controller/koolna_controller.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: an edit refused by the operator's own check still shows a running environment as Failed, and Pause does nothing",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-operator/internal/controller/koolna_controller.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: after a refused edit, the status claims that the new settings are ready",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-operator/internal/controller/koolna_controller.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: creating an environment deletes or overwrites an unrelated ConfigMap named `<name>-ssh`",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-operator/internal/controller/koolna_controller.go",
+        "apps/koolna-operator/README.md"
+      ],
+      "status": "verified",
+      "title": "Koolna: changes to the storage and cache size are accepted and ignored",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/handlers/api.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: the branch checkout call always fails with a server error",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/EnvVarEditor.tsx",
+        "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: default env vars are hidden in the create form, and adding one drops them all",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: a create that the server refuses looks like nothing happened, because the error is above the visible page",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: a blank or invalid create form gives no visible reason",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: a variable with an invalid name is dropped, and the create reports success",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/frontend/src/lib/webtty.ts",
+        "apps/koolna-webui/frontend/src/components/Terminal.tsx",
+        "apps/koolna-webui/frontend/index.html"
+      ],
+      "status": "verified",
+      "title": "Koolna: the terminal of a missing environment says reconnecting without end",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-webui/frontend/src/lib/webtty.ts"
+      ],
+      "status": "mocked",
+      "title": "Koolna: after a reconnect the terminal has the old window size, and text typed meanwhile is lost",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-git-clone/bootstrap.sh",
+        "apps/koolna-operator/README.md"
+      ],
+      "status": "verified",
+      "title": "Koolna: dotfiles submodules are never loaded, although the README says they are",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-operator/config/manager/koolna-images-configmap.yaml",
+        "apps/koolna-operator/CHANGELOG.md"
+      ],
+      "status": "mocked",
+      "title": "Koolna: the fix that restarts the sidecar does nothing with the sidecar image that the operator ships",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-operator/internal/controller/koolna_controller.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: with about 200 environments the operator never rests, 140 to 190 rounds per second with nothing changing",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/koolna-operator/internal/controller/koolna_controller.go",
+        "apps/koolna-operator/internal/controller/converge.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: after the cause of a refusal is gone, an environment can stay refused for minutes",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        ".github/scripts/release-notes.sh",
+        ".github/workflows/release.yaml",
+        ".github/workflows/get-latest-versions.yaml"
+      ],
+      "status": "verified",
+      "title": "Release: GitHub release notes describe old, unrelated changes, or are empty",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/app/sources/cnb.py",
+        "apps/exchanger/app/routes.py",
+        "apps/exchanger/frontend/src/routes/converter/+page.svelte"
+      ],
+      "status": "verified",
+      "title": "Exchanger: the latest rate is returned, shown and stored under a date that it does not belong to",
+      "lanes": [
+        "walter",
+        "heidi",
+        "judy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/app/routes.py",
+        "apps/exchanger/app/database.py"
+      ],
+      "status": "verified",
+      "title": "Exchanger: a failed restore erases the database when other requests write at the same time",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/app/routes.py"
+      ],
+      "status": "verified",
+      "title": "Exchanger: when CNB is unreachable, a rate lookup answers like an unknown rate",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/app/sources/cnb.py",
+        "apps/exchanger/app/main.py"
+      ],
+      "status": "mocked",
+      "title": "Exchanger: a CNB maintenance page counts as a finished backfill, and that day is not tried again",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/app/services/backfill.py",
+        "apps/exchanger/app/sources/cnb.py"
+      ],
+      "status": "mocked",
+      "title": "Exchanger: the CNB backfill downloads the same daily file once for each symbol",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/frontend/src/lib/api.ts",
+        "apps/exchanger/frontend/src/routes/admin/+page.svelte"
+      ],
+      "status": "verified",
+      "title": "Exchanger: with `EXCHANGER_API_TOKEN` set, backup and backfill cannot work from the UI",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/frontend/src/routes/converter/+page.svelte",
+        "apps/exchanger/frontend/src/routes/converter/multi/+page.svelte"
+      ],
+      "status": "verified",
+      "title": "Exchanger: a decimal comma multiplies the amount by ten",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/frontend/src/routes/market/+page.svelte",
+        "apps/exchanger/frontend/src/routes/symbols/+page.svelte",
+        "apps/exchanger/frontend/src/routes/converter/+page.svelte",
+        "apps/exchanger/frontend/src/routes/providers/+page.svelte",
+        "apps/exchanger/frontend/src/routes/rates/+page.svelte",
+        "apps/exchanger/frontend/src/routes/compare/+page.svelte"
+      ],
+      "status": "verified",
+      "title": "Exchanger: a server failure looks like empty data",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/exchanger/frontend/src/routes/admin/+page.svelte"
+      ],
+      "status": "verified",
+      "title": "Exchanger: Restore overwrites the database on one click",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/mkdocs-git-sync/container-files/syncer/git_operations/repo_manager.py"
+      ],
+      "status": "verified",
+      "title": "Docs site: after a force push the site stays old until the container restarts",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/mkdocs-git-sync/container-files/syncer/webhook/server.py"
+      ],
+      "status": "verified",
+      "title": "Docs site: one idle connection blocks all webhooks",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/backend/src/clara/integrations/csv_io.py",
+        "apps/clara/backend/src/clara/integrations/api.py"
+      ],
+      "status": "mocked",
+      "title": "Clara: a CSV import can report success and save nothing",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/backend/src/clara/integrations/api.py",
+        "apps/clara/backend/src/clara/integrations/csv_io.py"
+      ],
+      "status": "mocked",
+      "title": "Clara: ordinary bad import files give a bare server error, or 0 imported with no reason",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/backend/src/clara/integrations/csv_io.py",
+        "apps/clara/backend/src/clara/integrations/vcard.py",
+        "apps/clara/backend/src/clara/dav_sync/converters/contact.py"
+      ],
+      "status": "mocked",
+      "title": "Clara: its own CSV and vCard exports lose data when imported back",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/backend/src/clara/contacts/api.py",
+        "apps/clara/backend/src/clara/integrations/json_export.py"
+      ],
+      "status": "mocked",
+      "title": "Clara: after a contact is deleted, their reminders stay active and their data stays in the export",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/frontend/src/lib/api/client.ts"
+      ],
+      "status": "mocked",
+      "title": "Clara: validation errors appear as [object Object]",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/frontend/src/lib/components/data/DataList.svelte",
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/dashboard/+page.svelte",
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/notifications/+page.svelte",
+        "apps/clara/frontend/src/routes/(app)/vaults/+page.svelte"
+      ],
+      "status": "mocked",
+      "title": "Clara: a failed load looks like empty data, or spins without end",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/files/+page.svelte",
+        "apps/clara/frontend/src/routes/(app)/vaults/+page.svelte"
+      ],
+      "status": "mocked",
+      "title": "Clara: a failed upload or vault creation gives no message",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/activities/+page.svelte"
+      ],
+      "status": "mocked",
+      "title": "Clara: an activity's time can move when it is saved",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/internal/controller/converge.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: the quota message tells the user to suspend and resume, also when that ends the running environment for nothing",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/internal/podspec/podspec.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: in a namespace with a memory quota and no defaults, a new pod is always refused and no setting can fix it",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/internal/controller/koolna_controller.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: a Service name clash hides the reason of a refused edit and shows the kept pod as Failed",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaList.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: the list does not say that a refused edit is a refused edit",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx",
+        "apps/koolna-webui/handlers/api.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: a refused value is explained only by a raw pattern",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaList.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: errors of pause, resume and delete disappear at the next refresh",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/KoolnaList.tsx"
+      ],
+      "status": "mocked",
+      "title": "Koolna: a failed first list load also says that there are no environments",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-webui/frontend/src/components/Settings.tsx"
+      ],
+      "status": "verified",
+      "title": "Koolna: Settings says that the save failed when half of it was saved",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/internal/controller/credentials.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: the operator rewrites the shared credentials Secret in every round",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-webui/k8s/client.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: the web API is limited to 5 cluster calls a second for all users together",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/CHANGELOG.md",
+        "apps/koolna-operator/api/v1alpha1/koolna_types.go"
+      ],
+      "status": "verified",
+      "title": "Koolna: a refused repository URL is shown with its login, now by the cluster API",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/config/samples/koolna_v1alpha1_koolna.yaml"
+      ],
+      "status": "verified",
+      "title": "Koolna: the shipped sample is rejected by the shipped CRD",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/README.md"
+      ],
+      "status": "verified",
+      "title": "Koolna: the operator README contradicts the operator in several places",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-session-manager/README.md"
+      ],
+      "status": "unverified",
+      "title": "Koolna: the session-manager README describes jobs that the sidecar no longer does",
+      "lanes": [
+        "wendy"
+      ],
+      "downgraded": "claimed verified; evidence is a search of the shipped scripts, the container was not run"
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        ".github/dep-map.json",
+        ".github/workflows/release.yaml",
+        "CLAUDE.md"
+      ],
+      "status": "unverified",
+      "title": "Release: a new base image rebuilds its child images on the old base",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "apps/koolna-operator/README.md"
+      ],
+      "status": "unverified",
+      "title": "Koolna: the documented cache reset probably hangs while the environment runs",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/exchanger/app/routes.py",
+        "apps/exchanger/app/services/backfill.py",
+        "apps/exchanger/README.md"
+      ],
+      "status": "verified",
+      "title": "Exchanger: a backfill that did nothing reports done",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/exchanger/frontend/src/routes/admin/+page.svelte"
+      ],
+      "status": "verified",
+      "title": "Exchanger: the admin task table never refreshes and hides the result",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/exchanger/frontend/src/routes/admin/+page.svelte",
+        "apps/exchanger/frontend/src/routes/market/+page.svelte",
+        "apps/exchanger/frontend/src/lib/components/RateChart.svelte",
+        "apps/exchanger/frontend/src/routes/converter/multi/+page.svelte",
+        "apps/exchanger/frontend/src/lib/components/Sidebar.svelte"
+      ],
+      "status": "verified",
+      "title": "Exchanger: on a phone, admin and range controls run off the screen",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/exchanger/app/routes.py",
+        "apps/exchanger/app/sources/cnb.py"
+      ],
+      "status": "mocked",
+      "title": "Exchanger: a rate that CNB does not have is fetched again on every request",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/exchanger/app/database.py"
+      ],
+      "status": "verified",
+      "title": "Exchanger: rate history reads the rates of every symbol to return one",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/exchanger/app/database.py"
+      ],
+      "status": "verified",
+      "title": "Exchanger: the symbol list of the Compare page reads the whole rates table",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/exchanger/app/routes.py",
+        "apps/exchanger/app/database.py"
+      ],
+      "status": "verified",
+      "title": "Exchanger: the history call accepts any date range and can return 25 MB",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "LOW",
+      "paths": [
+        "apps/mkdocs-git-sync/container-files/syncer/webhook/server.py",
+        "apps/mkdocs-git-sync/container-files/syncer/webhook/providers/bitbucket.py"
+      ],
+      "status": "verified",
+      "title": "Docs site: some valid webhooks are refused or ignored",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "LOW",
+      "paths": [
+        "apps/mkdocs-git-sync/container-files/syncer/syncer.py"
+      ],
+      "status": "mocked",
+      "title": "Docs site: a build that fails once is not tried again until the next commit",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/clara/backend/src/clara/contacts/schemas.py"
+      ],
+      "status": "mocked",
+      "title": "Clara: a contact with an empty name is accepted and then lost by the CSV import",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/clara/frontend/src/lib/api/client.ts"
+      ],
+      "status": "mocked",
+      "title": "Clara: a wrong password shows only Unauthorized",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/files/+page.svelte",
+        "apps/clara/frontend/src/routes/(app)/vaults/[vaultId=uuid]/tasks/+page.svelte",
+        "apps/clara/frontend/src/routes/(app)/vaults/+page.svelte"
+      ],
+      "status": "mocked",
+      "title": "Clara: one click deletes a file, and icon buttons have no name",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/clara/backend/src/clara/auth/vault_api.py"
+      ],
+      "status": "mocked",
+      "title": "Clara: the member list runs one query for each member",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "apps/clara/backend/src/clara/base/repository.py",
+        "apps/clara/backend/src/clara/integrations/csv_io.py",
+        "apps/clara/backend/src/clara/integrations/vcard.py"
+      ],
+      "status": "mocked",
+      "title": "Clara: CSV and vCard imports run two statements for each contact",
+      "lanes": [
+        "peggy"
+      ]
+    }
+  ],
+  "authorization": {
+    "route": "invocation",
+    "source": "autoclaude-drain"
+  },
+  "target_integrity": {
+    "status": "changed",
+    "violations": [
+      {
+        "phase": "lanes",
+        "kind": "ref",
+        "ref": "refs/heads/master",
+        "before": "042fd43cddafa584ac33428006efe328977a122b",
+        "after": "5599897733dd5deb94229969aca3ef34e5bef751",
+        "commit": {
+          "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "committer": "GitHub <noreply@github.com>",
+          "date": "2026-12-26T17:09:42Z",
+          "subject": "fix(deps): update module github.com/onsi/ginkgo/v2 to v2.40.4 (#788)"
+        },
+        "reflog": "Tomáš Bouška <tomas@buvis.net> | pull: Fast-forward",
+        "restore": "git -C ~/git/src/worktrees/container-images/backlog-batch update-ref refs/heads/master 042fd43cddafa584ac33428006efe328977a122b 5599897733dd5deb94229969aca3ef34e5bef751"
+      }
+    ],
+    "touched": []
+  }
+}

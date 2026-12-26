@@ -23,6 +23,7 @@ Multi-provider caching proxy for exchange rates. Stores daily rates in SQLite, a
 | `SCHEDULER_TICK_SECONDS` | no | `5.0` | Scheduler loop interval |
 | `DASHBOARD_HISTORY_DAYS` | no | `7` | Default range for dashboard sparklines |
 | `LOG_LEVEL` | no | `INFO` | Log level (DEBUG, INFO, WARNING, ERROR) |
+| `EXCHANGER_API_TOKEN` | no | - | Bearer token for backfill, backup and restore (see [Security](#security)); empty means no check |
 
 ## API
 
@@ -54,7 +55,18 @@ Interactive API docs available at:
 
 ## Security
 
-No authentication. Deploy behind a reverse proxy with auth if exposed to untrusted networks.
+Never expose exchanger via Ingress unless `EXCHANGER_API_TOKEN` is set or an auth layer sits in front.
+
+With `EXCHANGER_API_TOKEN` set, `POST /api/backfill`, `POST /api/restore` and `POST /api/backup` need the header `Authorization: Bearer <token>` and answer 401 without it. The token covers only these three routes: all other routes stay open, including `POST /api/populate_symbols` and the favorites routes. With the variable unset or empty, there is no authentication.
+
+The dashboard does not send the token. With the token set, its backfill, backup and restore buttons get 401.
+
+To expose exchanger with the token:
+
+1. Add `EXCHANGER_API_TOKEN` to the `exchanger-secrets` Secret. The token must have no surrounding whitespace (watch for a trailing newline).
+2. Restart the pod. The token is read only at startup.
+3. Confirm that `curl -i -X POST "http://localhost:8000/api/backup"` (through a port-forward) answers 401.
+4. Only then add the Ingress.
 
 ## Backup/restore
 
@@ -69,6 +81,19 @@ Backup exports all user data as denormalized JSON using natural keys (not intern
 **Excluded:** `schema_version` (auto-managed by migrations)
 
 **ID handling:** Internal IDs and sqlite_sequence are not backed up. On restore, symbols get fresh IDs and rates are re-linked by `(provider, symbol)` lookup. Safe because backup uses natural keys as identifiers.
+
+**Retention:** each new backup, manual or scheduled, deletes all but the newest 30 `backup_<YYYYMMDD_HHMMSS>.json.gz` files. Renamed or hand-copied files with other names stay. A pruned file can be recovered only if a Kopia snapshot was taken while the file existed, which needs the cluster that runs the snapshot policy.
+
+**Off-volume copy:** it exists only once these manifests are applied to the cluster that runs the Kyverno snapshot policy. Elsewhere the labels do nothing. The 02:30 (backup) and 03:00 (snapshot) schedule times are the cluster clock, not the pod's `TZ`.
+
+After the first deployment, confirm once that a Kopia snapshot contains a backup file.
+
+### Restore after PVC loss
+
+1. Start exchanger on an empty volume. It creates a fresh database.
+2. Copy only `backups/backup_<ts>.json.gz` from the Kopia snapshot into `/data/backups`. Do not copy the SQLite file, because it may be mid-write.
+3. Wait until `GET /api/task_status` shows no running task. Restore answers 409 while startup population or backfill runs.
+4. Run `curl -X POST "http://localhost:8000/api/restore?timestamp=<ts>"`. When `EXCHANGER_API_TOKEN` is set, add `-H "Authorization: Bearer <token>"`.
 
 ## Local testing
 

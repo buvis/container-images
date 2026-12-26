@@ -1,0 +1,200 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612262017",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00038-operator-controller-split-and-crd-validation-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 3,
+        "escalated_decisions": 0,
+        "tasks_completed": 5,
+        "tasks_total": 5,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00042-supply-chain-security-hardening-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 5,
+        "escalated_decisions": 0,
+        "tasks_completed": 8,
+        "tasks_total": 8,
+        "lane": "full",
+        "lane_reason": "security_path",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 9,
+        "escalated_decisions": 0,
+        "tasks_completed": 6,
+        "tasks_total": 6,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "catchup_head_sha": "b77e1a93568e3ea1dbe567a10da0351bb657a63d",
+    "catchup_completed_at": "2026-12-26T19:40:00Z",
+    "parks_consecutive": 0
+  },
+  "prd": "00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md",
+  "catchup_mode": "force",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "design",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202612262017",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-26T19:17:31Z"
+  },
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "applied_review_batches": [
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00038-operator-controller-split-and-crd-validation-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00042-supply-chain-security-hardening-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00042-supply-chain-security-hardening-v1-review-01.md::tail-sweep",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00060-koolna-report-a-refused-edit-without-losing-the-pod-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00060-koolna-report-a-refused-edit-without-losing-the-pod-v1-review-02.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00060-koolna-report-a-refused-edit-without-losing-the-pod-v1-review-02.md::tail-sweep"
+  ],
+  "cycle": 2,
+  "phases_completed": [
+    "review"
+  ],
+  "replan_count": 0,
+  "contract_card": "step: 00060 review loop complete (cycle 2 converged, sweep task 6 done at c2485a36, verification 457/0/0) | invariants: do not push; do not edit the worktree plan; never git add -A | next: Phase 9 finalize (references/phase-done.md)",
+  "prd_budget_since": "2026-12-26T20:03:34Z",
+  "design_mode": "run",
+  "design_doc": "docs/dev/project-management/designs/00060-koolna-report-a-refused-edit-without-losing-the-pod-v1-design.md",
+  "tasks": [],
+  "autonomous_decisions": [
+    {
+      "issue": "00060 design: codex blocker, suspend deletes all labelled pods",
+      "action": "rejected; design keeps the pod by returning it with the refusal",
+      "reason": "same suspend loop on master, outside PRD scope; upheld by the verification pass",
+      "cycle": 1,
+      "severity": "high",
+      "type": "design",
+      "label": "autonomous"
+    },
+    {
+      "issue": "`Reconcile` now has three copies of the \"unable to reconcile pod\" log call, with nested checks. Log once right after `reconcilePod` (`if err != nil { log.Error(...); if pod == nil { return ctrl.Result{}, err } }`). On `svcErr`, log it and set `pod, err = nil, svcErr`, then use one `if err != nil { return ctrl.Result{}, err }`. Log order and behaviour stay the same",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "fix in rework (review cycle 1)",
+      "reason": "two reviewers; behavior-preserving, in the code of this PRD"
+    },
+    {
+      "issue": "The new Go test is hard to read: parallel `want` and `phase` maps, an inline map lookup for the IP, lines over 200 characters and a clock-derived message suffix. One table of `{name, phase, ip, lastError}` structs with fixed strings would test the same thing",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "fix in rework (review cycle 1)",
+      "reason": "two reviewers; the test keeps its cases, only the layout changes"
+    },
+    {
+      "issue": "`lastError` can expose rejected `dotfilesRepo` values, including embedded credentials, through both API responses. Remove the raw URL from validation errors and test that rejected credentials remain absent.",
+      "severity": "high",
+      "cycle": 1,
+      "action": "fix in rework (review cycle 1)",
+      "reason": "verified: this PRD sends lastError to the webui, and validateSpec quotes the rejected dotfilesRepo"
+    },
+    {
+      "cycle": 1,
+      "issue": "`Reconcile` now has three copies of the \"unable to reconcile pod\" log call, with nested checks. Log once right after `reconcilePod` (`if err != nil { log.Error(...); if pod == nil { return ctrl.Result{}, err } }`). On `svcErr`, log it and set `pod, err = nil, svcErr`, then use one `if err != nil { return ctrl.Result{}, err }`. Log order and behaviour stay the same",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The new Go test is hard to read: parallel `want` and `phase` maps, an inline map lookup for the IP, lines over 200 characters and a clock-derived message suffix. One table of `{name, phase, ip, lastError}` structs with fixed strings would test the same thing",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "`lastError` can expose rejected `dotfilesRepo` values, including embedded credentials, through both API responses. Remove the raw URL from validation errors and test that rejected credentials remain absent.",
+      "severity": "high",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 2,
+      "issue": "The credential regression test claims that appending ` $(id)` makes the URL unparsable. Go accepts these characters in a URL path. Use an invalid percent escape such as `%zz` to exercise the intended malformed URL case.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "issue": "The credential regression test case for a value that does not parse as a URL uses a suffix that does parse (koolna_controller_test.go:1366)",
+      "severity": "medium",
+      "cycle": 2,
+      "action": "fix in the tail sweep (review cycle 2)",
+      "reason": "two reviewers; test-only, the shipped fix is not affected"
+    }
+  ],
+  "work_start_sha": "ff3127d20b077afe7ab5a5e297773244f8ba9007",
+  "repo_root": "~/git/src/worktrees/container-images/backlog-batch",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "skipped"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "6"
+  ],
+  "deferred_decisions": [
+    {
+      "cycle": 1,
+      "issue": "No frontend regression test covers the new error display or shell availability. Render a Running fixture with `lastError` and assert both views show literal error text and enable Open shell.",
+      "severity": "\ud83d\udfe1",
+      "file": "apps/koolna-webui/frontend/src/components/KoolnaList.tsx:258",
+      "action": "deferred",
+      "reason": "needs a new component-test dependency (jsdom and a render library); the PRD accepts build, lint and rg for the list. The new text was also not checked in a browser"
+    }
+  ]
+}

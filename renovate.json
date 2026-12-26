@@ -12,6 +12,14 @@
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s+[A-Z_]+:\\s+\"[^\"]+:(?<currentValue>[^\"@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^base/debian-slim/DIGEST$/"],
+      "matchStrings": ["^(?<currentDigest>sha256:[a-f0-9]{64})\\s*$"],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "debian",
+      "currentValueTemplate": "stable-slim"
     }
   ],
   "packageRules": [

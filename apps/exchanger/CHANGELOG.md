@@ -2,18 +2,26 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Added
 
 - **exchanger**: retry failed auto-backfill after 5 min, doubling the delay each failure (capped at 1 h) until it succeeds
 - **exchanger**: support multiple daily backfill times via comma-separated AUTO_BACKFILL_TIME config
+- **exchanger**: a Kubernetes CronJob backs up the database daily at 02:30, and the data volume is labelled for off-volume Kopia snapshots
+- **exchanger**: optional `EXCHANGER_API_TOKEN` requires a bearer token on backfill, backup and restore (the dashboard buttons for these get 401 when it is set)
+- **exchanger**: only the newest 30 backups are kept, and the README describes how to restore after losing the data volume
 
 ### Changed
 
 - **exchanger**: migrate the frontend to SvelteKit 3 (with adapter-static 4, svelte 5.57, vite 8.3): config moves from `svelte.config.js` into `sveltekit()` in `vite.config.ts`, `$lib` becomes the `#lib` subpath import, `$app/stores` becomes `$app/state` (the legacy-mode admin page wraps `page.url` with `toStore` so its tabs stay reactive), and `$app/environment` becomes `$app/env`
+- **exchanger**: the Kubernetes deployment sets `TZ=Europe/Prague`, so backfill slots fire at local time instead of UTC
 
 ### Fixed
 
+- **exchanger**: a backfill with failed symbols is no longer recorded as done, and its checkpoint is kept so the next run fetches every symbol again
 - **exchanger**: fix the frontend build failing with esrap 2.2.13, which strips TypeScript type annotations but leaves the optional-parameter `?` and emits invalid JavaScript; svelte 5.57 brings esrap 2.4, which no longer has the bug, so the temporary esrap 2.2.11 pin is removed
+- **exchanger**: an interrupted or failed backup no longer leaves a truncated backup file behind
 
 ## 2026-02-24
 

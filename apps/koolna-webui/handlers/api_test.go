@@ -406,30 +406,6 @@ func TestListKoolnas_MultipleItems(t *testing.T) {
 	}
 }
 
-func TestListBranches_MissingRepo(t *testing.T) {
-	router := setupTest(t)
-
-	req := httptest.NewRequest("GET", "/api/branches", nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	if w.Code != http.StatusBadRequest {
-		t.Fatalf("expected 400, got %d: %s", w.Code, w.Body.String())
-	}
-}
-
-func TestListBranches_NonHTTPS(t *testing.T) {
-	router := setupTest(t)
-
-	req := httptest.NewRequest("GET", "/api/branches?repo=git@github.com:owner/repo.git", nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	if w.Code != http.StatusBadRequest {
-		t.Fatalf("expected 400, got %d: %s", w.Code, w.Body.String())
-	}
-}
-
 func TestCreateKoolna_WithSSHPublicKey(t *testing.T) {
 	router := setupTest(t)
 
@@ -467,6 +443,58 @@ func TestGetKoolna_ReturnsSSHPublicKey(t *testing.T) {
 	json.Unmarshal(w.Body.Bytes(), &resp)
 	if resp["sshPublicKey"] != "ssh-ed25519 AAAAC3test user@host" {
 		t.Errorf("sshPublicKey = %v, want ssh-ed25519 key", resp["sshPublicKey"])
+	}
+}
+
+func TestKoolnaResponses_ReturnStatusLastErrorAndOmitItWhenEmpty(t *testing.T) {
+	cases := []struct {
+		name, phase, ip, lastError string
+	}{
+		{name: "env-1", phase: "Running", ip: "10.0.0.1", lastError: `pods "env-1" is forbidden`},
+		{name: "env-10", phase: "Failed", lastError: strings.Repeat("admission webhook denied it; ", 15) + "\n"},
+		{name: "env-2", phase: "Suspended", lastError: "suspend refused"},
+		{name: "env-ok", phase: "Running", ip: "10.0.0.1"},
+		{name: "env-empty", phase: "Failed"},
+		{name: "env-no-key", phase: "Pending"},
+		{name: "env-idle", phase: "Suspended"},
+	}
+	want := map[string]string{}
+	var objects []runtime.Object
+	for _, c := range cases {
+		want[c.name] = c.lastError
+		obj := makeKoolnaUnstructured(c.name, "https://github.com/owner/repo", "main", c.phase, c.ip)
+		obj.Object["spec"] = map[string]interface{}{
+			"repo":      "https://github.com/owner/repo",
+			"suspended": c.phase == "Suspended",
+			"lastError": "not a status error",
+		}
+		if c.name != "env-no-key" {
+			obj.Object["status"].(map[string]interface{})["lastError"] = c.lastError
+		}
+		objects = append(objects, obj)
+	}
+	router := setupTest(t, objects...)
+	listed := httptest.NewRecorder()
+	router.ServeHTTP(listed, httptest.NewRequest("GET", "/api/koolnas", nil))
+	var items []map[string]interface{}
+	if err := json.Unmarshal(listed.Body.Bytes(), &items); err != nil || len(items) != len(want) {
+		t.Fatalf("expected %d items, got %d (%v): %s", len(want), listed.Code, err, listed.Body.String())
+	}
+	for name := range want {
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest("GET", "/api/koolnas/"+name, nil))
+		var single map[string]interface{}
+		if err := json.Unmarshal(w.Body.Bytes(), &single); err != nil || single["name"] != name {
+			t.Fatalf("expected %s, got %d (%v): %s", name, w.Code, err, w.Body.String())
+		}
+		items = append(items, single)
+	}
+	for i, item := range items {
+		got, present := item["lastError"]
+		wantText, known := want[item["name"].(string)]
+		if !known || present != (wantText != "") || (present && got != wantText) {
+			t.Errorf("response %d (first %d are the list): %v lastError = %v (present %t), want %q", i, len(want), item["name"], got, present, wantText)
+		}
 	}
 }
 

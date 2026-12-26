@@ -2,3 +2,6 @@
 port:
   tcp:8123:
     listening: true
+http:
+  http://localhost:8123/phpinfo.php:
+    status: 200

@@ -1,7 +1,7 @@
 # Mopidy extensions, pinned so upstream drift cannot land straight on master.
 # Mopidy itself, pygobject, pykka, httpx, pydantic, ... come from apt and must stay
-# that way: pip must resolve against them, never replace them (a PyPI Mopidy would
-# shadow the patched scan.py, and pygobject cannot be built in this image).
+# that way: pip must resolve against them, never replace them (pygobject cannot be
+# built in this image, and a PyPI Mopidy would shadow the apt one).
 #
 # Mopidy-YTMusic is deliberately absent. Its current release (0.3.8) declares Mopidy<4,
 # and this image runs Mopidy 4.x, so the two cannot coexist. While the plugin set was
@@ -17,7 +17,7 @@ Mopidy-Scrobbler==3.1.1
 Mopidy-Tidal==0.3.14
 Mopidy-TuneIn==2.0.0
 Mopidy-Youtube==4.0.4
-youtube-dl==2021.12.17
+yt-dlp==2026.12.12
 ytmusicapi==1.12.5
 
 # Transitive pin (Mopidy-Scrobbler wants pylast>=5.3). pylast >=7.1 switched from httpx

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Added
 
 - **koolna-webui**: render the operator's new `PullingImage` phase with the existing pending (amber) badge styling so users can distinguish "kubelet is pulling the image" from generic "Pending" without a Tailwind config change (PRD 00028).
@@ -12,6 +14,16 @@
 
 - **koolna-webui**: replace Manager/Worker buttons with a single shell button and drop the session URL segment. Hard cut: bookmarks of the old `/terminal/{name}/manager` or `/terminal/{name}/worker` URLs no longer route to a working terminal.
 - **koolna-webui**: standardize the shell button to the same fixed-square dimensions (`h-11 w-11 sm:h-8 sm:w-8`) as the sibling pause/resume/mount/delete action buttons so glyph-only actions render with consistent geometry.
+
+### Security
+
+- **koolna-webui**: add a NetworkPolicy that limits ingress to the webui pod to the ingress-nginx controller in `kube-tools` on TCP 8080.
+- **koolna-webui**: list branches through `POST /api/branches` with an optional token that serves only that request. The endpoint no longer reads a Kubernetes Secret, and `GET /api/branches` is gone. The Create form sends the typed token, and lists branches again when you leave the token field; a slower, older listing no longer replaces a newer one. A repository URL that carries a user name or password is rejected. An invalid repository URL clears the branch suggestions.
+
+### Fixed
+
+- **koolna-webui**: show server terminal errors (for example "exec failed: pod not found") in the terminal instead of dropping them.
+- **koolna-webui**: the list shows the operator's last error, for example why an edit was refused.
 
 ## 2026-04-11
 

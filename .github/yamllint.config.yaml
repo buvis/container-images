@@ -8,7 +8,6 @@ ignore: |
   **/dist/
   **/build/
   **/pnpm-lock.yaml
-  apps/sw-factory/
 
 rules:
   line-length:

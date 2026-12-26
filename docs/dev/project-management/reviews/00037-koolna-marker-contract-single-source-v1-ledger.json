@@ -1,0 +1,146 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Simplification: the static checks for bootstrap.sh sourcing and the clone.sh `unset` and `cp` order (tests/shell/markers_contract.bats:199-204) duplicate behavior tests. The writer/reader cases fail if bootstrap.sh does not load the env file, and `assert_clone_installs_env_and_bootstrap` fails on a missing `unset` or a wrong copy order. Delete those lines and the then-unused `line_of` and `assert_line_order` helpers (lines 19-36).",
+    "file": "tests/shell/markers_contract.bats:199",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The second grep can hide a recursive grep error when other scripts remain readable. Capture the recursive grep output and check its status before filtering comments.",
+    "file": "tests/shell/markers_contract.bats:50",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The PID check matches the startup log even if the polling loop reads another file. Check the file test and the `cat` command directly.",
+    "file": "tests/shell/markers_contract.bats:196",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The numeric PID assertion accepts a file containing one numeric line and additional invalid lines. Validate the entire value that `entrypoint.sh` reads.",
+    "file": "tests/shell/markers_contract.bats:127",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`read_markers` uses `eval` to select between two known variables. Use an explicit `case` to select the terminal marker.",
+    "file": "tests/shell/markers_contract.bats:124",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The protocol section says clone.sh installs bootstrap.sh but not that it also installs `koolna-markers.env` next to it on the cache PVC. bootstrap.sh cannot start without that file, and in-pod users with write access to the directory are not told about it. Add one sentence.",
+    "file": "apps/koolna-git-clone/README.md:38",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "The marker-protocol guardrail is now stale: it says names and paths are duplicated across the images and operator tests and that single-sourcing is still pending in PRD 00037. Point it at the two env files, markers.go and the README protocol section.",
+    "file": "CLAUDE.md:23",
+    "reason": "Real: CLAUDE.md line 23 still describes the duplicated names as an open gap. The design review raised it too. CLAUDE.md is outside the file list of this PRD; update the line when the batch closes."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "tests/shell/README.md:32 says bootstrap.sh takes READY_MARKER, PHASE_FILE and FAILED_MARKER from env vars, but bootstrap.sh:5 sources the env file, which overwrites all three; only KOOLNA_DIR overrides its paths",
+    "file": "tests/shell/README.md:32",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Writer and reader treat an inherited KOOLNA_DIR differently: clone.sh and entrypoint.sh unset it, bootstrap.sh honors it, and the main container gets envFrom Secrets; a Secret that sets it moves the markers and PID file away from the sidecar, which times out after 60s (only a README sentence warns against it)",
+    "file": "apps/koolna-git-clone/bootstrap.sh:5",
+    "reason": "single-voice; settled in the reviewed design: bootstrap.sh honors the override as before, and the README warns against it."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A persisted PID can identify a different live process before bootstrap clears stale markers. The ordering comment overstates the guarantee. Changing the existing startup protocol exceeds this PRD's scope.",
+    "file": "apps/koolna-git-clone/bootstrap.sh:7",
+    "reason": "single-voice; there before this PRD, and the reviewer marks it as known."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The existing `buildPodSpec` exceeds the function limit, and the controller and its test exceed the file limit. Splitting them exceeds this marker-only change.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:895",
+    "reason": "single-voice; over the limit before this PRD, and the reviewer marks it as known."
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Prior finding R2 is only partly resolved. The install directory now comes from the env file, but the installed script name `bootstrap.sh` (the `BOOTSTRAP_SH` marker) is still hardcoded in the cp-order stub and the two assertions (tests/shell/markers_contract.bats:103, :114, :115). Renaming `BOOTSTRAP_SH` in both env files and markers.go fails \"both images ship and load the env file\" at the `cmp` on line 114, which breaks PRD success criterion 1, and the stub's order guard stops matching. Read the name from the `BOOTSTRAP_SH=` line of the env file, assert it is non-empty, and use `$installed/$name` on those three lines. Reproduced in a scratch copy at /tmp/alice-00037.IMOx2L, left in place because a hook blocked its `rm -rf`; a rename of the other four markers passes.",
+    "file": "tests/shell/markers_contract.bats:114",
+    "reason": "rework cap reached with this finding unresolved"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new literal scan escapes only periods. A marker named `ready+v2` becomes a regular expression that misses its own literal. Escape all extended regex metacharacters in directory and filename values before constructing the patterns.",
+    "file": "tests/shell/markers_contract.bats:185",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The cleanup target now comes from the env file without a containment check. Restrict cleanup to the fixed temporary cache directory and recreate it before each checkout.",
+    "file": "tests/shell/markers_contract.bats:109",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "After `cmp` proves both files identical, the loop checks the same README pointer twice. Check the first line of one copy once.",
+    "file": "tests/shell/markers_contract.bats:169",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The bootstrap.bats layout row names only the EXIT trap, phase function and stale-marker cleanup. It omits the mise self-install and bare-git dotfiles cases that the file runs in CI, although the PRD requires this README to state accurately what CI runs.",
+    "file": "tests/shell/README.md:19",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Comments still spell out marker paths without pointing to the README protocol section, so a rename leaves them stale (also apps/koolna-session-manager/lib.sh:268, apps/koolna-git-clone/clone.sh:51 and apps/koolna-operator/internal/controller/koolna_controller.go:814).",
+    "file": "apps/koolna-session-manager/lib.sh:294",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The case \"both images ship and load the env file\" goes beyond the cases the PRD lists. It requires the first three code lines of entrypoint.sh to match literally and runs clone.sh through sed-rewritten paths, so harmless edits to either script can fail CI.",
+    "file": "tests/shell/markers_contract.bats:195",
+    "reason": "single-voice"
+  }
+]

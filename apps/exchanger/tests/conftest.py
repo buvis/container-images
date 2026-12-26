@@ -6,6 +6,28 @@ import pytest
 
 from app.config import Settings
 from app.database import SQLiteDatabase
+from app.utils.retry import _shutdown_event
+
+
+@pytest.fixture(autouse=True)
+def clear_shutdown_event() -> Generator[None, None, None]:
+    # App shutdown sets this process-wide event and nothing in the app clears it.
+    _shutdown_event.clear()
+    yield
+    _shutdown_event.clear()
+
+
+class MockFcsApi:
+    def __init__(self, key: str):
+        self.key = key
+
+    def request(self, endpoint: str, params: dict) -> dict | None:
+        return {"code": 200, "response": []}
+
+
+@pytest.fixture
+def mock_fcs_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.sources.fcs.FcsApi", MockFcsApi)
 
 
 @pytest.fixture

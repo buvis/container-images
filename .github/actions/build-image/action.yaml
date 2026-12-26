@@ -1,0 +1,153 @@
+---
+name: Build image
+description: Build one container image, test it with GOSS when it has a goss.yaml, and optionally push it
+
+inputs:
+  container:
+    description: Name of the image directory under apps/ or base/
+    required: true
+  push:
+    description: "'true' to push the image to the registries, 'false' for a test build"
+    required: true
+  mise-github-token:
+    description: GitHub token passed to the build for mise downloads
+    required: false
+    default: ""
+  docker-user:
+    description: Docker Hub user name, used when pushing
+    required: false
+    default: ""
+  docker-pass:
+    description: Docker Hub password, used when pushing
+    required: false
+    default: ""
+  ghcr-token:
+    description: GHCR token, used when pushing
+    required: false
+    default: ""
+  cache-registry:
+    description: Registry prefix of the layer cache key, used when pushing
+    required: false
+    default: ""
+  goss-sleep:
+    description: Seconds dgoss waits before it runs the tests
+    required: false
+    default: "30"
+
+runs:
+  using: composite
+  steps:
+    - name: Prepare
+      id: prep
+      shell: bash
+      run: |
+        if test -f "./apps/${{ inputs.container }}/Dockerfile"; then
+          CATEGORY="apps"
+        else
+          CATEGORY="base"
+        fi
+        echo "category=${CATEGORY}" >> $GITHUB_OUTPUT
+        VERSION=$(cat ./${CATEGORY}/${{ inputs.container }}/VERSION)
+        echo "version=${VERSION}" >> $GITHUB_OUTPUT
+        PLATFORM=$(cat ./${CATEGORY}/${{ inputs.container }}/PLATFORM)
+        echo "platform=${PLATFORM}" >> $GITHUB_OUTPUT
+        if test -f "./${CATEGORY}/${{ inputs.container }}/goss.yaml"; then
+          echo "goss=true" >> $GITHUB_OUTPUT
+        else
+          echo "goss=false" >> $GITHUB_OUTPUT
+        fi
+        echo "digest=$(cat "./${CATEGORY}/${{ inputs.container }}/DIGEST" 2>/dev/null)" >> $GITHUB_OUTPUT
+
+    - name: Set up QEMU
+      if: ${{ inputs.push == 'true' }}
+      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      with:
+        platforms: amd64,arm64,arm
+
+    - name: Login to Docker Hub
+      if: ${{ inputs.push == 'true' }}
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+      with:
+        username: ${{ inputs.docker-user }}
+        password: ${{ inputs.docker-pass }}
+
+    - name: Login to GHCR
+      if: ${{ inputs.push == 'true' }}
+      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ inputs.ghcr-token }}
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      with:
+        version: latest
+        driver-opts: image=moby/buildkit:latest
+
+    - name: Cache Docker layers
+      if: ${{ inputs.push == 'true' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: /tmp/.buildx-cache
+        key: ${{ inputs.cache-registry }}/${{ github.repository_owner }}/${{ inputs.container }}
+        restore-keys: |
+          ${{ inputs.cache-registry }}/${{ github.repository_owner }}/${{ inputs.container }}
+
+    - name: Set up goss/dgoss
+      if: ${{ steps.prep.outputs.goss == 'true' }}
+      shell: bash
+      run: |
+        GOSS_VERSION=v0.3.16
+        base="https://github.com/goss-org/goss/releases/download/${GOSS_VERSION}"
+        curl -fsSL "${base}/goss-linux-amd64" -o /tmp/goss
+        curl -fsSL "${base}/dgoss" -o /tmp/dgoss
+        sha256sum -c - <<'EOF'
+        827e354b48f93bce933f5efcd1f00dc82569c42a179cf2d384b040d8a80bfbfb  /tmp/goss
+        384d5f6eb5a8f11df0da838cb059f0fdfb272469f275c5ce17d00ac2ae34ef05  /tmp/dgoss
+        EOF
+        install -m 0755 /tmp/goss /tmp/dgoss /usr/local/bin/
+
+    - name: Build test image
+      if: ${{ steps.prep.outputs.goss == 'true' }}
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+      with:
+        build-args: |
+          VERSION=${{ steps.prep.outputs.version }}
+          DIGEST=${{ steps.prep.outputs.digest }}
+        secrets: ${{ inputs.mise-github-token != '' && format('github_token={0}', inputs.mise-github-token) || '' }}
+        context: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}
+        file: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}/Dockerfile
+        load: true
+        tags: |
+          ghcr.io/${{ github.repository_owner }}/${{ inputs.container }}:test
+        cache-from: ${{ inputs.push == 'true' && 'type=local,src=/tmp/.buildx-cache' || '' }}
+        cache-to: ${{ inputs.push == 'true' && 'type=local,dest=/tmp/.buildx-cache,mode=max' || '' }}
+
+    - name: Run GOSS tests
+      if: ${{ steps.prep.outputs.goss == 'true' }}
+      shell: bash
+      env:
+        GOSS_FILE: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}/goss.yaml
+        GOSS_SLEEP: ${{ inputs.goss-sleep }}
+      run: |
+        dgoss run ghcr.io/${{ github.repository_owner }}/${{ inputs.container }}:test
+
+    - name: Build
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+      with:
+        build-args: |
+          VERSION=${{ steps.prep.outputs.version }}
+          DIGEST=${{ steps.prep.outputs.digest }}
+        secrets: ${{ inputs.mise-github-token != '' && format('github_token={0}', inputs.mise-github-token) || '' }}
+        context: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}
+        file: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}/Dockerfile
+        push: ${{ inputs.push }}
+        platforms: ${{ inputs.push == 'true' && steps.prep.outputs.platform || '' }}
+        tags: |
+          ${{ inputs.push == 'true' && format('buvis/{0}:latest', inputs.container) || '' }}
+          ${{ inputs.push == 'true' && format('buvis/{0}:v{1}', inputs.container, steps.prep.outputs.version) || '' }}
+          ${{ inputs.push == 'true' && format('ghcr.io/{0}/{1}:latest', github.repository_owner, inputs.container) || '' }}
+          ${{ inputs.push == 'true' && format('ghcr.io/{0}/{1}:v{2}', github.repository_owner, inputs.container, steps.prep.outputs.version) || '' }}
+        cache-from: ${{ inputs.push == 'true' && 'type=local,src=/tmp/.buildx-cache' || '' }}
+        cache-to: ${{ inputs.push == 'true' && 'type=local,dest=/tmp/.buildx-cache,mode=max' || '' }}

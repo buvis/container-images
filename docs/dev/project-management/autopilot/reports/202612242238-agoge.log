@@ -1,0 +1,43 @@
+All six specialists (walter, heidi, judy, wendy, peggy, trudy) are running in the background. Trudy's authorization came from the `--authorized autoclaude-drain` invocation. When all six return, I'll check the target is unchanged, audit and merge the findings, and write the report.
+
+Safeguards stopped trudy, the security lane, with a `[cyber]` flag before it reported. I won't reword and retry it or do its probes myself, so the report will mark security `unverified`. The other five lanes are still running.
+
+The size check added nothing I need, so I'm leaving the disk as it is and waiting for walter, heidi, judy and wendy.
+
+Judy finished (16 UX findings, partial because the disk filled). I'm waiting for walter, heidi and wendy.
+
+Walter finished with all three journey rows walked (11 findings). I'm waiting for heidi and wendy.
+
+Peggy has now fully finished and about 879 MB is free. Still waiting for heidi and wendy.
+
+Wendy finished (8 release findings). Only heidi is left, and the disk is down to 281 MB free.
+
+Partly done. The agoge run on `container-images` (`feature/backlog-batch`, 3b378ae2) is reported and committed (`001b5113`, not pushed), but **the security lane did not run**.
+
+**Result:** 53 findings: 2 critical, 22 high, 17 medium, 12 low. 34 were observed running the product, 17 against mocks and 2 are unverified.
+
+Worst ones:
+- **Exchanger data loss:** an FCS outage during a symbol refresh deletes all FCS rate history and favorites, and reports success.
+- **Koolna data loss:** one click in the webui deletes an environment and its volumes, with no confirmation (the click was tested against a mocked API).
+- **Wrong credentials:** a new environment reuses the old Git token of a deleted one with the same name.
+- **Branch blocker:** `.github/scripts/validate-version.sh` is not executable, so 13 bats tests fail.
+
+**Checks that did not run**
+- **Security:** an API safeguard (`[cyber]`) stopped trudy before any report. I did not retry. This run says nothing about security.
+- **Disk space:** it cut short the browser (clara UI, terminal rendering) and performance (operator reconcile) checks.
+- **No Docker or kubelet:** image builds and pod runtime were not tested.
+
+The tracked and untracked files that were there before are unchanged. No tests were authored, because the tree was not clean. No PRDs were filed.
+
+Report: `docs/dev/project-management/audit-results/agoge-2026-12-26.md`
+
+**Call to action**
+
+Required (you), because the disk is almost full (119 MB free at last check) and warden refused my cleanup:
+1. Stop the leftover test API server: `kill 35466`
+2. Delete the run's scratch directories, about 13 GB: `rm -rf /var/folders/m6/1mnc9pdn28d5vdxy4hxyr1m40000gn/T/agoge-*`
+3. Decide which findings become work: `/run-agoge --resume ~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/audit-results/agoge-2026-12-26.md`
+
+Follow-up:
+- The security lane is still uncovered. This is recorded in the report summary.
+Error: Claude Code could not save all of this session's transcript under ~/.claude because the disk is full (ENOSPC). If you resume this session, part of the conversation may be missing. Free up space on that disk before the next run.

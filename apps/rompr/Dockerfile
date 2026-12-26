@@ -35,11 +35,11 @@ RUN \
 # Get latest rompr release
 # hadolint ignore=DL3008,DL3015,SC2086
 RUN \
-  curl -k -L -o rompr.zip https://github.com/fatg3erman/RompR/releases/download/${VERSION}/rompr-${VERSION}.zip \
+  curl -L -o rompr.zip https://github.com/fatg3erman/RompR/releases/download/${VERSION}/rompr-${VERSION}.zip \
   && unzip -d /app rompr.zip \
   && rm rompr.zip \
   && mkdir /app/rompr/{prefs,albumart} \
-  && chown -R www-data:www-data /app \
+  && chown -R kah:kah /app \
   && printf "umask %d" "${UMASK}" >> /etc/bash.bashrc
 
 # Configure web server
@@ -55,7 +55,10 @@ RUN \
   && sed -ri -e  's/^display_errors =.*/display_errors = On/g' /etc/php/${PHP_VERSION}/fpm/php.ini \
   && sed -ri -e  's/^display_startup_errors =.*/display_startup_errors = On/g' /etc/php/${PHP_VERSION}/fpm/php.ini \
   && echo "<?php phpinfo(); ?>" > /app/rompr/phpinfo.php \
-  && update-rc.d php${PHP_VERSION}-fpm defaults
+  && sed -ri -e 's|^listen = .*|listen = /run/php/rompr-fpm.sock|' -e '/^listen\.(owner|group)/d' /etc/php/${PHP_VERSION}/fpm/pool.d/www.conf \
+  && sed -ri -e 's|^;?pid = .*|pid = /run/php/php-fpm.pid|' -e 's|^;?error_log = .*|error_log = /proc/self/fd/2|' /etc/php/${PHP_VERSION}/fpm/php-fpm.conf \
+  && sed -ri -e 's|^pid .*|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf \
+  && chown -R kah:kah /run/php /var/lib/nginx /var/log/nginx
 
 # Switch to app directory
 WORKDIR "/app"
@@ -69,6 +72,8 @@ VOLUME ["/app"]
 # Copy the configuration and scripts
 COPY ./config/nginx_default /etc/nginx/sites-available/default
 COPY ./entrypoint.sh /entrypoint.sh
+
+USER kah
 
 # Start rompr
 CMD ["/entrypoint.sh"]

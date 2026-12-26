@@ -1,4 +1,5 @@
-export type KoolnaPhase = 'Running' | 'Pending' | 'PullingImage' | 'Suspended' | 'Failed' | (string & {})
+import type { KnownKoolnaPhase } from './phases.gen'
+export type KoolnaPhase = KnownKoolnaPhase | (string & {})
 
 export interface Koolna {
   name: string
@@ -6,6 +7,7 @@ export interface Koolna {
   branch: string
   phase: KoolnaPhase
   ip?: string
+  lastError?: string
   suspended: boolean
   sshPublicKey?: string
 }
@@ -116,10 +118,12 @@ export async function updateDefaults(defaults: DotfilesDefaults): Promise<Dotfil
   return parseResponse<DotfilesDefaults>(response)
 }
 
-export async function listBranches(repo: string, secret?: string): Promise<string[]> {
-  const params = new URLSearchParams({ repo })
-  if (secret) params.set('secret', secret)
-  const response = await fetch(`/api/branches?${params}`)
+export async function listBranches(repo: string, token?: string): Promise<string[]> {
+  const response = await fetch('/api/branches', {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify(token ? { repo, token } : { repo }),
+  })
   return parseResponse<string[]>(response)
 }
 

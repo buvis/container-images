@@ -35,19 +35,33 @@ skipped.
 
 ## Bootstrap state protocol
 
-The bootstrap script written to `/cache/.koolna/bootstrap.sh` exposes its
-progress and failures through three files in `/cache/.koolna/`. Any process
-running inside the koolna pod with write access to that directory (the
-bootstrap script itself, dotfiles install hooks, an operator using `kubectl
-exec`) can participate in the protocol.
+`clone.sh` installs the bootstrap script at `/cache/.koolna/bootstrap.sh`. The
+script reports its PID, progress and failures through files in
+`/cache/.koolna/`. Any process running inside the koolna pod with write access
+to that directory (the bootstrap script itself, dotfiles install hooks, an
+operator using `kubectl exec`) can participate in the protocol.
 
-### Files
+### Names and paths
 
-| File | Purpose | Writers |
-| ---- | ------- | ------- |
-| `phase`  | Single-line status string. Last-writer-wins. | bootstrap.sh, dotfiles, anyone with write access |
-| `failed` | One-way failure marker. Presence freezes the bootstrap-step annotation. | bootstrap.sh EXIT trap |
-| `ready`  | One-way success sentinel. session-manager waits for it. | bootstrap.sh on the success path |
+| Name | Path | Purpose | Writers | Readers |
+| ---- | ---- | ------- | ------- | ------- |
+| `KOOLNA_DIR`    | `/cache/.koolna`              | Directory that holds the files below. | `clone.sh` creates it | all scripts and the operator, through the paths below |
+| `READY_MARKER`  | `/cache/.koolna/ready`        | One-way success sentinel. | `bootstrap.sh` on the success path (removes a stale one at start); `clone.sh` removes a stale file at pod start | session-manager |
+| `PHASE_FILE`    | `/cache/.koolna/phase`        | Single-line status string. Last-writer-wins. | `bootstrap.sh` (removes a stale one at start), dotfiles, anyone with write access; `clone.sh` removes a stale file at pod start | session-manager |
+| `FAILED_MARKER` | `/cache/.koolna/failed`       | One-way failure marker. Presence freezes the bootstrap-step annotation. | `bootstrap.sh` EXIT trap (removes a stale one at start); `clone.sh` removes a stale file at pod start | session-manager |
+| `PID_FILE`      | `/cache/.koolna/pid`          | PID of the main container's bootstrap process. | `bootstrap.sh`; `clone.sh` removes a stale file at pod start | session-manager `entrypoint.sh`, the operator's session-manager liveness probe |
+| `BOOTSTRAP_SH`  | `/cache/.koolna/bootstrap.sh` | Entrypoint of the main container. | `clone.sh` | the main container, which the operator's pod spec tells to `exec` it |
+
+session-manager waits for `ready` before it creates tmux sessions and writes
+`/tmp/koolna-ready`.
+
+The paths are defined in only these places:
+
+- `apps/koolna-git-clone/koolna-markers.env`
+- `apps/koolna-session-manager/koolna-markers.env`
+- `apps/koolna-operator/internal/markers/markers.go`
+
+`KOOLNA_DIR` is a test override. Do not set it in an env Secret.
 
 ### Forwarding
 
@@ -77,6 +91,9 @@ container-restart behaviour and cgroup-level fixes.
 - `Running init command` - `INIT_COMMAND` execution, when set.
 - `Installing tools` - `mise install` for tools the workspace declares.
 - `Ready` - bootstrap finished; `ready` sentinel touched.
+
+If mise is still missing after the installer runs, bootstrap exits and `phase`
+reads `Failed: mise install (exit 1)`.
 
 Dotfiles repos can opt in to the protocol by writing finer phases (e.g.
 `Installing zoxide`, `Installing claude`) to `phase` from inside their

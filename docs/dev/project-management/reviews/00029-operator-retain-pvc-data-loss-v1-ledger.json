@@ -1,0 +1,114 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The Retain deletion tests check presence and deletion timestamps but permit replacement PVCs with lost data. Record both original UIDs and assert they remain unchanged.",
+    "file": "apps/koolna-operator/internal/controller/koolna_pvc_ownership_test.go:361",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new default-policy tests create fresh PVCs only. Pre-create same-name PVCs without owner references and verify an empty policy deletes both adopted claims.",
+    "file": "apps/koolna-operator/internal/controller/koolna_pvc_ownership_test.go:375",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A `releasePVCs` failure on the live-reconcile path is untested (the injected failures all run on a deleted CR, so swallowing the error here would pass)",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:131",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "README says `kubectl delete koolna` wipes the cache PVC, which is no longer true under `deletionPolicy: Retain`; qualify it as line 60 does",
+    "file": "apps/koolna-session-manager/README.md:52",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`Reconcile` spans lines 79-189, over the 50-line limit, and koolna_controller.go (1128 lines) and koolna_controller_test.go (1778 lines) exceed the 800-line limit; all were already over before this diff",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:79",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`releasePVCs` runs before every other reconcile step, so any PVC Get/Update error (a transient write conflict, or a ClusterRole without `update` on PVCs) sets the Koolna to `Failed`, clears PodName/IP/PVCName, and blocks pod create, suspend and Service until it clears. The CHANGELOG warns only to apply the ClusterRole first.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:131",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Delete branch removes PVCs by name only, with no label or ownership check. With an empty `deletionPolicy`, a hand-made PVC named `<koolna>-workspace` or `<koolna>-cache` is destroyed. This matches the PRD and is documented in the README and CHANGELOG.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:320",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`deletionPolicy` has no CRD enum, so a typo such as `delete` or `retain` is accepted and silently takes the retain branch. This loses no data, but it can leave PVCs that a same-named Koolna later adopts. The PRD does not require the validation.",
+    "file": "apps/koolna-operator/api/v1alpha1/koolna_types.go:75",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Confirm generated manifest consistency by running `make manifests generate && git diff --exit-code HEAD -- config/rbac config/crd api` from the operator module.",
+    "file": "apps/koolna-operator/config/rbac/role.yaml:30",
+    "reason": "controller-gen is blocked by the warden command filter in this session; needs a run outside it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Envtest has no garbage collector. Real foreground deletion ordering remains outside the PRD's envtest acceptance scope.",
+    "file": "apps/koolna-operator/internal/controller/koolna_pvc_ownership_test.go:196",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The lifted `cleanupKoolna` builds a `KoolnaReconciler` identical to the one in `reconcileKoolnaWith` (apps/koolna-operator/internal/controller/koolna_pvc_ownership_test.go:60); extract one `newTestReconciler(client)` helper and use it in both",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:43",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A failed legacy-ownerRef release (PVC update conflict, or ClusterRole not yet granting `update`) aborts the whole reconcile, including suspend and pod recreation. The deferred status update then marks a possibly running workspace Failed and blanks PodName, IP and both PVC names. No test covers this non-deletion failure path.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:131",
+    "reason": "single-voice; same issue as the cycle 1 discard of the releasePVCs failure path"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The guardrail requires no owner references, although migration deliberately preserves unrelated owners. Specify no owner reference to the reconciled Koolna.",
+    "file": "CLAUDE.md:11",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The upgrade check rejects legitimate references to another Koolna. Require absence of the matching group, kind and name, and specify the target namespace in the command.",
+    "file": "apps/koolna-operator/CHANGELOG.md:42",
+    "reason": "single-voice"
+  }
+]

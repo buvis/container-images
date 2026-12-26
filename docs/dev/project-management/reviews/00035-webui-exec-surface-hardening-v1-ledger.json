@@ -1,0 +1,242 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "An anonymous listing keeps the system and global git config, so a server-level credential helper could answer it. The PRD says a tokenless call runs with no credential config, but it also says that call gets no `GIT_CONFIG_*` variable.",
+    "file": "apps/koolna-webui/handlers/api.go:602",
+    "reason": "Requirements conflict inside the PRD: its task text forbids any `GIT_CONFIG_*` variable on a tokenless call, and the reviewed design follows that text. Not reachable today: the shipped image holds no git binary."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The file `api.go` is 1151 lines, over the 800-line limit; it was 1118 before this change.",
+    "file": "apps/koolna-webui/handlers/api.go:39",
+    "reason": "Pre-existing; Bob lists it as out of scope and a split of unrelated endpoints is not part of this PRD."
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "Handlers decode JSON whatever the Content-Type is, so a cross-site form that uses the cached basic-auth of the browser could POST /api/koolnas with an `initCommand`. The NetworkPolicy does not stop it. Read from the code, not tried in a browser.",
+    "file": "apps/koolna-webui/handlers/api.go:675",
+    "reason": "Outside this PRD and there before it, but a real request-forgery path on a shell-granting API. Kept as a record, not discarded: needs its own PRD."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A single JSON decode accepts trailing garbage or a second JSON document. Require EOF after the first object.",
+    "file": "apps/koolna-webui/handlers/api.go:575",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The error of the credential file removal is discarded. Check it and report the failure without the credential.",
+    "file": "apps/koolna-webui/handlers/api.go:609",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The GET rejection test accepts a 500 as success. Assert HTTP 405 and zero git calls.",
+    "file": "apps/koolna-webui/handlers/api_branches_test.go:240",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Failed assertions print whole recorded git calls, with the inherited process environment and the credential content. Report only the call count and the repo.",
+    "file": "apps/koolna-webui/handlers/api_branches_test.go:274",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The branch fixture builds a dynamic client that the handler never uses. Pass nil.",
+    "file": "apps/koolna-webui/handlers/api_branches_test.go:68",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`scanner.Err()` is not checked, so a read error can return a partial list with 200.",
+    "file": "apps/koolna-webui/handlers/api.go:631",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The request body is decoded with no size limit. Wrap it in `http.MaxBytesReader`.",
+    "file": "apps/koolna-webui/handlers/api.go:575",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The deadline test gives the fake git 1 s to start its child, so it can fail on a loaded host.",
+    "file": "apps/koolna-webui/handlers/api_branches_test.go:581",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The token path adds GIT_CONFIG_NOSYSTEM and GIT_CONFIG_GLOBAL and strips GIT_DIR, which the PRD does not ask for.",
+    "file": "apps/koolna-webui/handlers/api.go:616",
+    "reason": "single-voice; the reviewed design requires it, and Blake calls it defensible."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A SIGKILL of the git process group can strand the `.lock` file of git credential-store with the token in it. `os.MkdirTemp` plus `os.RemoveAll` would cover it.",
+    "file": "apps/koolna-webui/handlers/api.go:609",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A git failure answers 500, while the PRD lists the outputs as a branch list or 4xx.",
+    "file": "apps/koolna-webui/handlers/api.go:625",
+    "reason": "single-voice; the reviewed design sets 500."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The new Go tests live in `api_branches_test.go`, not in the `api_test.go` that the PRD names.",
+    "file": "apps/koolna-webui/handlers/api_branches_test.go:174",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The stale-response guard (`latestBranchRequest`) is not in the PRD.",
+    "file": "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx:141",
+    "reason": "single-voice; it closes the overlapping-request race that the token blur makes likely."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The error frame has no CR/LF, so repeated errors run together on one line and a redraw can overwrite one.",
+    "file": "apps/koolna-webui/frontend/src/lib/webtty.ts:75",
+    "reason": "single-voice; the PRD asks for the text as received."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The NetworkPolicy manifest has no `metadata.namespace`, so a direct `kubectl apply -f` of that file could land in another namespace.",
+    "file": "apps/koolna-webui/deploy/networkpolicy.yaml:4",
+    "reason": "single-voice; the design leaves the namespace to kustomize, and the rendered output has `koolna`."
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "CI runs Go tests only for koolna-operator, so the webui Go and vitest tests do not run there.",
+    "file": ".github/workflows/test.yaml:252",
+    "reason": "Outside this PRD and there before it. Kept as a record: the new tests guard nothing in CI until a job runs them."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Fetch stubs stay installed after the tests. Restore them with `afterEach(() => vi.unstubAllGlobals())`.",
+    "file": "apps/koolna-webui/frontend/src/api/koolna.test.ts:4",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm that the rendered NetworkPolicy belongs to `koolna` and keeps both selectors in one peer.",
+    "file": "apps/koolna-webui/deploy/networkpolicy.yaml:1",
+    "reason": "Resolved in this cycle: `kubectl kustomize apps/koolna-webui/deploy` renders namespace `koolna` and one peer with both selectors."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "NetworkPolicy enforcement depends on the network plugin and the controller labels of the cluster.",
+    "file": "apps/koolna-webui/deploy/networkpolicy.yaml:12",
+    "reason": "single-voice; accepted risk in the PRD."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Prior R3 remains partly open. The loader tests call `load` directly, so removing the token-field blur callback leaves every test green. Add a form-level test that blurs the token field and checks the second listing receives the trimmed token.",
+    "file": "apps/koolna-webui/frontend/src/components/KoolnaCreate.tsx:370",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The shared repository pattern accepts URLs containing user information that the handler now rejects. The form shows no validation error and silently clears suggestions. Reject user information before lookup and test that no request runs.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.ts:3",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new token matrix repeats every existing invalid-URL case against unchanged validation. Those additional cases pass before the fix and never check whether the typed token appears in the response. Restrict the matrix to the new user-information cases and assert both credential markers are absent.",
+    "file": "apps/koolna-webui/handlers/api_branches_test.go:219",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Ordinary success tests construct manually controlled promises and wait for timers unnecessarily. Use `mockResolvedValueOnce` for immediate results and reserve `nextListing` for tests that control completion order.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.test.ts:45",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "With a token the git env also gets GIT_CONFIG_NOSYSTEM=1 and GIT_CONFIG_GLOBAL=/dev/null; the spec adds only GIT_CONFIG_COUNT, KEY_0 and VALUE_0. So proxy, CA or insteadOf settings in system or global git config apply to anonymous listings but not to token listings.",
+    "file": "apps/koolna-webui/handlers/api.go:591",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Behavior beyond the spec: repo URLs with userinfo or an empty hostname are rejected (api.go:613), and GIT_DIR is stripped from the env (api.go:575). The default git call also adds Dir=\"/\", process-group kill and WaitDelay (api.go:65-69).",
+    "file": "apps/koolna-webui/handlers/api.go:613",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "New module not in the spec's repository structure: it drops stale listing responses and clears suggestions without sending a request when the repo URL fails a regex. The spec asks only that fetchBranches pass the typed token.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.ts:5",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm the extracted loader and its new test compile through the full frontend build with `npm --prefix apps/koolna-webui/frontend run build`.",
+    "file": "apps/koolna-webui/frontend/src/api/branchLoader.test.ts:1",
+    "reason": "Resolved in this cycle: the full frontend build ran in this session and exited 0."
+  }
+]

@@ -1,0 +1,130 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "SIGTERM during a pod-exec websocket connect does not exit 143: kubernetes 37.0.3 `websocket_call` catches `SystemExit` and re-raises it as `ApiException`, so the script exits 1 with a traceback (the pod still stops); the stubbed exec test blocks only after the connect and cannot see this",
+    "file": "apps/kube-exec/scripts/kube_exec.py:8",
+    "reason": "the PRD prescribes this exact sys.exit(143) handler; the script still stops on SIGTERM (exit 1), which is the goal, and os._exit would drop buffered output"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The \"without SIGTERM runs the command in every pod and exits 0\" test also passes against the pre-change script; it is only a happy-path guard for the handler change",
+    "file": "tests/shell/kube_exec.bats:153",
+    "reason": "deliberate happy-path guard: it pins that adding the handler does not change a normal run"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "critical",
+    "issue": "`validate-version.sh` is in git as 100644 but is run directly, so `bats tests/shell/` fails 13 tests (all of `validate_version.bats`, re-run). This misses the Phase 2 acceptance and fails the `shell-tests` job. The version-update step at `.github/workflows/get-latest-versions.yaml:67` would also stop with \"permission denied\"",
+    "file": ".github/scripts/validate-version.sh:1",
+    "reason": "not a defect of this PRD: commit 7ba4c0e9 of PRD 00042 (hold) added the file before work_start_sha and this diff does not touch it; recorded in the batch deferred JSON, warrant 5a328b183c80a9fec4402f1caaac87e6 is pending"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "SIGTERM during Kubernetes imports is lost while Python is PID 1. Register the handler immediately after the standard-library imports and add a blocking-import regression test.",
+    "file": "apps/kube-exec/scripts/kube_exec.py:5",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Prepare suppresses every DIGEST read error. Check file existence separately and let a failed read of an existing file terminate the step.",
+    "file": ".github/actions/build-image/action.yaml:59",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Prepare accepts multiline DIGEST content and writes it directly to the GitHub output file. Validate present digests against `^sha256:[a-f0-9]{64}$` and test malformed input.",
+    "file": ".github/actions/build-image/action.yaml:59",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new digest command interpolates the container input directly into shell source. Pass the input through a step environment variable and quote its expansion throughout Prepare.",
+    "file": ".github/actions/build-image/action.yaml:59",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The design's CLAUDE.md edit is not done, so the guardrail still says dep-map is incomplete for debian-slim and still lists the closed mopidy, USER and exec gaps (already recorded in the deferred JSON)",
+    "file": "CLAUDE.md:39",
+    "reason": "already in the batch deferred JSON as a follow-up of this PRD"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The shell suite reports 138 passed, 13 failed and zero skipped. All failures belong to held PRD 00042. They also prevent the subsequent compile step from running on this revision. The current task explicitly excludes the script-mode repair.",
+    "file": ".github/workflows/test.yaml:141",
+    "reason": "not a defect of this PRD: commit 7ba4c0e9 of PRD 00042 (hold) added the file before work_start_sha and this diff does not touch it; recorded in the batch deferred JSON, warrant 5a328b183c80a9fec4402f1caaac87e6 is pending"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The design says the SIGTERM handler has no test despite the new blocking-call tests. Update the test strategy to describe their coverage.",
+    "file": "docs/dev/project-management/designs/00044-packaging-hygiene-and-reproducibility-v1-design.md:167",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Task 12 acceptance `bats tests/shell/` passes is not met: 13 failures at HEAD, all in validate_version.bats (baseline from held PRD 00042, not caused by this diff), so the shell-tests CI job stays red until that is fixed",
+    "file": "tests/shell/validate_version.bats",
+    "reason": "not a defect of this PRD: commit 7ba4c0e9 of PRD 00042 (hold) added the file before work_start_sha and this diff does not touch it; recorded in the batch deferred JSON, warrant 5a328b183c80a9fec4402f1caaac87e6 is pending"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify Renovate extraction and lookup. Run `LOG_LEVEL=debug renovate --platform=local --dry-run=lookup` and confirm the Debian digest, Mopidy deb version and yt-dlp pin appear with their intended datasources.",
+    "file": "renovate.json:16",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify image builds or Iris availability. Run the Test workflow for a Debian digest change and confirm the base build, all four consumer builds and the Iris HTTP 200 assertion succeed.",
+    "file": "apps/mopidy/goss.yaml:5",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify the remaining lint and compilation criteria (yamllint, hadolint, shellcheck, py_compile).",
+    "file": "N/A",
+    "reason": "single-voice; yamllint and shellcheck were run and exited 0, the bats tests execute kube_exec.py, hadolint was refused by warden"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The required changelog entry names `youtube-dl`, so the repository-wide Mopidy grep acceptance check fails. The installation files satisfy the removal requirement. Resolving the contradictory acceptance criteria requires a specification correction.",
+    "file": "apps/mopidy/CHANGELOG.md:8",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`py_compile` checks syntax but cannot detect missing imported packages. Runtime import validation exceeds the compile-only gate specified by the PRD.",
+    "file": ".github/workflows/test.yaml:145",
+    "reason": "single-voice"
+  }
+]

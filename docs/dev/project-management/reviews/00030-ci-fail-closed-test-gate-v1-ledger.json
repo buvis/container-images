@@ -1,0 +1,26 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Tests 3 (\"gate always runs under the required check name\") and 4 (\"changes job cannot be skipped\") pass against the pre-change workflow, which fails rubric rule R2 as literally worded. The design asks for both as invariant guards and each can still fail if its invariant is broken; both reviewers recommend keeping them.",
+    "file": "tests/shell/ci_gate.bats:64",
+    "reason": "accepted: the design requires both tests as guards of invariants that did not change; both reviewers recommend keeping them"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The `changes` guard misses valid YAML such as `if : false`. Allow whitespace before the colon for both guarded keys.",
+    "file": "tests/shell/ci_gate.bats:76",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm the required workflow lint with `yamllint -c .github/yamllint.config.yaml .github/workflows/test.yaml`.",
+    "file": ".github/workflows/test.yaml:279",
+    "reason": "check run during the cycle 1 review: exit 0, no output"
+  }
+]

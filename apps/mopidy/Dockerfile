@@ -45,11 +45,13 @@ RUN \
   && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* ~/.cache
 
 # Install Mopidy
+# renovate: datasource=deb depName=mopidy versioning=deb registryUrl=https://apt.mopidy.com?suite=trixie&components=main&binaryArch=amd64
+ARG MOPIDY_VERSION=4.0.5-1
 # hadolint ignore=DL3008,DL3015,SC2086
 RUN \
   apt-get update \
   && apt-get install -y --no-install-recommends \
-  mopidy \
+  mopidy=${MOPIDY_VERSION} \
   python3-full \
   python3-pip \
   python3-setuptools \
@@ -64,21 +66,21 @@ RUN \
   && usermod -G audio kah \
   && printf "umask %d" "${UMASK}" >> /etc/bash.bashrc
 
-# Patch scan.py for GStreamer 1.25-1.26.2 StructureWrapper compat (remove when GStreamer >= 1.26.3 or Mopidy >= 4.0)
-COPY ./patches/fix-gstreamer-structurewrapper.py /tmp/fix-gstreamer-structurewrapper.py
-RUN python3 /tmp/fix-gstreamer-structurewrapper.py && rm /tmp/fix-gstreamer-structurewrapper.py
-
 # Install Mopidy extensions
 # pip resolves against the apt-installed Mopidy/pygobject/... and only adds what is
 # missing. Do NOT add --ignore-installed: it makes pip reinstall Mopidy and pygobject
-# from PyPI (pygobject has no wheel and no compiler is present, so the build fails, and
-# a PyPI Mopidy would shadow the patched scan.py). If pip ever needs to *replace* an
-# apt-owned package it fails with "uninstall-no-record-file" -- fix that by pinning the
-# offending dependency in requirements.txt, not by shadowing apt.
+# from PyPI (pygobject has no wheel and no compiler is present, so the build fails).
+# If pip ever needs to *replace* an apt-owned package it fails with
+# "uninstall-no-record-file" -- fix that by pinning the offending dependency in
+# requirements.txt, not by shadowing apt.
 COPY ./requirements.txt /tmp/requirements.txt
 RUN \
   python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt \
   && rm /tmp/requirements.txt
+
+# Patch Iris for Mopidy 4 (remove when the pinned Iris release supports it)
+COPY ./patches/fix-iris-mopidy4.py /tmp/fix-iris-mopidy4.py
+RUN python3 /tmp/fix-iris-mopidy4.py && rm /tmp/fix-iris-mopidy4.py
 
 # Switch to app directory
 WORKDIR "/app"

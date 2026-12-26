@@ -1,30 +1,27 @@
 #!/bin/sh
 set -eu
 
+# Ignore an inherited KOOLNA_DIR: the marker paths are fixed.
+unset KOOLNA_DIR
+. /koolna-markers.env
+
+# Helper functions (wait_for_target_pid, json_escape, credential sync, ...)
+# live in /lib.sh so they can be unit-tested via tests/shell/ without
+# spinning up the whole entrypoint. Source first: the PID wait below needs it,
+# and so does the EXIT trap (installed later), which relies on json_escape.
+. /lib.sh
+
 # The koolna container's bootstrap.sh writes its PID to this file as its
 # first action. We poll for it and verify the PID is still alive. This is
 # more reliable than scanning /proc for a distinctive cmdline because
 # bootstrap.sh changes what it's running mid-bootstrap (shell -> dotfiles
 # command -> mise install -> sleep infinity, all as the same PID via exec).
-KOOLNA_PID_FILE="/cache/.koolna/pid"
-echo "waiting for koolna bootstrap.sh to publish its PID at $KOOLNA_PID_FILE..."
-i=0
-TARGET_PID=""
-while [ -z "$TARGET_PID" ]; do
-  i=$((i + 1))
-  if [ "$i" -ge 60 ]; then
-    echo "timeout: koolna PID file not found after 60s"
-    exit 1
-  fi
-  if [ -f "$KOOLNA_PID_FILE" ]; then
-    candidate=$(cat "$KOOLNA_PID_FILE" 2>/dev/null || true)
-    if [ -n "$candidate" ] && [ -d "/proc/$candidate" ]; then
-      TARGET_PID="$candidate"
-      break
-    fi
-  fi
-  sleep 1
-done
+echo "waiting for koolna bootstrap.sh to publish its PID at $PID_FILE..."
+TARGET_PID_FILE=/tmp/koolna-target-pid
+PROC_DIR=/proc
+PID_WAIT_ATTEMPTS=60
+POLL_INTERVAL=1
+wait_for_target_pid || exit 1
 echo "found koolna main container process at PID $TARGET_PID"
 
 # Auto-detect UID, GID, HOME, PATH, and username from main container
@@ -61,12 +58,6 @@ echo "detected uid=$KOOLNA_UID gid=$KOOLNA_GID home=$HOME user=$KOOLNA_USERNAME"
 
 NSENTER_USER="nsenter --target $TARGET_PID --mount --uts --ipc --net --pid --cgroup --setuid $KOOLNA_UID --setgid $KOOLNA_GID --"
 
-# Helper functions (json_escape, credential sync, wait_for_bootstrap, ...)
-# live in /lib.sh so they can be unit-tested via tests/shell/ without
-# spinning up the whole entrypoint. Source before defining set_bootstrap_step
-# so the EXIT trap (installed below) can rely on json_escape being available.
-. /lib.sh
-
 # Annotate the pod with the current bootstrap step so the operator can surface
 # it in the Koolna CR condition message. Uses the same SA token as credential sync.
 # Tracks the last announced step so the EXIT trap can report where we failed.
@@ -102,7 +93,6 @@ on_exit() {
 trap on_exit EXIT
 
 WS="/workspace"
-KOOLNA_DIR="/cache/.koolna"
 KOOLNA_GC="$KOOLNA_DIR/.gitconfig"
 if [ -f "$KOOLNA_GC" ]; then
   $NSENTER_USER git config --global include.path "$KOOLNA_GC"
@@ -128,7 +118,7 @@ setup_sshd() {
   SSH_PUBKEY_FILE="/etc/koolna/ssh/authorized_keys"
   [ ! -r "$SSH_PUBKEY_FILE" ] && return
 
-  SSH_HOST_KEY_DIR="/cache/.koolna/ssh"
+  SSH_HOST_KEY_DIR="$KOOLNA_DIR/ssh"
   SSH_DIR="$HOME/.ssh"
 
   mkdir -p "$SSH_HOST_KEY_DIR"
@@ -186,14 +176,11 @@ fi
 
 NSENTER_CMD="$NSENTER_USER $KOOLNA_SHELL -l"
 
-# Wait for bootstrap.sh to finish (writes /cache/.koolna/ready) or fail
-# (touches /cache/.koolna/failed). wait_for_bootstrap is sourced from /lib.sh
+# Wait for bootstrap.sh to finish (writes $READY_MARKER) or fail
+# (touches $FAILED_MARKER). wait_for_bootstrap is sourced from /lib.sh
 # and forwards each phase change to the bootstrap-step annotation as it goes.
 # No timeout: if the install genuinely hangs, the readiness probe keeps the
 # pod un-ready and an operator can investigate via `kubectl logs ... -c koolna`.
-READY_MARKER="$KOOLNA_DIR/ready"
-PHASE_FILE="$KOOLNA_DIR/phase"
-FAILED_MARKER="$KOOLNA_DIR/failed"
 if ! wait_for_bootstrap; then
   # The phase string written by bootstrap.sh's trap is already in
   # "Failed: <phase> (exit <rc>)" shape. Clear our own EXIT trap before
@@ -215,18 +202,16 @@ export LC_CTYPE=C.UTF-8
 # otherwise pin the secret at the pre-flag hash forever.
 ensure_claude_onboarded
 if [ -n "${KOOLNA_AUTH_SECRET:-}" ]; then
-  sync_credentials
-  # Start the 30s polling loop only AFTER the flagged secret has been pushed,
-  # so an iteration's restore_credentials cannot race ahead and rewrite local
-  # `.claude.json` back to the pre-flag content.
+  # A failed sync must not exit the sidecar. The subshell keeps errexit active
+  # inside sync_credentials, which a plain `||` would disable.
+  set +e; ( set -e; sync_credentials ); rc=$?; set -e
+  [ "$rc" -eq 0 ] || echo "[cred] initial sync failed rc=$rc, the loop retries"
+  # Start the 30s polling loop only AFTER the first sync attempt, so an
+  # iteration's restore_credentials cannot race ahead and rewrite local
+  # `.claude.json` back to the pre-flag content. If that sync failed, the loop
+  # skips restore until a sync succeeds.
   echo "starting credential sync polling (30s)"
-  (
-    while true; do
-      sleep 30
-      sync_credentials
-      restore_credentials
-    done
-  ) &
+  credential_sync_loop &
 fi
 
 set_bootstrap_step "Creating session"
@@ -240,12 +225,13 @@ set -g set-clipboard on
 set -g exit-empty off
 EOF
 
-# Persist the recreate command so /usr/local/bin/koolna-attach can rebuild
-# the session if the user kills it from inside the shell.
-printf '%s\n' "$NSENTER_CMD" > /tmp/koolna-web-remote-cmd
-
 echo "creating tmux session"
-tmux -f /tmp/tmux.conf new-session -d -s web-remote "$NSENTER_CMD"
+create_web_remote_session "$NSENTER_CMD" /tmp/tmux.conf
+# Persist the recreate command so /usr/local/bin/koolna-attach can rebuild
+# the session if the user kills it from inside the shell. Written only now:
+# earlier, koolna-attach could start the tmux server with the sidecar's default
+# HOME and PATH instead of the detected ones.
+printf '%s\n' "$NSENTER_CMD" > /tmp/koolna-web-remote-cmd
 tmux set -s codepoint-widths "E0B0-E0D6=1" 2>/dev/null || true
 rm -f /tmp/tmux.conf
 

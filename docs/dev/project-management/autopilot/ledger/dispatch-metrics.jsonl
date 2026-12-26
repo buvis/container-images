@@ -1,0 +1,855 @@
+{"kind":"handoff","site":"build","edge":"resume","at":1798148338,"phase":"build","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"id":"782f5cc5","kind":"tess","task":"1","queued_at":1798148873,"prompt_bytes":20286}
+{"id":"782f5cc5","ended_at":1798149037,"elapsed_s":164,"outcome":"ok","detail":null}
+{"id":"0b6f148b","kind":"devon","task":"1","queued_at":1798149055,"prompt_bytes":2144}
+{"id":"0b6f148b","ended_at":1798149293,"elapsed_s":238,"outcome":"ok","detail":null}
+{"id":"3da5c99f","kind":"ivan","task":"1","queued_at":1798149547,"prompt_bytes":30033}
+{"id":"3da5c99f","ended_at":1798149615,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"e0d9a238","kind":"deslop","task":"1","queued_at":1798149639,"prompt_bytes":2080}
+{"id":"e0d9a238","ended_at":1798149657,"elapsed_s":18,"outcome":"ok","detail":null}
+{"id":"42ebd839","kind":"pat","task":"1","queued_at":1798149664,"prompt_bytes":39333}
+{"id":"42ebd839","ended_at":1798149690,"elapsed_s":26,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798149775,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798149791,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"id":"cd4f6b86","kind":"bob","task":"review-20261224-00029-c1","queued_at":1798149870,"prompt_bytes":13510}
+{"id":"b8df4293","kind":"carl","task":"review-20261224-00029-c1","queued_at":1798149870,"prompt_bytes":6660}
+{"id":"b8df4293","ended_at":1798149909,"elapsed_s":39,"outcome":"error","detail":"exit 1"}
+{"id":"a6154a77","kind":"carl","task":"review-20261224-00029-c1","queued_at":1798149910,"detail":"retry of b8df4293"}
+{"id":"a6154a77","ended_at":1798149921,"elapsed_s":11,"outcome":"error","detail":"retry: exit 1"}
+{"id":"cd4f6b86","ended_at":1798149978,"elapsed_s":108,"outcome":"ok","detail":null}
+{"id":"cd4f6b86","ended_at":1798150078,"elapsed_s":208,"outcome":"ok","detail":null}
+{"id":"a6154a77","ended_at":1798150078,"elapsed_s":168,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798150095,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798150112,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"id":"1448c31b","kind":"pat","task":"2","queued_at":1798150147,"prompt_bytes":8712}
+{"id":"1448c31b","ended_at":1798150159,"elapsed_s":12,"outcome":"ok","detail":null}
+{"id":"53bf7481","kind":"ivan","task":"3","queued_at":1798150179,"prompt_bytes":11371}
+{"id":"53bf7481","ended_at":1798150258,"elapsed_s":79,"outcome":"ok","detail":null}
+{"id":"433ba586","kind":"pat","task":"3","queued_at":1798150277,"prompt_bytes":13279}
+{"id":"433ba586","ended_at":1798150296,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"4afde01a","kind":"pat","task":"4","queued_at":1798150340,"prompt_bytes":7487}
+{"id":"4afde01a","ended_at":1798150354,"elapsed_s":14,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798150389,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798150403,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"id":"b36b612a","kind":"bob","task":"review-20261224-00029-c2","queued_at":1798150427,"prompt_bytes":32258}
+{"id":"e5d28529","kind":"carl","task":"review-20261224-00029-c2","queued_at":1798150427,"prompt_bytes":25531}
+{"id":"e5d28529","ended_at":1798150567,"elapsed_s":140,"outcome":"error","detail":"exit 1"}
+{"id":"bf6cff3d","kind":"carl","task":"review-20261224-00029-c2","queued_at":1798150568,"detail":"retry of e5d28529"}
+{"id":"bf6cff3d","ended_at":1798150584,"elapsed_s":16,"outcome":"error","detail":"retry: exit 1"}
+{"id":"b36b612a","ended_at":1798150585,"elapsed_s":158,"outcome":"ok","detail":null}
+{"id":"b36b612a","ended_at":1798150615,"elapsed_s":188,"outcome":"ok","detail":null}
+{"id":"bf6cff3d","ended_at":1798150615,"elapsed_s":47,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798150629,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798150646,"phase":"review","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"id":"be9b0fc4","kind":"pat","task":"5","queued_at":1798150706,"prompt_bytes":6563}
+{"id":"be9b0fc4","ended_at":1798150718,"elapsed_s":12,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798150746,"phase":"done","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798150758,"phase":"done","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798150793,"phase":"build","prd":"00029-operator-retain-pvc-data-loss-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798150799,"phase":"build","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"id":"c980c930","kind":"tess","task":"1","queued_at":1798151299,"prompt_bytes":18663}
+{"id":"c980c930","ended_at":1798151347,"elapsed_s":48,"outcome":"ok","detail":null}
+{"id":"2b75458a","kind":"ivan","task":"1","queued_at":1798151361,"prompt_bytes":7076}
+{"id":"2b75458a","ended_at":1798151391,"elapsed_s":30,"outcome":"ok","detail":null}
+{"id":"0f0bcb82","kind":"pat","task":"1","queued_at":1798151405,"prompt_bytes":11326}
+{"id":"0f0bcb82","ended_at":1798151420,"elapsed_s":15,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798151452,"phase":"review","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798151467,"phase":"review","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"id":"edb9b542","kind":"bob","task":"review-20261224-00030-c1","queued_at":1798151512,"prompt_bytes":13560}
+{"id":"18d9d85f","kind":"carl","task":"review-20261224-00030-c1","queued_at":1798151512,"prompt_bytes":6660}
+{"id":"edb9b542","ended_at":1798152141,"elapsed_s":629,"outcome":"ok","detail":null}
+{"id":"18d9d85f","ended_at":1798152142,"elapsed_s":630,"outcome":"error","detail":"exit 1"}
+{"id":"2717613b","kind":"carl","task":"review-20261224-00030-c1","queued_at":1798152146,"detail":"retry of 18d9d85f"}
+{"id":"2717613b","ended_at":1798152157,"elapsed_s":11,"outcome":"error","detail":"retry: exit 1"}
+{"id":"edb9b542","ended_at":1798152200,"elapsed_s":688,"outcome":"ok","detail":null}
+{"id":"2717613b","ended_at":1798152200,"elapsed_s":54,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798152213,"phase":"review","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798152230,"phase":"review","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"id":"78a28a99","kind":"pat","task":"2","queued_at":1798152254,"prompt_bytes":5496}
+{"id":"78a28a99","ended_at":1798152278,"elapsed_s":24,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798152312,"phase":"done","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798152326,"phase":"done","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798152352,"phase":"build","prd":"00030-ci-fail-closed-test-gate-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798152359,"phase":"build","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"id":"a2aef008","kind":"tess","task":"1","queued_at":1798153272,"prompt_bytes":21412}
+{"id":"a2aef008","ended_at":1798153537,"elapsed_s":265,"outcome":"ok","detail":null}
+{"id":"2023e40b","kind":"devon","task":"1","queued_at":1798153565,"prompt_bytes":1656}
+{"id":"2023e40b","ended_at":1798153784,"elapsed_s":219,"outcome":"ok","detail":null}
+{"id":"9bd18b9d","kind":"ivan","task":"1","queued_at":1798153953,"prompt_bytes":35441}
+{"id":"9bd18b9d","ended_at":1798154089,"elapsed_s":136,"outcome":"ok","detail":null}
+{"id":"e6fd364c","kind":"deslop","task":"1","queued_at":1798154096,"prompt_bytes":1587}
+{"id":"e6fd364c","ended_at":1798154114,"elapsed_s":18,"outcome":"ok","detail":null}
+{"id":"d3375cba","kind":"pat","task":"1","queued_at":1798154126,"prompt_bytes":16903}
+{"id":"d3375cba","ended_at":1798154184,"elapsed_s":58,"outcome":"ok","detail":"sonnet-run auth failed twice, ran as native sonnet agent"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798154224,"phase":"build","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798154231,"phase":"build","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"id":"d910c8b9","kind":"tess","task":"2","queued_at":1798154304,"prompt_bytes":10392}
+{"id":"d910c8b9","ended_at":1798154363,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"dcc5d212","kind":"ivan","task":"2","queued_at":1798154373,"prompt_bytes":8994}
+{"id":"dcc5d212","ended_at":1798154408,"elapsed_s":35,"outcome":"ok","detail":null}
+{"id":"ce6ac3f4","kind":"pat","task":"2","queued_at":1798154425,"prompt_bytes":10109}
+{"id":"ce6ac3f4","ended_at":1798154459,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"3f7ef8c0","kind":"tess","task":"3","queued_at":1798154487,"prompt_bytes":13593}
+{"id":"3f7ef8c0","ended_at":1798154596,"elapsed_s":109,"outcome":"ok","detail":null}
+{"id":"31ce47e7","kind":"ivan","task":"3","queued_at":1798154607,"prompt_bytes":17849}
+{"id":"31ce47e7","ended_at":1798154646,"elapsed_s":39,"outcome":"ok","detail":null}
+{"id":"37187e93","kind":"pat","task":"3","queued_at":1798154668,"prompt_bytes":18195}
+{"id":"37187e93","ended_at":1798154740,"elapsed_s":72,"outcome":"ok","detail":null}
+{"id":"08e221b0","kind":"tess","task":"3","queued_at":1798154751,"prompt_bytes":6244}
+{"id":"08e221b0","ended_at":1798154796,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"c19a5c17","kind":"ivan","task":"3","queued_at":1798154801,"prompt_bytes":6776}
+{"id":"c19a5c17","ended_at":1798154876,"elapsed_s":75,"outcome":"ok","detail":null}
+{"id":"8a4c6838","kind":"pat","task":"3","queued_at":1798154901,"prompt_bytes":6632}
+{"id":"8a4c6838","ended_at":1798154944,"elapsed_s":43,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798155009,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798155026,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"id":"e95def50","kind":"bob","task":"review-20261225-00032-c1","queued_at":1798155098,"prompt_bytes":13684}
+{"id":"1e5766d0","kind":"carl","task":"review-20261225-00032-c1","queued_at":1798155098,"prompt_bytes":6660}
+{"id":"7cff7ae8","kind":"carl","task":"review-20261225-00032-c1","queued_at":1798155714,"detail":"retry of 1e5766d0"}
+{"id":"e95def50","ended_at":1798155778,"elapsed_s":680,"outcome":"ok","detail":null}
+{"id":"1e5766d0","ended_at":1798155779,"elapsed_s":681,"outcome":"error","detail":"exit 1"}
+{"id":"7cff7ae8","ended_at":1798155780,"elapsed_s":66,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e95def50","ended_at":1798155829,"elapsed_s":731,"outcome":"ok","detail":null}
+{"id":"7cff7ae8","ended_at":1798155829,"elapsed_s":115,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798155853,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798155874,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"id":"ca4baf15","kind":"tess","task":"4","queued_at":1798155898,"prompt_bytes":34920}
+{"id":"ca4baf15","ended_at":1798156097,"elapsed_s":199,"outcome":"ok","detail":null}
+{"id":"321b242b","kind":"ivan","task":"4","queued_at":1798156112,"prompt_bytes":23414}
+{"id":"321b242b","ended_at":1798156233,"elapsed_s":121,"outcome":"ok","detail":null}
+{"id":"4c71c800","kind":"pat","task":"4","queued_at":1798156285,"prompt_bytes":34760}
+{"id":"4c71c800","ended_at":1798156347,"elapsed_s":62,"outcome":"ok","detail":null}
+{"id":"33553af1","kind":"ivan","task":"4","queued_at":1798156353,"prompt_bytes":5800}
+{"id":"33553af1","ended_at":1798156460,"elapsed_s":107,"outcome":"ok","detail":null}
+{"id":"ae34f5ab","kind":"pat","task":"4","queued_at":1798156507,"prompt_bytes":3469}
+{"id":"ae34f5ab","ended_at":1798156524,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"98d9cd03","kind":"pat","task":"5","queued_at":1798156626,"prompt_bytes":6998}
+{"id":"98d9cd03","ended_at":1798156730,"elapsed_s":104,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798156805,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798156829,"phase":"review","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"id":"e7b5e126","kind":"bob","task":"review-20261225-00032-c2","queued_at":1798156923,"prompt_bytes":41997}
+{"id":"3570d8c2","kind":"carl","task":"review-20261225-00032-c2","queued_at":1798156923,"prompt_bytes":35590}
+{"id":"3570d8c2","ended_at":1798157527,"elapsed_s":604,"outcome":"error","detail":"exit 1"}
+{"id":"e7b5e126","ended_at":1798157528,"elapsed_s":605,"outcome":"ok","detail":null}
+{"id":"da4a740b","kind":"carl","task":"review-20261225-00032-c2","queued_at":1798157543,"detail":"retry of 3570d8c2"}
+{"id":"da4a740b","ended_at":1798157562,"elapsed_s":19,"outcome":"error","detail":"retry: exit 1"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798157688,"phase":"build","prd":"00032-koolna-bootstrap-silent-failure-resilience-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798157700,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798158254,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798158260,"phase":"build","prd":"00034-operator-converging-reconcile-v1.md"}
+{"id":"4a3f360c","kind":"tess","task":"1","queued_at":1798158650,"prompt_bytes":26845}
+{"id":"4a3f360c","ended_at":1798158678,"elapsed_s":28,"outcome":"ok","detail":"blocked: contract signature missing"}
+{"id":"efe92e7c","kind":"tess","task":"1","queued_at":1798158681,"prompt_bytes":27051}
+{"id":"efe92e7c","ended_at":1798158753,"elapsed_s":72,"outcome":"ok","detail":null}
+{"id":"b68416df","kind":"ivan","task":"1","queued_at":1798158764,"prompt_bytes":12033}
+{"id":"b68416df","ended_at":1798158803,"elapsed_s":39,"outcome":"ok","detail":null}
+{"id":"aa219996","kind":"pat","task":"1","queued_at":1798158817,"prompt_bytes":14658}
+{"id":"aa219996","ended_at":1798158832,"elapsed_s":15,"outcome":"error","detail":"nested claude cannot refresh OAuth token"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798158853,"phase":"build","prd":"00034-operator-converging-reconcile-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798219217,"phase":"build","prd":"00034-operator-converging-reconcile-v1.md"}
+{"id":"c72468d7","kind":"tess","task":"2","queued_at":1798219284,"prompt_bytes":81231}
+{"id":"bee1fa19","kind":"tess","task":"2","queued_at":1798219292,"prompt_bytes":18728}
+{"id":"bee1fa19","ended_at":1798219425,"elapsed_s":133,"outcome":"ok","detail":null}
+{"id":"51a77796","kind":"ivan","task":"2","queued_at":1798219439,"prompt_bytes":18697}
+{"id":"51a77796","ended_at":1798219504,"elapsed_s":65,"outcome":"ok","detail":null}
+{"id":"0609282f","kind":"pat","task":"2","queued_at":1798219543,"prompt_bytes":21757}
+{"id":"0609282f","ended_at":1798219582,"elapsed_s":39,"outcome":"ok","detail":null}
+{"id":"354880a7","kind":"tess","task":"3","queued_at":1798219619,"prompt_bytes":17916}
+{"id":"354880a7","ended_at":1798219717,"elapsed_s":98,"outcome":"ok","detail":null}
+{"id":"4f7346f9","kind":"ivan","task":"3","queued_at":1798219726,"prompt_bytes":25718}
+{"id":"4f7346f9","ended_at":1798219762,"elapsed_s":36,"outcome":"ok","detail":null}
+{"id":"43ced43d","kind":"pat","task":"3","queued_at":1798219784,"prompt_bytes":16176}
+{"id":"43ced43d","ended_at":1798219829,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"e7b13c20","kind":"tess","task":"4","queued_at":1798219847,"prompt_bytes":18309}
+{"id":"e7b13c20","ended_at":1798220002,"elapsed_s":155,"outcome":"ok","detail":null}
+{"id":"4e454701","kind":"ivan","task":"4","queued_at":1798220012,"prompt_bytes":15274}
+{"id":"4e454701","ended_at":1798220056,"elapsed_s":44,"outcome":"ok","detail":null}
+{"id":"bce1102e","kind":"pat","task":"4","queued_at":1798220081,"prompt_bytes":17564}
+{"id":"bce1102e","ended_at":1798220118,"elapsed_s":37,"outcome":"ok","detail":null}
+{"id":"fe5d27b2","kind":"ivan","task":"5","queued_at":1798220131,"prompt_bytes":5428}
+{"id":"fe5d27b2","ended_at":1798220150,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"c72468d7","ended_at":1798220186,"elapsed_s":149,"outcome":"ok","detail":"closed-by: commit 61dac2c300f22f7100389b10fd0b941b4ff08be7"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798220186,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798220207,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"id":"253a8995","kind":"bob","task":"review-20261225-00034-c1","queued_at":1798220240,"prompt_bytes":13658}
+{"id":"065200df","kind":"carl","task":"review-20261225-00034-c1","queued_at":1798220240,"prompt_bytes":6660}
+{"id":"253a8995","ended_at":1798220411,"elapsed_s":171,"outcome":"ok","detail":null}
+{"id":"065200df","ended_at":1798220412,"elapsed_s":172,"outcome":"error","detail":"exit 1"}
+{"id":"dd9c3cc5","kind":"carl","task":"review-20261225-00034-c1","queued_at":1798220413,"detail":"retry of 065200df"}
+{"id":"dd9c3cc5","ended_at":1798220423,"elapsed_s":10,"outcome":"error","detail":"retry: exit 1"}
+{"id":"253a8995","ended_at":1798220516,"elapsed_s":276,"outcome":"ok","detail":null}
+{"id":"dd9c3cc5","ended_at":1798220517,"elapsed_s":104,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798220542,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798220563,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"id":"328f6c1d","kind":"tess","task":"6","queued_at":1798220591,"prompt_bytes":34014}
+{"id":"328f6c1d","ended_at":1798220699,"elapsed_s":108,"outcome":"ok","detail":null}
+{"id":"52139ff7","kind":"ivan","task":"6","queued_at":1798220802,"prompt_bytes":11808}
+{"id":"52139ff7","ended_at":1798224776,"elapsed_s":3974,"outcome":"ok","detail":null}
+{"id":"3301ee11","kind":"deslop","task":"6","queued_at":1798224789,"prompt_bytes":1126}
+{"id":"3301ee11","ended_at":1798224809,"elapsed_s":20,"outcome":"ok","detail":null}
+{"id":"0728895a","kind":"pat","task":"6","queued_at":1798224819,"prompt_bytes":22232}
+{"id":"0728895a","ended_at":1798224866,"elapsed_s":47,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798224927,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798224941,"phase":"review","prd":"00034-operator-converging-reconcile-v1.md"}
+{"id":"17bfa851","kind":"bob","task":"review-20261225-00034-c2","queued_at":1798224970,"prompt_bytes":35736}
+{"id":"36e6c1dc","kind":"carl","task":"review-20261225-00034-c2","queued_at":1798224970,"prompt_bytes":28909}
+{"id":"a3912fde","kind":"carl","task":"review-20261225-00034-c2","queued_at":1798225090,"detail":"retry of 36e6c1dc"}
+{"id":"17bfa851","ended_at":1798225102,"elapsed_s":132,"outcome":"ok","detail":null}
+{"id":"36e6c1dc","ended_at":1798225103,"elapsed_s":133,"outcome":"error","detail":"exit 1"}
+{"id":"a3912fde","ended_at":1798225104,"elapsed_s":14,"outcome":"error","detail":"retry: exit 1"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798225432,"phase":"build","prd":"00034-operator-converging-reconcile-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798225442,"phase":"build","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"id":"87514754","kind":"ivan","task":"1","queued_at":1798225932,"prompt_bytes":6113}
+{"id":"87514754","ended_at":1798225971,"elapsed_s":39,"outcome":"ok","detail":null}
+{"id":"987d03dc","kind":"ivan","task":"2","queued_at":1798225994,"prompt_bytes":5679}
+{"id":"987d03dc","ended_at":1798226026,"elapsed_s":32,"outcome":"ok","detail":null}
+{"id":"1cc462b5","kind":"deslop","task":"2","queued_at":1798226035,"prompt_bytes":8727}
+{"id":"1cc462b5","ended_at":1798226051,"elapsed_s":16,"outcome":"ok","detail":null}
+{"id":"235700e0","kind":"tess","task":"3","queued_at":1798226064,"prompt_bytes":35486}
+{"id":"235700e0","ended_at":1798226223,"elapsed_s":159,"outcome":"ok","detail":null}
+{"id":"a792b407","kind":"devon","task":"3","queued_at":1798226249,"prompt_bytes":2037}
+{"id":"a792b407","ended_at":1798226357,"elapsed_s":108,"outcome":"ok","detail":null}
+{"id":"2a78ec02","kind":"tess","task":"3","queued_at":1798226378,"prompt_bytes":11323}
+{"id":"2a78ec02","ended_at":1798226519,"elapsed_s":141,"outcome":"ok","detail":null}
+{"id":"2b4f0c4d","kind":"ivan","task":"3","queued_at":1798226524,"prompt_bytes":30781}
+{"id":"2b4f0c4d","ended_at":1798226610,"elapsed_s":86,"outcome":"ok","detail":null}
+{"id":"de74b92b","kind":"deslop","task":"3","queued_at":1798226623,"prompt_bytes":13229}
+{"id":"de74b92b","ended_at":1798226641,"elapsed_s":18,"outcome":"ok","detail":null}
+{"id":"976f8c94","kind":"pat","task":"3","queued_at":1798226645,"prompt_bytes":40111}
+{"id":"976f8c94","ended_at":1798226704,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"37b8a449","kind":"tess","task":"4","queued_at":1798226719,"prompt_bytes":10720}
+{"id":"37b8a449","ended_at":1798226772,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"8c70ca65","kind":"devon","task":"4","queued_at":1798226777,"prompt_bytes":1544}
+{"id":"8c70ca65","ended_at":1798226841,"elapsed_s":64,"outcome":"ok","detail":null}
+{"id":"89214add","kind":"tess","task":"4","queued_at":1798226845,"prompt_bytes":7123}
+{"id":"89214add","ended_at":1798226896,"elapsed_s":51,"outcome":"ok","detail":null}
+{"id":"9f597d8f","kind":"ivan","task":"4","queued_at":1798226902,"prompt_bytes":10587}
+{"id":"9f597d8f","ended_at":1798226942,"elapsed_s":40,"outcome":"ok","detail":null}
+{"id":"969d2fcf","kind":"pat","task":"4","queued_at":1798226959,"prompt_bytes":15264}
+{"id":"969d2fcf","ended_at":1798226983,"elapsed_s":24,"outcome":"ok","detail":null}
+{"id":"cb0fe36f","kind":"ivan","task":"4","queued_at":1798226987,"prompt_bytes":11178}
+{"id":"cb0fe36f","ended_at":1798227016,"elapsed_s":29,"outcome":"ok","detail":null}
+{"id":"99096bd5","kind":"tess","task":"5","queued_at":1798227061,"prompt_bytes":11084}
+{"id":"99096bd5","ended_at":1798227102,"elapsed_s":41,"outcome":"ok","detail":null}
+{"id":"832489b0","kind":"tess","task":"5","queued_at":1798227108,"prompt_bytes":4001}
+{"id":"832489b0","ended_at":1798227129,"elapsed_s":21,"outcome":"ok","detail":null}
+{"id":"e1a5c69b","kind":"ivan","task":"5","queued_at":1798227134,"prompt_bytes":9350}
+{"id":"e1a5c69b","ended_at":1798227166,"elapsed_s":32,"outcome":"ok","detail":null}
+{"id":"4d50fa13","kind":"tess","task":"5","queued_at":1798227198,"prompt_bytes":4073}
+{"id":"4d50fa13","ended_at":1798227212,"elapsed_s":14,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798227239,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798227255,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"id":"e5714485","kind":"bob","task":"review-00035-c1","queued_at":1798227293,"prompt_bytes":13283}
+{"id":"f6af42c0","kind":"carl","task":"review-00035-c1","queued_at":1798227293,"prompt_bytes":6633}
+{"id":"e5714485","ended_at":1798227906,"elapsed_s":613,"outcome":"ok","detail":null}
+{"id":"f6af42c0","ended_at":1798227907,"elapsed_s":614,"outcome":"error","detail":"exit 1"}
+{"id":"a13b462c","kind":"carl","task":"review-00035-c1","queued_at":1798227908,"detail":"retry of f6af42c0"}
+{"id":"a13b462c","ended_at":1798227939,"elapsed_s":31,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e5714485","ended_at":1798228007,"elapsed_s":714,"outcome":"ok","detail":null}
+{"id":"a13b462c","ended_at":1798228007,"elapsed_s":99,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798228023,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798228042,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"id":"3dcad039","kind":"pat","task":"6","queued_at":1798228133,"prompt_bytes":11188}
+{"id":"3dcad039","ended_at":1798228158,"elapsed_s":25,"outcome":"ok","detail":null}
+{"id":"0ce95aab","kind":"tess","task":"7","queued_at":1798228193,"prompt_bytes":10980}
+{"id":"0ce95aab","ended_at":1798228253,"elapsed_s":60,"outcome":"ok","detail":null}
+{"id":"14567d98","kind":"ivan","task":"7","queued_at":1798228263,"prompt_bytes":11090}
+{"id":"14567d98","ended_at":1798228310,"elapsed_s":47,"outcome":"ok","detail":null}
+{"id":"15876e52","kind":"pat","task":"7","queued_at":1798228324,"prompt_bytes":15804}
+{"id":"15876e52","ended_at":1798228343,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"2e0fcf50","kind":"pat","task":"8","queued_at":1798228383,"prompt_bytes":7721}
+{"id":"2e0fcf50","ended_at":1798228398,"elapsed_s":15,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798228433,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798228449,"phase":"review","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"id":"1b8d0085","kind":"bob","task":"review-00035-c2","queued_at":1798228483,"prompt_bytes":37604}
+{"id":"f548b956","kind":"carl","task":"review-00035-c2","queued_at":1798228483,"prompt_bytes":30946}
+{"id":"1b8d0085","ended_at":1798228589,"elapsed_s":106,"outcome":"ok","detail":null}
+{"id":"f548b956","ended_at":1798228590,"elapsed_s":107,"outcome":"error","detail":"exit 1"}
+{"id":"82fb09b6","kind":"carl","task":"review-00035-c2","queued_at":1798228591,"detail":"retry of f548b956"}
+{"id":"82fb09b6","ended_at":1798228598,"elapsed_s":7,"outcome":"error","detail":"retry: exit 1"}
+{"id":"1b8d0085","ended_at":1798228644,"elapsed_s":161,"outcome":"ok","detail":null}
+{"id":"82fb09b6","ended_at":1798228644,"elapsed_s":53,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798228654,"phase":"done","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798228676,"phase":"done","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798228714,"phase":"build","prd":"00035-webui-exec-surface-hardening-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798228721,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"6e087f1a","kind":"tess","task":"1","queued_at":1798229297,"prompt_bytes":9208}
+{"id":"6e087f1a","ended_at":1798229346,"elapsed_s":49,"outcome":"ok","detail":null}
+{"id":"99769ec5","kind":"ivan","task":"1","queued_at":1798229364,"prompt_bytes":6947}
+{"id":"99769ec5","ended_at":1798229393,"elapsed_s":29,"outcome":"ok","detail":null}
+{"id":"13489c39","kind":"pat","task":"1","queued_at":1798229405,"prompt_bytes":8969}
+{"id":"13489c39","ended_at":1798229432,"elapsed_s":27,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798229464,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798229470,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"d206c436","kind":"ivan","task":"2","queued_at":1798229501,"prompt_bytes":9251}
+{"id":"0e37049c","kind":"tess","task":"3","queued_at":1798229561,"prompt_bytes":34138}
+{"id":"26192a67","kind":"devon","task":"3","queued_at":1798229720,"prompt_bytes":2069}
+{"id":"26192a67","ended_at":1798229939,"elapsed_s":219,"outcome":"ok","detail":null}
+{"id":"41da9a18","kind":"ivan","task":"3","queued_at":1798230049,"prompt_bytes":22289}
+{"id":"6d00357c","kind":"deslop","task":"3","queued_at":1798230156,"prompt_bytes":2237}
+{"id":"6d00357c","ended_at":1798230170,"elapsed_s":14,"outcome":"ok","detail":null}
+{"id":"d56b0220","kind":"pat","task":"3","queued_at":1798230188,"prompt_bytes":26973}
+{"id":"c27a9371","kind":"tess","task":"4","queued_at":1798230230,"prompt_bytes":33695}
+{"id":"28e7a9c6","kind":"ivan","task":"4","queued_at":1798230321,"prompt_bytes":8967}
+{"id":"4e191008","kind":"ivan","task":"4","queued_at":1798230375,"prompt_bytes":6725}
+{"id":"9740e24f","kind":"pat","task":"4","queued_at":1798230402,"prompt_bytes":15542}
+{"id":"31a34284","kind":"tess","task":"5","queued_at":1798230442,"prompt_bytes":27849}
+{"id":"8f8d79ca","kind":"ivan","task":"5","queued_at":1798230520,"prompt_bytes":9531}
+{"id":"740e212b","kind":"ivan","task":"5","queued_at":1798230558,"prompt_bytes":6633}
+{"id":"46bcc64f","kind":"pat","task":"5","queued_at":1798230574,"prompt_bytes":19177}
+{"id":"4904ba00","kind":"ivan","task":"6","queued_at":1798230614,"prompt_bytes":7127}
+{"id":"4130da4f","kind":"ivan","task":"3","queued_at":1798230704,"prompt_bytes":7368}
+{"id":"d206c436","ended_at":1798230848,"elapsed_s":46,"outcome":"ok","detail":"closed-by: commit ca447c32d5aa427df9fda117d594d73b9afa9df2"}
+{"id":"0e37049c","ended_at":1798230848,"elapsed_s":1229,"outcome":"ok","detail":"closed-by: commit eacd4058872669ef61bc6ad19981a47cff1cda73"}
+{"id":"41da9a18","ended_at":1798230848,"elapsed_s":741,"outcome":"ok","detail":"closed-by: commit eacd4058872669ef61bc6ad19981a47cff1cda73"}
+{"id":"c27a9371","ended_at":1798230848,"elapsed_s":170,"outcome":"ok","detail":"closed-by: commit 48303109beb361ec656b7ca897a6e69ab61e9911"}
+{"id":"28e7a9c6","ended_at":1798230848,"elapsed_s":79,"outcome":"ok","detail":"closed-by: commit 48303109beb361ec656b7ca897a6e69ab61e9911"}
+{"id":"4e191008","ended_at":1798230848,"elapsed_s":25,"outcome":"ok","detail":"closed-by: commit 48303109beb361ec656b7ca897a6e69ab61e9911"}
+{"id":"31a34284","ended_at":1798230848,"elapsed_s":129,"outcome":"ok","detail":"closed-by: commit fd529343ad87a5c3a22372e0d83e9f2fcef467b3"}
+{"id":"8f8d79ca","ended_at":1798230848,"elapsed_s":51,"outcome":"ok","detail":"closed-by: commit fd529343ad87a5c3a22372e0d83e9f2fcef467b3"}
+{"id":"740e212b","ended_at":1798230848,"elapsed_s":13,"outcome":"ok","detail":"closed-by: commit fd529343ad87a5c3a22372e0d83e9f2fcef467b3"}
+{"id":"4904ba00","ended_at":1798230848,"elapsed_s":16,"outcome":"ok","detail":"closed-by: commit c1ff91f15c9ae89985d8720e9c41f4d0a992ae0b"}
+{"id":"4130da4f","ended_at":1798230848,"elapsed_s":86,"outcome":"ok","detail":"closed-by: commit eacd4058872669ef61bc6ad19981a47cff1cda73"}
+{"id":"d56b0220","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"9740e24f","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"46bcc64f","ended_at":1798230848,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798230848,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798230862,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"8ff07ec8","kind":"bob","task":"review-00036-c1","queued_at":1798230957,"prompt_bytes":13584}
+{"id":"21b85821","kind":"carl","task":"review-00036-c1","queued_at":1798230957,"prompt_bytes":6633}
+{"id":"21b85821","ended_at":1798231102,"elapsed_s":145,"outcome":"error","detail":"exit 1"}
+{"id":"8ff07ec8","ended_at":1798231102,"elapsed_s":145,"outcome":"ok","detail":null}
+{"id":"09486648","kind":"carl","task":"review-00036-c1","queued_at":1798231103,"detail":"retry of 21b85821"}
+{"id":"09486648","ended_at":1798231111,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"8ff07ec8","ended_at":1798231307,"elapsed_s":350,"outcome":"ok","detail":null}
+{"id":"09486648","ended_at":1798231307,"elapsed_s":204,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798231318,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798231339,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"48069b72","kind":"tess","task":"7","queued_at":1798231373,"prompt_bytes":19865}
+{"id":"48069b72","ended_at":1798231524,"elapsed_s":151,"outcome":"ok","detail":null}
+{"id":"a9e06459","kind":"ivan","task":"7","queued_at":1798231552,"prompt_bytes":13564}
+{"id":"a9e06459","ended_at":1798231602,"elapsed_s":50,"outcome":"ok","detail":null}
+{"id":"a93feeac","kind":"pat","task":"7","queued_at":1798231634,"prompt_bytes":18849}
+{"id":"a93feeac","ended_at":1798231668,"elapsed_s":34,"outcome":"ok","detail":"native agent lane; nested claude fails on Keychain OAuth"}
+{"id":"01a0a4aa","kind":"ivan","task":"8","queued_at":1798231689,"prompt_bytes":7529}
+{"id":"01a0a4aa","ended_at":1798231815,"elapsed_s":126,"outcome":"ok","detail":null}
+{"id":"7705bbf8","kind":"pat","task":"8","queued_at":1798231831,"prompt_bytes":8579}
+{"id":"7705bbf8","ended_at":1798231847,"elapsed_s":16,"outcome":"ok","detail":"native agent lane"}
+{"id":"55311233","kind":"ivan","task":"9","queued_at":1798231861,"prompt_bytes":6792}
+{"id":"55311233","ended_at":1798231928,"elapsed_s":67,"outcome":"ok","detail":null}
+{"id":"dbfb551c","kind":"pat","task":"9","queued_at":1798232001,"prompt_bytes":7742}
+{"id":"dbfb551c","ended_at":1798232019,"elapsed_s":18,"outcome":"ok","detail":"native agent lane"}
+{"id":"f94db3d1","kind":"pat","task":"10","queued_at":1798232034,"prompt_bytes":5567}
+{"id":"f94db3d1","ended_at":1798232046,"elapsed_s":12,"outcome":"ok","detail":"native agent lane"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798232139,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798232155,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"id":"2854e05d","kind":"bob","task":"review-00036-c2","queued_at":1798232204,"prompt_bytes":41785}
+{"id":"20818848","kind":"carl","task":"review-00036-c2","queued_at":1798232204,"prompt_bytes":35168}
+{"id":"20818848","ended_at":1798232368,"elapsed_s":164,"outcome":"error","detail":"exit 1"}
+{"id":"8dc2ce5c","kind":"carl","task":"review-00036-c2","queued_at":1798232369,"detail":"retry of 20818848"}
+{"id":"8dc2ce5c","ended_at":1798232379,"elapsed_s":10,"outcome":"error","detail":"retry: exit 1"}
+{"id":"2854e05d","ended_at":1798232380,"elapsed_s":176,"outcome":"ok","detail":null}
+{"id":"2854e05d","ended_at":1798232486,"elapsed_s":282,"outcome":"ok","detail":null}
+{"id":"8dc2ce5c","ended_at":1798232486,"elapsed_s":117,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798232497,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798232511,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798232515,"phase":"review","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798232643,"phase":"done","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798232659,"phase":"done","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798232694,"phase":"build","prd":"00036-exchanger-backfill-timezone-and-backups-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798232701,"phase":"build","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"id":"21c2510d","kind":"tess","task":"1","queued_at":1798233078,"prompt_bytes":10931}
+{"id":"21c2510d","ended_at":1798233701,"elapsed_s":623,"outcome":"ok","detail":null}
+{"id":"b9115422","kind":"devon","task":"1","queued_at":1798233712,"prompt_bytes":1280}
+{"id":"0e533fa9","kind":"ivan","task":"1","queued_at":1798234057,"prompt_bytes":20336}
+{"id":"b9115422","ended_at":1798234059,"elapsed_s":347,"outcome":"ok","detail":null}
+{"id":"9129911f","kind":"pat","task":"1","queued_at":1798234217,"prompt_bytes":34437}
+{"id":"0e533fa9","ended_at":1798234252,"elapsed_s":195,"outcome":"ok","detail":null}
+{"id":"9129911f","ended_at":1798234253,"elapsed_s":36,"outcome":"ok","detail":null}
+{"id":"5291cc02","kind":"tess","task":"3","queued_at":1798234352,"prompt_bytes":10993}
+{"id":"40c09b40","kind":"ivan","task":"3","queued_at":1798234519,"prompt_bytes":21271}
+{"id":"4ce175c0","kind":"pat","task":"3","queued_at":1798234593,"prompt_bytes":32548}
+{"id":"c7f74eeb","kind":"ivan","task":"4","queued_at":1798234625,"prompt_bytes":6891}
+{"id":"9e8e8af0","kind":"ivan","task":"5","queued_at":1798234873,"prompt_bytes":5134}
+{"id":"5291cc02","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"40c09b40","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"4ce175c0","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"c7f74eeb","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"9e8e8af0","ended_at":1798235009,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798235009,"phase":"review","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798235326,"phase":"review","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"id":"f3bb9bb7","kind":"bob","task":"review-00037-c1","queued_at":1798235467,"prompt_bytes":13402}
+{"id":"b88bcfc1","kind":"carl","task":"review-00037-c1","queued_at":1798235467,"prompt_bytes":6633}
+{"id":"b88bcfc1","ended_at":1798235620,"elapsed_s":153,"outcome":"error","detail":"exit 1"}
+{"id":"f3bb9bb7","ended_at":1798235621,"elapsed_s":154,"outcome":"ok","detail":null}
+{"id":"c66ede45","kind":"carl","task":"review-00037-c1","queued_at":1798235622,"detail":"retry of b88bcfc1"}
+{"id":"c66ede45","ended_at":1798235633,"elapsed_s":11,"outcome":"error","detail":"retry: exit 1"}
+{"id":"f3bb9bb7","ended_at":1798235695,"elapsed_s":228,"outcome":"ok","detail":null}
+{"id":"c66ede45","ended_at":1798235695,"elapsed_s":73,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798235709,"phase":"review","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798235908,"phase":"review","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"id":"78a53199","kind":"pat","task":"6","queued_at":1798235956,"prompt_bytes":8868}
+{"id":"78a53199","ended_at":1798235990,"elapsed_s":34,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798236119,"phase":"review","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798236134,"phase":"review","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"id":"68c356c2","kind":"bob","task":"review-00037-c2","queued_at":1798236179,"prompt_bytes":19655}
+{"id":"414608ba","kind":"carl","task":"review-00037-c2","queued_at":1798236179,"prompt_bytes":12788}
+{"id":"414608ba","ended_at":1798236279,"elapsed_s":100,"outcome":"error","detail":"exit 1"}
+{"id":"124b768a","kind":"carl","task":"review-00037-c2","queued_at":1798236280,"detail":"retry of 414608ba"}
+{"id":"68c356c2","ended_at":1798236284,"elapsed_s":105,"outcome":"ok","detail":null}
+{"id":"124b768a","ended_at":1798236322,"elapsed_s":42,"outcome":"error","detail":"retry: exit 1"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798236399,"phase":"done","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798236416,"phase":"done","prd":"00037-koolna-marker-contract-single-source-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798236449,"phase":"build","prd":""}
+{"kind":"handoff","site":"build","edge":"resume","at":1798236454,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"id":"2bb3716f","kind":"ivan","task":"1","queued_at":1798236930,"prompt_bytes":20434}
+{"id":"2bb3716f","ended_at":1798237066,"elapsed_s":136,"outcome":"ok","detail":null}
+{"id":"5cb0657d","kind":"deslop","task":"1","queued_at":1798237116,"prompt_bytes":12350}
+{"id":"5cb0657d","ended_at":1798237136,"elapsed_s":20,"outcome":"ok","detail":null}
+{"id":"e46244b2","kind":"pat","task":"1","queued_at":1798237143,"prompt_bytes":88043}
+{"id":"e46244b2","ended_at":1798237160,"elapsed_s":17,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798237219,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798237286,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"id":"56b7c591","kind":"ivan","task":"2","queued_at":1798237358,"prompt_bytes":5093}
+{"id":"56b7c591","ended_at":1798237437,"elapsed_s":79,"outcome":"ok","detail":null}
+{"id":"fdde52ed","kind":"pat","task":"2","queued_at":1798237458,"prompt_bytes":13961}
+{"id":"fdde52ed","ended_at":1798237470,"elapsed_s":12,"outcome":"ok","detail":null}
+{"id":"c60bd467","kind":"ivan","task":"4","queued_at":1798237530,"prompt_bytes":4293}
+{"id":"c60bd467","ended_at":1798237581,"elapsed_s":51,"outcome":"ok","detail":null}
+{"id":"aae7d216","kind":"pat","task":"4","queued_at":1798237590,"prompt_bytes":9274}
+{"id":"aae7d216","ended_at":1798237604,"elapsed_s":14,"outcome":"ok","detail":null}
+{"id":"2bfe07e3","kind":"tess","task":"3","queued_at":1798237625,"prompt_bytes":17908}
+{"id":"2bfe07e3","ended_at":1798237803,"elapsed_s":178,"outcome":"ok","detail":null}
+{"id":"f469a9fd","kind":"devon","task":"3","queued_at":1798237815,"prompt_bytes":2038}
+{"id":"f469a9fd","ended_at":1798237996,"elapsed_s":181,"outcome":"ok","detail":null}
+{"id":"735d5fb3","kind":"ivan","task":"3","queued_at":1798238086,"prompt_bytes":4322}
+{"id":"735d5fb3","ended_at":1798238138,"elapsed_s":52,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798238784,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798239334,"phase":"build","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"id":"d30079bb","kind":"ivan","task":"1","queued_at":1798239700,"prompt_bytes":4901}
+{"id":"d30079bb","ended_at":1798239734,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"77a3626a","kind":"tess","task":"2","queued_at":1798239746,"prompt_bytes":31610}
+{"id":"77a3626a","ended_at":1798239800,"elapsed_s":54,"outcome":"ok","detail":null}
+{"id":"b7de3558","kind":"ivan","task":"2","queued_at":1798239807,"prompt_bytes":7799}
+{"id":"b7de3558","ended_at":1798239829,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"9f362ca1","kind":"pat","task":"2","queued_at":1798239839,"prompt_bytes":10260}
+{"id":"9f362ca1","ended_at":1798239856,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"99f3f741","kind":"ivan","task":"3","queued_at":1798239875,"prompt_bytes":5951}
+{"id":"99f3f741","ended_at":1798239928,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"991e1794","kind":"pat","task":"3","queued_at":1798239938,"prompt_bytes":8759}
+{"id":"991e1794","ended_at":1798239946,"elapsed_s":8,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798240001,"phase":"review","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798240017,"phase":"review","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"id":"a5a62fba","kind":"bob","task":"review-00039c1","queued_at":1798240044,"prompt_bytes":13461}
+{"id":"7ccce878","kind":"carl","task":"review-00039c1","queued_at":1798240044,"prompt_bytes":6630}
+{"id":"7ccce878","ended_at":1798240156,"elapsed_s":112,"outcome":"error","detail":"exit 1"}
+{"id":"a5a62fba","ended_at":1798240157,"elapsed_s":113,"outcome":"ok","detail":null}
+{"id":"a9342bbd","kind":"carl","task":"review-00039c1","queued_at":1798240158,"detail":"retry of 7ccce878"}
+{"id":"a9342bbd","ended_at":1798240166,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"a5a62fba","ended_at":1798240205,"elapsed_s":161,"outcome":"ok","detail":null}
+{"id":"a9342bbd","ended_at":1798240205,"elapsed_s":47,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798240223,"phase":"review","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798240241,"phase":"review","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"id":"dbaba614","kind":"tess","task":"4","queued_at":1798240262,"prompt_bytes":9751}
+{"id":"dbaba614","ended_at":1798240294,"elapsed_s":32,"outcome":"ok","detail":null}
+{"id":"b437b4ce","kind":"ivan","task":"4","queued_at":1798240304,"prompt_bytes":5501}
+{"id":"b437b4ce","ended_at":1798240348,"elapsed_s":44,"outcome":"ok","detail":null}
+{"id":"71096631","kind":"pat","task":"4","queued_at":1798240374,"prompt_bytes":9384}
+{"id":"71096631","ended_at":1798240386,"elapsed_s":12,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798240426,"phase":"done","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798240442,"phase":"done","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798240469,"phase":"build","prd":"00039-webui-operator-type-drift-elimination-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798240474,"phase":"build","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"id":"b439f877","kind":"tess","task":"1","queued_at":1798240906,"prompt_bytes":16483}
+{"id":"b439f877","ended_at":1798240993,"elapsed_s":87,"outcome":"ok","detail":null}
+{"id":"bdc1a781","kind":"ivan","task":"1","queued_at":1798241005,"prompt_bytes":17601}
+{"id":"bdc1a781","ended_at":1798241026,"elapsed_s":21,"outcome":"ok","detail":"blocked: release.yaml not on read list"}
+{"id":"47f41ab7","kind":"ivan","task":"1","queued_at":1798241028,"prompt_bytes":31897}
+{"id":"47f41ab7","ended_at":1798241087,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"fa9dc36e","kind":"pat","task":"1","queued_at":1798241101,"prompt_bytes":21777}
+{"id":"fed12293","kind":"ivan","task":"2","queued_at":1798241138,"prompt_bytes":15347}
+{"id":"58ff50da","kind":"pat","task":"2","queued_at":1798241274,"prompt_bytes":15873}
+{"id":"c9fedfb9","kind":"ivan","task":"3","queued_at":1798241289,"prompt_bytes":15371}
+{"id":"c9fedfb9","ended_at":1798241342,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"799619a5","kind":"pat","task":"3","queued_at":1798241349,"prompt_bytes":19954}
+{"id":"7d96eb04","kind":"ivan","task":"4","queued_at":1798241363,"prompt_bytes":18505}
+{"id":"7d96eb04","ended_at":1798241411,"elapsed_s":48,"outcome":"ok","detail":null}
+{"id":"19262a33","kind":"pat","task":"4","queued_at":1798241423,"prompt_bytes":14558}
+{"id":"fa9dc36e","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"fed12293","ended_at":1798241516,"elapsed_s":132,"outcome":"ok","detail":"closed-by: commit 5f22a16084d01d1422641cbcf9a2193252b33562"}
+{"id":"58ff50da","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"799619a5","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"19262a33","ended_at":1798241516,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798241516,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798241536,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"id":"0a7675c6","kind":"bob","task":"review-20261226003230","queued_at":1798241638,"prompt_bytes":13673}
+{"id":"fa81eafe","kind":"carl","task":"review-20261226003230","queued_at":1798241638,"prompt_bytes":6651}
+{"id":"fa81eafe","ended_at":1798242325,"elapsed_s":687,"outcome":"error","detail":"exit 1"}
+{"id":"0a7675c6","ended_at":1798242326,"elapsed_s":688,"outcome":"ok","detail":null}
+{"id":"c7d75421","kind":"carl","task":"review-20261226003230","queued_at":1798242329,"detail":"retry of fa81eafe"}
+{"id":"c7d75421","ended_at":1798242338,"elapsed_s":9,"outcome":"error","detail":"retry: exit 1"}
+{"id":"0a7675c6","ended_at":1798242372,"elapsed_s":734,"outcome":"ok","detail":null}
+{"id":"c7d75421","ended_at":1798242372,"elapsed_s":43,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798242394,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798242414,"phase":"review","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"id":"1e0fea2e","kind":"pat","task":"5","queued_at":1798242453,"prompt_bytes":6203}
+{"id":"1e0fea2e","ended_at":1798242465,"elapsed_s":12,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798242581,"phase":"done","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798242597,"phase":"done","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798242623,"phase":"build","prd":"00040-ci-reusable-build-workflow-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798242628,"phase":"build","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"368bb4fb","kind":"tess","task":"1","queued_at":1798243008,"prompt_bytes":11402}
+{"id":"368bb4fb","ended_at":1798243065,"elapsed_s":57,"outcome":"ok","detail":null}
+{"id":"2da8c7e2","kind":"pat","task":"1","queued_at":1798243153,"prompt_bytes":9919}
+{"id":"3676e6b9","kind":"pat","task":"1","queued_at":1798243158,"prompt_bytes":10618}
+{"id":"3676e6b9","ended_at":1798243170,"elapsed_s":12,"outcome":"ok","detail":null}
+{"id":"593b4d5b","kind":"tess","task":"2","queued_at":1798243176,"prompt_bytes":10951}
+{"id":"2da8c7e2","ended_at":1798243189,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"593b4d5b","ended_at":1798243189,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798243189,"phase":"build","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798243374,"phase":"build","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"c6618bc8","kind":"tess","task":"2","queued_at":1798243399,"prompt_bytes":12034}
+{"id":"c6618bc8","ended_at":1798243452,"elapsed_s":53,"outcome":"ok","detail":null}
+{"id":"2b48a550","kind":"ivan","task":"2","queued_at":1798243471,"prompt_bytes":7596}
+{"id":"2b48a550","ended_at":1798243574,"elapsed_s":103,"outcome":"ok","detail":null}
+{"id":"de62b5b2","kind":"pat","task":"2","queued_at":1798243589,"prompt_bytes":8997}
+{"id":"de62b5b2","ended_at":1798243603,"elapsed_s":14,"outcome":"ok","detail":null}
+{"id":"a474bbe7","kind":"tess","task":"3","queued_at":1798243622,"prompt_bytes":12181}
+{"id":"a474bbe7","ended_at":1798243710,"elapsed_s":88,"outcome":"ok","detail":null}
+{"id":"92d88d49","kind":"tess","task":"3","queued_at":1798243716,"prompt_bytes":5122}
+{"id":"92d88d49","ended_at":1798243741,"elapsed_s":25,"outcome":"ok","detail":null}
+{"id":"8772137a","kind":"ivan","task":"3","queued_at":1798243758,"prompt_bytes":11128}
+{"id":"8772137a","ended_at":1798243784,"elapsed_s":26,"outcome":"ok","detail":null}
+{"id":"1e8b30c4","kind":"ivan","task":"4","queued_at":1798243809,"prompt_bytes":4667}
+{"id":"1e8b30c4","ended_at":1798243974,"elapsed_s":165,"outcome":"ok","detail":null}
+{"id":"e5ebb088","kind":"ivan","task":"5","queued_at":1798244004,"prompt_bytes":5240}
+{"id":"e5ebb088","ended_at":1798244041,"elapsed_s":37,"outcome":"ok","detail":null}
+{"id":"0c022d7f","kind":"ivan","task":"6","queued_at":1798244069,"prompt_bytes":5283}
+{"id":"0c022d7f","ended_at":1798244095,"elapsed_s":26,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798244205,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798244221,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"e073cc53","kind":"bob","task":"review-20261226011718","queued_at":1798244334,"prompt_bytes":13704}
+{"id":"6f733bac","kind":"carl","task":"review-20261226011718","queued_at":1798244334,"prompt_bytes":6651}
+{"id":"6f733bac","ended_at":1798244941,"elapsed_s":607,"outcome":"error","detail":"exit 1"}
+{"id":"b20b30a2","kind":"carl","task":"review-20261226011718","queued_at":1798244942,"detail":"retry of 6f733bac"}
+{"id":"b20b30a2","ended_at":1798244950,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e073cc53","ended_at":1798244951,"elapsed_s":617,"outcome":"ok","detail":null}
+{"id":"e073cc53","ended_at":1798245001,"elapsed_s":667,"outcome":"ok","detail":null}
+{"id":"b20b30a2","ended_at":1798245001,"elapsed_s":59,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798245015,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798245033,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"a48f718f","kind":"pat","task":"7","queued_at":1798245063,"prompt_bytes":4869}
+{"id":"a48f718f","ended_at":1798245074,"elapsed_s":11,"outcome":"ok","detail":null}
+{"id":"94da723e","kind":"pat","task":"8","queued_at":1798245119,"prompt_bytes":4645}
+{"id":"94da723e","ended_at":1798245129,"elapsed_s":10,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798245222,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798245237,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"f892ade5","kind":"bob","task":"review-00041-c2","queued_at":1798245269,"prompt_bytes":22311}
+{"id":"abe71a3d","kind":"carl","task":"review-00041-c2","queued_at":1798245269,"prompt_bytes":15318}
+{"id":"f892ade5","ended_at":1798245403,"elapsed_s":134,"outcome":"ok","detail":null}
+{"id":"abe71a3d","ended_at":1798245404,"elapsed_s":135,"outcome":"error","detail":"exit 1"}
+{"id":"74ea3a7a","kind":"carl","task":"review-00041-c2","queued_at":1798245405,"detail":"retry of abe71a3d"}
+{"id":"74ea3a7a","ended_at":1798245414,"elapsed_s":9,"outcome":"error","detail":"retry: exit 1"}
+{"id":"f892ade5","ended_at":1798245444,"elapsed_s":175,"outcome":"ok","detail":null}
+{"id":"abe71a3d","ended_at":1798245444,"elapsed_s":175,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798245451,"phase":"done","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798245466,"phase":"done","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798245490,"phase":"build","prd":""}
+{"kind":"handoff","site":"build","edge":"resume","at":1798245496,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"id":"1040b390","kind":"tess","task":"1","queued_at":1798246080,"prompt_bytes":13008}
+{"id":"1040b390","ended_at":1798246148,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"77cc51c6","kind":"ivan","task":"1","queued_at":1798246160,"prompt_bytes":6607}
+{"id":"77cc51c6","ended_at":1798246214,"elapsed_s":54,"outcome":"ok","detail":"chmod refused by warden"}
+{"id":"c633485c","kind":"ivan","task":"3","queued_at":1798246228,"prompt_bytes":5119}
+{"id":"c633485c","ended_at":1798246268,"elapsed_s":40,"outcome":"ok","detail":null}
+{"id":"73be0917","kind":"ivan","task":"4","queued_at":1798246281,"prompt_bytes":9471}
+{"id":"73be0917","ended_at":1798246333,"elapsed_s":52,"outcome":"ok","detail":null}
+{"id":"b3c59478","kind":"pat","task":"4","queued_at":1798246344,"prompt_bytes":11355}
+{"id":"b3c59478","ended_at":1798246363,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"0a9cf885","kind":"ivan","task":"5","queued_at":1798246367,"prompt_bytes":6543}
+{"id":"0a9cf885","ended_at":1798246400,"elapsed_s":33,"outcome":"ok","detail":null}
+{"id":"80f901a5","kind":"pat","task":"5","queued_at":1798246404,"prompt_bytes":7356}
+{"id":"80f901a5","ended_at":1798246415,"elapsed_s":11,"outcome":"ok","detail":null}
+{"id":"e88053a6","kind":"ivan","task":"2","queued_at":1798246426,"prompt_bytes":5704}
+{"id":"e88053a6","ended_at":1798246467,"elapsed_s":41,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798246568,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798246577,"phase":"build","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"id":"f5e4f948","kind":"ivan","task":"1","queued_at":1798246657,"prompt_bytes":5892}
+{"id":"f5e4f948","ended_at":1798246688,"elapsed_s":31,"outcome":"ok","detail":null}
+{"id":"5a272a70","kind":"ivan","task":"2","queued_at":1798246704,"prompt_bytes":5117}
+{"id":"5a272a70","ended_at":1798246726,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"8ac42c62","kind":"ivan","task":"3","queued_at":1798246739,"prompt_bytes":5116}
+{"id":"8ac42c62","ended_at":1798246765,"elapsed_s":26,"outcome":"ok","detail":null}
+{"id":"4dfa0189","kind":"ivan","task":"4","queued_at":1798246781,"prompt_bytes":7064}
+{"id":"4dfa0189","ended_at":1798246985,"elapsed_s":204,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798247102,"phase":"review","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798247119,"phase":"review","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"id":"e072a095","kind":"bob","task":"review-20261226020528","queued_at":1798247230,"prompt_bytes":13359}
+{"id":"432feffa","kind":"carl","task":"review-20261226020528","queued_at":1798247230,"prompt_bytes":6651}
+{"id":"432feffa","ended_at":1798247845,"elapsed_s":615,"outcome":"error","detail":"exit 1"}
+{"id":"e072a095","ended_at":1798247846,"elapsed_s":616,"outcome":"ok","detail":null}
+{"id":"35a332ed","kind":"carl","task":"review-20261226020528","queued_at":1798247846,"detail":"retry of 432feffa"}
+{"id":"35a332ed","ended_at":1798247861,"elapsed_s":15,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e072a095","ended_at":1798247906,"elapsed_s":676,"outcome":"ok","detail":null}
+{"id":"432feffa","ended_at":1798247906,"elapsed_s":676,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798247918,"phase":"done","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798247999,"phase":"done","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798248028,"phase":"build","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798248035,"phase":"build","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"id":"8ad9af35","kind":"ivan","task":"1","queued_at":1798248904,"prompt_bytes":4214}
+{"id":"8ad9af35","ended_at":1798248930,"elapsed_s":26,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798248950,"phase":"build","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798248958,"phase":"build","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"id":"08d28b69","kind":"tess","task":"2","queued_at":1798248984,"prompt_bytes":20771}
+{"id":"08d28b69","ended_at":1798249056,"elapsed_s":72,"outcome":"ok","detail":null}
+{"id":"df7ed328","kind":"ivan","task":"2","queued_at":1798249081,"prompt_bytes":16043}
+{"id":"df7ed328","ended_at":1798249130,"elapsed_s":49,"outcome":"ok","detail":null}
+{"id":"65d051c2","kind":"pat","task":"2","queued_at":1798249150,"prompt_bytes":14793}
+{"id":"65d051c2","ended_at":1798249168,"elapsed_s":18,"outcome":"ok","detail":null}
+{"id":"55d27cf2","kind":"ivan","task":"3","queued_at":1798249195,"prompt_bytes":4637}
+{"id":"55d27cf2","ended_at":1798249234,"elapsed_s":39,"outcome":"ok","detail":null}
+{"id":"8652cb29","kind":"ivan","task":"4","queued_at":1798249247,"prompt_bytes":4494}
+{"id":"8652cb29","ended_at":1798249268,"elapsed_s":21,"outcome":"ok","detail":null}
+{"id":"0a0be824","kind":"ivan","task":"5","queued_at":1798249279,"prompt_bytes":5058}
+{"id":"0a0be824","ended_at":1798249295,"elapsed_s":16,"outcome":"ok","detail":null}
+{"id":"5e594658","kind":"ivan","task":"6","queued_at":1798249308,"prompt_bytes":4944}
+{"id":"5e594658","ended_at":1798249331,"elapsed_s":23,"outcome":"ok","detail":null}
+{"id":"9e91f8c5","kind":"ivan","task":"7","queued_at":1798249345,"prompt_bytes":4104}
+{"id":"9e91f8c5","ended_at":1798249362,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"ad1d33cf","kind":"ivan","task":"8","queued_at":1798249372,"prompt_bytes":4039}
+{"id":"ad1d33cf","ended_at":1798249389,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"cfc4785d","kind":"ivan","task":"9","queued_at":1798249396,"prompt_bytes":3967}
+{"id":"cfc4785d","ended_at":1798249415,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"687b82de","kind":"tess","task":"10","queued_at":1798249431,"prompt_bytes":11487}
+{"id":"687b82de","ended_at":1798249492,"elapsed_s":61,"outcome":"ok","detail":null}
+{"id":"02c5d834","kind":"ivan","task":"10","queued_at":1798249500,"prompt_bytes":9121}
+{"id":"02c5d834","ended_at":1798249524,"elapsed_s":24,"outcome":"ok","detail":null}
+{"id":"e23f53a0","kind":"pat","task":"10","queued_at":1798249534,"prompt_bytes":11415}
+{"id":"e23f53a0","ended_at":1798249547,"elapsed_s":13,"outcome":"ok","detail":null}
+{"id":"16058c56","kind":"ivan","task":"11","queued_at":1798249557,"prompt_bytes":4105}
+{"id":"16058c56","ended_at":1798249574,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"0d61b3bd","kind":"ivan","task":"12","queued_at":1798249588,"prompt_bytes":5797}
+{"id":"0d61b3bd","ended_at":1798249612,"elapsed_s":24,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798249729,"phase":"review","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798250945,"phase":"review","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"id":"e23786aa","kind":"bob","task":"review-00044-c1","queued_at":1798251063,"prompt_bytes":13226}
+{"id":"b544137c","kind":"carl","task":"review-00044-c1","queued_at":1798251063,"prompt_bytes":6633}
+{"id":"b544137c","ended_at":1798251107,"elapsed_s":44,"outcome":"error","detail":"exit 1"}
+{"id":"a59947c8","kind":"carl","task":"review-00044-c1","queued_at":1798251108,"detail":"retry of b544137c"}
+{"id":"a59947c8","ended_at":1798251230,"elapsed_s":122,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e23786aa","ended_at":1798251251,"elapsed_s":188,"outcome":"ok","detail":null}
+{"id":"e23786aa","ended_at":1798251320,"elapsed_s":257,"outcome":"ok","detail":null}
+{"id":"b544137c","ended_at":1798251321,"elapsed_s":258,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798251336,"phase":"review","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798251356,"phase":"review","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"id":"1baf9f03","kind":"pat","task":"13","queued_at":1798251397,"prompt_bytes":5069}
+{"id":"1baf9f03","ended_at":1798251412,"elapsed_s":15,"outcome":"ok","detail":null}
+{"id":"ffd21c25","kind":"pat","task":"14","queued_at":1798251454,"prompt_bytes":5136}
+{"id":"ffd21c25","ended_at":1798251475,"elapsed_s":21,"outcome":"ok","detail":null}
+{"id":"bac4e704","kind":"ivan","task":"15","queued_at":1798251492,"prompt_bytes":9638}
+{"id":"bac4e704","ended_at":1798251550,"elapsed_s":58,"outcome":"ok","detail":null}
+{"id":"a77dde7e","kind":"pat","task":"15","queued_at":1798251567,"prompt_bytes":9422}
+{"id":"a77dde7e","ended_at":1798251577,"elapsed_s":10,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798251686,"phase":"done","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798251703,"phase":"done","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798251730,"phase":"build","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798251736,"phase":"build","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"id":"eedac309","kind":"tess","task":"1","queued_at":1798252131,"prompt_bytes":18630}
+{"id":"eedac309","ended_at":1798252194,"elapsed_s":63,"outcome":"ok","detail":null}
+{"id":"9b4ab81d","kind":"ivan","task":"1","queued_at":1798252209,"prompt_bytes":28932}
+{"id":"9b4ab81d","ended_at":1798252285,"elapsed_s":76,"outcome":"ok","detail":null}
+{"id":"30d971a6","kind":"pat","task":"1","queued_at":1798252328,"prompt_bytes":31586}
+{"id":"30d971a6","ended_at":1798252345,"elapsed_s":17,"outcome":"ok","detail":null}
+{"id":"fe57c806","kind":"tess","task":"2","queued_at":1798252373,"prompt_bytes":17363}
+{"id":"fe57c806","ended_at":1798252494,"elapsed_s":121,"outcome":"ok","detail":null}
+{"id":"97360730","kind":"devon","task":"2","queued_at":1798252506,"prompt_bytes":1328}
+{"id":"97360730","ended_at":1798252611,"elapsed_s":105,"outcome":"ok","detail":null}
+{"id":"0c0a1162","kind":"tess","task":"2","queued_at":1798252617,"prompt_bytes":6269}
+{"id":"0c0a1162","ended_at":1798252750,"elapsed_s":133,"outcome":"ok","detail":null}
+{"id":"73831da3","kind":"ivan","task":"2","queued_at":1798252754,"prompt_bytes":23367}
+{"id":"73831da3","ended_at":1798252825,"elapsed_s":71,"outcome":"ok","detail":null}
+{"id":"2da28762","kind":"pat","task":"2","queued_at":1798252861,"prompt_bytes":25290}
+{"id":"2da28762","ended_at":1798252877,"elapsed_s":16,"outcome":"ok","detail":null}
+{"id":"f8c07484","kind":"ivan","task":"3","queued_at":1798252898,"prompt_bytes":5107}
+{"id":"f8c07484","ended_at":1798252927,"elapsed_s":29,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798252976,"phase":"review","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798252994,"phase":"review","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"id":"0a007f9e","kind":"bob","task":"review-00049-c1","queued_at":1798253087,"prompt_bytes":13322}
+{"id":"94d99d3c","kind":"carl","task":"review-00049-c1","queued_at":1798253087,"prompt_bytes":6633}
+{"id":"0a007f9e","ended_at":1798253204,"elapsed_s":117,"outcome":"ok","detail":null}
+{"id":"94d99d3c","ended_at":1798253205,"elapsed_s":118,"outcome":"error","detail":"exit 1"}
+{"id":"af765923","kind":"carl","task":"review-00049-c1","queued_at":1798253206,"detail":"retry of 94d99d3c"}
+{"id":"af765923","ended_at":1798253222,"elapsed_s":16,"outcome":"error","detail":"retry: exit 1"}
+{"id":"0a007f9e","ended_at":1798253259,"elapsed_s":172,"outcome":"ok","detail":null}
+{"id":"94d99d3c","ended_at":1798253259,"elapsed_s":172,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798253270,"phase":"review","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798253289,"phase":"review","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"id":"1f2dd8c9","kind":"pat","task":"4","queued_at":1798253357,"prompt_bytes":5198}
+{"id":"1f2dd8c9","ended_at":1798253367,"elapsed_s":10,"outcome":"ok","detail":null}
+{"id":"04614f81","kind":"pat","task":"5","queued_at":1798253401,"prompt_bytes":6337}
+{"id":"04614f81","ended_at":1798253412,"elapsed_s":11,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798253457,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798253471,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798253498,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798276308,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798277061,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798277068,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"id":"c3966ed4","kind":"tess","task":"1","queued_at":1798277182,"prompt_bytes":18414}
+{"id":"c3966ed4","ended_at":1798277305,"elapsed_s":123,"outcome":"ok","detail":null}
+{"id":"98452bee","kind":"ivan","task":"1","queued_at":1798277381,"prompt_bytes":15750}
+{"id":"98452bee","ended_at":1798277426,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"fb9e837a","kind":"pat","task":"1","queued_at":1798277443,"prompt_bytes":13527}
+{"id":"fb9e837a","ended_at":1798277471,"elapsed_s":28,"outcome":"ok","detail":"CLI login failed, native subagent used"}
+{"id":"94dbca73","kind":"tess","task":"2","queued_at":1798277484,"prompt_bytes":14238}
+{"id":"94dbca73","ended_at":1798277567,"elapsed_s":83,"outcome":"ok","detail":null}
+{"id":"0bbb04e9","kind":"ivan","task":"2","queued_at":1798277585,"prompt_bytes":12740}
+{"id":"0bbb04e9","ended_at":1798277684,"elapsed_s":99,"outcome":"ok","detail":null}
+{"id":"e5289608","kind":"pat","task":"2","queued_at":1798277742,"prompt_bytes":20879}
+{"id":"e5289608","ended_at":1798277780,"elapsed_s":38,"outcome":"ok","detail":"native subagent route"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798277803,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798277811,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"id":"49a5dc6a","kind":"tess","task":"3","queued_at":1798277839,"prompt_bytes":13794}
+{"id":"49a5dc6a","ended_at":1798277924,"elapsed_s":85,"outcome":"ok","detail":null}
+{"id":"0b03dc06","kind":"ivan","task":"3","queued_at":1798277936,"prompt_bytes":11325}
+{"id":"0b03dc06","ended_at":1798278022,"elapsed_s":86,"outcome":"ok","detail":null}
+{"id":"cfeeb6ae","kind":"pat","task":"3","queued_at":1798278131,"prompt_bytes":17971}
+{"id":"cfeeb6ae","ended_at":1798278159,"elapsed_s":28,"outcome":"ok","detail":null}
+{"id":"3070dfbb","kind":"tess","task":"4","queued_at":1798278176,"prompt_bytes":13484}
+{"id":"3070dfbb","ended_at":1798278308,"elapsed_s":132,"outcome":"ok","detail":null}
+{"id":"7de38e3a","kind":"ivan","task":"4","queued_at":1798278383,"prompt_bytes":12653}
+{"id":"7de38e3a","ended_at":1798278427,"elapsed_s":44,"outcome":"ok","detail":null}
+{"id":"24908b59","kind":"pat","task":"4","queued_at":1798278444,"prompt_bytes":19620}
+{"id":"24908b59","ended_at":1798278469,"elapsed_s":25,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798278637,"phase":"review","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798278657,"phase":"review","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"id":"b774efd3","kind":"bob","task":"review-00033-c1","queued_at":1798278826,"prompt_bytes":13538}
+{"id":"015edbc3","kind":"carl","task":"review-00033-c1","queued_at":1798278826,"prompt_bytes":6633}
+{"id":"ee3686c8","kind":"carl","task":"review-00033-c1","queued_at":1798278973,"detail":"retry of 015edbc3"}
+{"id":"b774efd3","ended_at":1798278982,"elapsed_s":156,"outcome":"ok","detail":null}
+{"id":"015edbc3","ended_at":1798278983,"elapsed_s":157,"outcome":"error","detail":"exit 1"}
+{"id":"ee3686c8","ended_at":1798278984,"elapsed_s":11,"outcome":"error","detail":"retry: exit 1"}
+{"id":"b774efd3","ended_at":1798279189,"elapsed_s":363,"outcome":"ok","detail":null}
+{"id":"015edbc3","ended_at":1798279189,"elapsed_s":363,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798279204,"phase":"done","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798279225,"phase":"done","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798279259,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798279266,"phase":"build","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"id":"8b254716","kind":"tess","task":"1","queued_at":1798279652,"prompt_bytes":43036}
+{"id":"8b254716","ended_at":1798279742,"elapsed_s":90,"outcome":"ok","detail":null}
+{"id":"e1f9cc5f","kind":"ivan","task":"1","queued_at":1798279858,"prompt_bytes":19713}
+{"id":"e1f9cc5f","ended_at":1798279916,"elapsed_s":58,"outcome":"ok","detail":null}
+{"id":"571110fe","kind":"pat","task":"1","queued_at":1798279937,"prompt_bytes":13882}
+{"id":"571110fe","ended_at":1798279965,"elapsed_s":28,"outcome":"ok","detail":"native agent; sonnet-run.sh could not authenticate"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798280029,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798280046,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"id":"e5c3e096","kind":"bob","task":"review-00057-c1","queued_at":1798280072,"prompt_bytes":13343}
+{"id":"4e5c3192","kind":"carl","task":"review-00057-c1","queued_at":1798280072,"prompt_bytes":6633}
+{"id":"4e5c3192","ended_at":1798280681,"elapsed_s":609,"outcome":"error","detail":"exit 1"}
+{"id":"e5c3e096","ended_at":1798280682,"elapsed_s":610,"outcome":"ok","detail":null}
+{"id":"c5fb79d7","kind":"carl","task":"review-00057-c1","queued_at":1798280682,"detail":"retry of 4e5c3192"}
+{"id":"c5fb79d7","ended_at":1798280691,"elapsed_s":9,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e5c3e096","ended_at":1798280733,"elapsed_s":661,"outcome":"ok","detail":null}
+{"id":"4e5c3192","ended_at":1798280733,"elapsed_s":661,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798280744,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798280762,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"id":"67fc992d","kind":"pat","task":"3","queued_at":1798280817,"prompt_bytes":5285}
+{"id":"67fc992d","ended_at":1798280827,"elapsed_s":10,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798280867,"phase":"done","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798280882,"phase":"done","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798312637,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798312907,"phase":"review","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798312926,"phase":"review","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"id":"685b9f7e","kind":"bob","task":"review-00038c1-20261226","queued_at":1798312968,"prompt_bytes":13593}
+{"id":"48c6f5f9","kind":"carl","task":"review-00038c1-20261226","queued_at":1798312968,"prompt_bytes":6657}
+{"id":"ca92befb","kind":"carl","task":"review-00038c1-20261226","queued_at":1798313587,"detail":"retry of 48c6f5f9"}
+{"id":"685b9f7e","ended_at":1798313644,"elapsed_s":676,"outcome":"ok","detail":null}
+{"id":"48c6f5f9","ended_at":1798313645,"elapsed_s":677,"outcome":"error","detail":"exit 1"}
+{"id":"ca92befb","ended_at":1798313646,"elapsed_s":59,"outcome":"error","detail":"retry: exit 1"}
+{"id":"685b9f7e","ended_at":1798313710,"elapsed_s":742,"outcome":"ok","detail":null}
+{"id":"48c6f5f9","ended_at":1798313710,"elapsed_s":742,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798313724,"phase":"done","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798313737,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798313740,"phase":"done","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798313774,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798313781,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798314149,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798314163,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"id":"a918f42e","kind":"bob","task":"review-20261226-00042-c1","queued_at":1798314333,"prompt_bytes":13497}
+{"id":"5f210af1","kind":"carl","task":"review-20261226-00042-c1","queued_at":1798314333,"prompt_bytes":6660}
+{"id":"5f210af1","ended_at":1798314952,"elapsed_s":619,"outcome":"error","detail":"exit 1"}
+{"id":"a918f42e","ended_at":1798314953,"elapsed_s":620,"outcome":"ok","detail":null}
+{"id":"0f268396","kind":"carl","task":"review-20261226-00042-c1","queued_at":1798314954,"detail":"retry of 5f210af1"}
+{"id":"0f268396","ended_at":1798314965,"elapsed_s":11,"outcome":"error","detail":"retry: exit 1"}
+{"id":"a918f42e","ended_at":1798315027,"elapsed_s":694,"outcome":"ok","detail":null}
+{"id":"5f210af1","ended_at":1798315027,"elapsed_s":694,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798315041,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798315058,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"id":"913b71bd","kind":"ivan","task":"7","queued_at":1798315078,"prompt_bytes":8843}
+{"id":"913b71bd","ended_at":1798315140,"elapsed_s":62,"outcome":"ok","detail":null}
+{"id":"71149780","kind":"pat","task":"7","queued_at":1798315155,"prompt_bytes":7308}
+{"id":"71149780","ended_at":1798315177,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"85d39c90","kind":"pat","task":"8","queued_at":1798315214,"prompt_bytes":5698}
+{"id":"85d39c90","ended_at":1798315232,"elapsed_s":18,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798315358,"phase":"done","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798315372,"phase":"done","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798315407,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798315414,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"e1413942","kind":"tess","task":"1","queued_at":1798315829,"prompt_bytes":46249}
+{"id":"e1413942","ended_at":1798315959,"elapsed_s":130,"outcome":"ok","detail":null}
+{"id":"d10dbff0","kind":"ivan","task":"1","queued_at":1798315971,"prompt_bytes":17370}
+{"id":"d10dbff0","ended_at":1798316042,"elapsed_s":71,"outcome":"ok","detail":null}
+{"id":"15f1e534","kind":"pat","task":"1","queued_at":1798316080,"prompt_bytes":27724}
+{"id":"15f1e534","ended_at":1798316118,"elapsed_s":38,"outcome":"ok","detail":"native agent; sonnet-run.sh could not refresh OAuth"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798316167,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798316172,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"a9129c5c","kind":"tess","task":"2","queued_at":1798316201,"prompt_bytes":30835}
+{"id":"a9129c5c","ended_at":1798316272,"elapsed_s":71,"outcome":"ok","detail":null}
+{"id":"505e000c","kind":"devon","task":"2","queued_at":1798316291,"prompt_bytes":1570}
+{"id":"505e000c","ended_at":1798316359,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"744c2c21","kind":"tess","task":"2","queued_at":1798316362,"prompt_bytes":1570}
+{"id":"744c2c21","ended_at":1798316407,"elapsed_s":45,"outcome":"ok","detail":null}
+{"id":"51abbc38","kind":"ivan","task":"2","queued_at":1798316416,"prompt_bytes":7519}
+{"id":"51abbc38","ended_at":1798316473,"elapsed_s":57,"outcome":"ok","detail":null}
+{"id":"492ff216","kind":"pat","task":"2","queued_at":1798316493,"prompt_bytes":11211}
+{"id":"492ff216","ended_at":1798316528,"elapsed_s":35,"outcome":"ok","detail":"native fallback after runner auth failure"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798316618,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798316633,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"a4039d8b","kind":"bob","task":"review-00060-c1","queued_at":1798316665,"prompt_bytes":13592}
+{"id":"10789ab1","kind":"carl","task":"review-00060-c1","queued_at":1798316665,"prompt_bytes":6633}
+{"id":"2e270430","kind":"carl","task":"review-00060-c1","queued_at":1798317281,"detail":"retry of 10789ab1"}
+{"id":"a4039d8b","ended_at":1798317315,"elapsed_s":650,"outcome":"ok","detail":null}
+{"id":"10789ab1","ended_at":1798317316,"elapsed_s":651,"outcome":"error","detail":"exit 1"}
+{"id":"2e270430","ended_at":1798317316,"elapsed_s":35,"outcome":"error","detail":"retry: exit 1"}
+{"id":"a4039d8b","ended_at":1798317397,"elapsed_s":732,"outcome":"ok","detail":null}
+{"id":"10789ab1","ended_at":1798317397,"elapsed_s":732,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798317418,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798317431,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798317436,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"95f17dff","kind":"tess","task":"4","queued_at":1798317462,"prompt_bytes":18681}
+{"id":"95f17dff","ended_at":1798317525,"elapsed_s":63,"outcome":"ok","detail":null}
+{"id":"39d23219","kind":"ivan","task":"4","queued_at":1798317538,"prompt_bytes":6727}
+{"id":"39d23219","ended_at":1798317598,"elapsed_s":60,"outcome":"ok","detail":null}
+{"id":"e7bf6f46","kind":"pat","task":"4","queued_at":1798317647,"prompt_bytes":10880}
+{"id":"e7bf6f46","ended_at":1798317658,"elapsed_s":11,"outcome":"error","detail":"nested claude CLI: OAuth refresh cannot save to Keychain; re-sent to native agent"}
+{"id":"e7bf6f46","ended_at":1798317676,"elapsed_s":29,"outcome":"ok","detail":null}
+{"id":"e1176d5d","kind":"pat","task":"5","queued_at":1798317736,"prompt_bytes":7060}
+{"id":"e1176d5d","ended_at":1798317752,"elapsed_s":16,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798317817,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798317834,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"49d89626","kind":"bob","task":"review-00060-c2","queued_at":1798317861,"prompt_bytes":26164}
+{"id":"2ca80813","kind":"carl","task":"review-00060-c2","queued_at":1798317861,"prompt_bytes":19771}
+{"id":"2ca80813","ended_at":1798317967,"elapsed_s":106,"outcome":"error","detail":"exit 1"}
+{"id":"49d89626","ended_at":1798317967,"elapsed_s":106,"outcome":"ok","detail":null}
+{"id":"a4eaec98","kind":"carl","task":"review-00060-c2","queued_at":1798317968,"detail":"retry of 2ca80813"}
+{"id":"a4eaec98","ended_at":1798317976,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"49d89626","ended_at":1798318058,"elapsed_s":197,"outcome":"ok","detail":null}
+{"id":"2ca80813","ended_at":1798318058,"elapsed_s":197,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798318070,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798318081,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798318088,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"74a85691","kind":"pat","task":"6","queued_at":1798318158,"prompt_bytes":4920}
+{"id":"74a85691","ended_at":1798318180,"elapsed_s":22,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798318234,"phase":"done","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798318244,"phase":"build","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798318247,"phase":"done","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798318275,"phase":"done","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}

@@ -6,13 +6,16 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"regexp"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -36,6 +39,8 @@ type APIHandler struct {
 	kube   kubernetes.Interface
 	config *rest.Config
 	ns     string
+	// gitLsRemote is a field so that tests can record the git call.
+	gitLsRemote func(ctx context.Context, repoURL string, env []string) ([]byte, error)
 }
 
 // NewAPIHandler constructs the handler and defaults the namespace to "koolna" when empty.
@@ -44,11 +49,25 @@ func NewAPIHandler(client dynamic.Interface, kube kubernetes.Interface, config *
 		ns = "koolna"
 	}
 	return &APIHandler{
-		client: client,
-		kube:   kube,
-		config: config,
-		ns:     ns,
+		client:      client,
+		kube:        kube,
+		config:      config,
+		ns:          ns,
+		gitLsRemote: runGitLsRemote,
 	}
+}
+
+// runGitLsRemote lists the heads of repoURL with exactly the given env.
+func runGitLsRemote(ctx context.Context, repoURL string, env []string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, "git", "ls-remote", "--heads", repoURL)
+	cmd.Env = env
+	// Not a repository, so no repository-local git config applies.
+	cmd.Dir = "/"
+	// Kill the whole process group, or git-remote-https outlives git and holds the output pipe open.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd.WaitDelay = 2 * time.Second
+	return cmd.Output()
 }
 
 type createRequest struct {
@@ -78,6 +97,7 @@ type koolnaResponse struct {
 	Branch       string `json:"branch"`
 	Phase        string `json:"phase"`
 	IP           string `json:"ip,omitempty"`
+	LastError    string `json:"lastError,omitempty"`
 	Suspended    bool   `json:"suspended"`
 	SSHPublicKey string `json:"sshPublicKey,omitempty"`
 }
@@ -90,6 +110,7 @@ func toKoolnaResponse(obj *unstructured.Unstructured) koolnaResponse {
 	resp.SSHPublicKey, _, _ = unstructured.NestedString(obj.Object, "spec", "sshPublicKey")
 	resp.Phase, _, _ = unstructured.NestedString(obj.Object, "status", "phase")
 	resp.IP, _, _ = unstructured.NestedString(obj.Object, "status", "ip")
+	resp.LastError, _, _ = unstructured.NestedString(obj.Object, "status", "lastError")
 	return resp
 }
 
@@ -111,7 +132,7 @@ type envVarsPayload struct {
 func RegisterRoutes(r *mux.Router, h *APIHandler) {
 	r.HandleFunc("/api/defaults", h.GetDefaults).Methods("GET")
 	r.HandleFunc("/api/defaults", h.UpdateDefaults).Methods("PUT")
-	r.HandleFunc("/api/branches", h.ListBranches).Methods("GET")
+	r.HandleFunc("/api/branches", h.ListBranches).Methods("POST")
 	r.HandleFunc("/api/koolnas", h.ListKoolnas).Methods("GET")
 	r.HandleFunc("/api/koolnas", h.CreateKoolna).Methods("POST")
 	r.HandleFunc("/api/koolnas/{name}", h.GetKoolna).Methods("GET")
@@ -544,14 +565,54 @@ func (h *APIHandler) UpdateKoolnaEnv(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, req)
 }
 
+type listBranchesRequest struct {
+	Repo  string `json:"repo"`
+	Token string `json:"token,omitempty"`
+}
+
+// branchesEnv builds the git environment; the caller removes credFile, even on error.
+func branchesEnv(host, token string) (env []string, credFile string, err error) {
+	// Git config of the server's own environment must not reach this call.
+	for _, entry := range os.Environ() {
+		if !strings.HasPrefix(entry, "GIT_CONFIG_") && !strings.HasPrefix(entry, "GIT_DIR=") {
+			env = append(env, entry)
+		}
+	}
+	env = append(env, "GIT_TERMINAL_PROMPT=0")
+	if token == "" {
+		return env, "", nil
+	}
+
+	cred := (&url.URL{Scheme: "https", User: url.UserPassword("x-access-token", token), Host: host}).String()
+	f, err := os.CreateTemp("", "gitcred")
+	if err != nil {
+		return nil, "", err
+	}
+	_, writeErr := f.WriteString(cred + "\n")
+	// No system or global config, so no other credential helper receives the token.
+	env = append(env, "GIT_CONFIG_NOSYSTEM=1",
+		"GIT_CONFIG_GLOBAL=/dev/null",
+		"GIT_CONFIG_COUNT=1",
+		"GIT_CONFIG_KEY_0=credential.helper",
+		"GIT_CONFIG_VALUE_0=store --file="+f.Name())
+	return env, f.Name(), errors.Join(writeErr, f.Close())
+}
+
 // ListBranches runs git ls-remote --heads against a repo URL and returns branch names.
+// The optional token serves this one request only and never reaches a log or a response.
 func (h *APIHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
-	repoURL := r.URL.Query().Get("repo")
-	if repoURL == "" {
-		respondError(w, http.StatusBadRequest, fmt.Errorf("repo query parameter is required"))
+	var req listBranchesRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respondError(w, http.StatusBadRequest, fmt.Errorf("request body must be valid JSON"))
 		return
 	}
-	if !strings.HasPrefix(repoURL, "https://") {
+	if req.Repo == "" {
+		respondError(w, http.StatusBadRequest, fmt.Errorf("repo is required"))
+		return
+	}
+	// The parse error quotes the URL, so it stays out of the response.
+	u, err := url.Parse(req.Repo)
+	if err != nil || !strings.HasPrefix(req.Repo, "https://") || u.Hostname() == "" || u.User != nil {
 		respondError(w, http.StatusBadRequest, fmt.Errorf("repo must be an HTTPS URL"))
 		return
 	}
@@ -559,35 +620,16 @@ func (h *APIHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, "git", "ls-remote", "--heads", repoURL)
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
-
-	secretName := r.URL.Query().Get("secret")
-	if secretName != "" {
-		secret, err := h.kube.CoreV1().Secrets(h.ns).Get(ctx, secretName, metav1.GetOptions{})
-		if err != nil {
-			respondError(w, statusFromError(err, http.StatusInternalServerError), err)
-			return
-		}
-		host := strings.TrimPrefix(repoURL, "https://")
-		if idx := strings.Index(host, "/"); idx > 0 {
-			host = host[:idx]
-		}
-		cred := fmt.Sprintf("https://%s:%s@%s", secret.Data["username"], secret.Data["token"], host)
-		credFile, err := os.CreateTemp("", "gitcred")
-		if err != nil {
-			respondError(w, http.StatusInternalServerError, err)
-			return
-		}
-		defer os.Remove(credFile.Name())
-		_, _ = credFile.WriteString(cred + "\n")
-		credFile.Close()
-		cmd.Env = append(cmd.Env, "GIT_CONFIG_COUNT=1",
-			"GIT_CONFIG_KEY_0=credential.helper",
-			"GIT_CONFIG_VALUE_0=store --file="+credFile.Name())
+	env, credFile, err := branchesEnv(u.Host, req.Token)
+	if credFile != "" {
+		defer os.Remove(credFile)
+	}
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, err)
+		return
 	}
 
-	out, err := cmd.Output()
+	out, err := h.gitLsRemote(ctx, req.Repo, env)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, fmt.Errorf("git ls-remote failed: %v", err))
 		return

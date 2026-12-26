@@ -7,5 +7,6 @@ COPY ./requirements.txt ./
 COPY ./entrypoint.sh /entrypoint.sh
 
 RUN pip install --no-cache-dir -r requirements.txt
+USER 65534:65534
 
 CMD ["/entrypoint.sh"]

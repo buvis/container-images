@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **debian-slim**: build from the Debian digest in the tracked `DIGEST` file
+
 ## 2026-02-18
 
 ### Fixed

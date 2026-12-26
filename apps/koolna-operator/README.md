@@ -23,7 +23,7 @@ spec:
   dotfilesCommand: ""        # command method: shell command to run
   initCommand: ""            # optional init script, independent of dotfiles
   suspended: false           # true = delete pod, keep PVC
-  deletionPolicy: Retain     # Retain or Delete PVC on CR deletion
+  deletionPolicy: Retain     # Retain or Delete both PVCs on CR deletion (default: Delete, also applies to a pre-existing PVC with the same name)
 ```
 
 ## Default environment variables
@@ -126,7 +126,7 @@ Precedence: a non-empty `Spec.Images.<x>` wins; an unset field or an explicit em
 
 ### 2. `koolna-images` ConfigMap (default for the cluster)
 
-The operator's kustomize tree ships a ConfigMap named `koolna-images` whose two data keys (`KOOLNA_GIT_CLONE_IMAGE`, `KOOLNA_SESSION_MANAGER_IMAGE`) are loaded into the operator pod via `envFrom`. Renovate tracks each value via `# renovate: datasource=docker depName=...` markers and opens PRs on upstream releases. Bumping a pin is therefore: merge the Renovate PR, the stakater reloader (annotation `reloader.stakater.com/auto: "true"` on the operator Deployment) restarts the operator, and new Koolna pods use the new digest. Already-running pods keep their image until recreated; toggle `spec.suspended` to force a recreate.
+The operator's kustomize tree ships a ConfigMap named `koolna-images` whose two data keys (`KOOLNA_GIT_CLONE_IMAGE`, `KOOLNA_SESSION_MANAGER_IMAGE`) are loaded into the operator pod via `envFrom`. Renovate tracks each value via `# renovate: datasource=docker depName=...` markers and opens PRs on upstream releases. Bumping a pin is therefore: merge the Renovate PR, the stakater reloader (annotation `reloader.stakater.com/auto: "true"` on the operator Deployment) restarts the operator, and new Koolna pods use the new digest. Running pods keep their image until they are recreated. To force it, set `spec.suspended` to `true`, wait for the pod to be gone, then set it to `false`. An edit of a pod-shaping spec field (`spec.images` included) recreates the pod. An operator upgrade adopts pods made by an older operator without a restart.
 
 If the ConfigMap is missing or either env var is empty, the operator refuses to start (clear log message naming the missing var). Better than silently shipping `:latest`.
 

@@ -2,18 +2,12 @@
 
 ## [Unreleased]
 
+## 2026-12-26
+
 ### Added
 
 - **koolna-operator**: surface the kubelet image-pull window as a new `KoolnaPhasePullingImage` value on `Koolna.Status.Phase` (PRD 00028). While any init or main container reports `Waiting.Reason=ContainerCreating` with an empty `imageID`, the CR reports `Phase: PullingImage` and the `Ready` condition flips to `Reason=PullingImage, Message="kubelet is pulling the image"` so `kubectl describe koolna` and the webui can distinguish "still pulling" from "stuck pending". Existing `Pending` behavior is preserved for `PodScheduled=False`, `ImagePullBackOff`, and stale-imageID edge cases.
 - **koolna-operator**: surface OOMKilled and other abnormal container terminations during bootstrap on the `Bootstrapped` condition (PRD 00024). New reasons `OOMKilled` and `ContainerTerminated`; condition message includes the bootstrap step at time of kill and the container restart count, e.g. `OOMKilled during phase "Running dotfiles install" (restart 1)` or `Container koolna exited 1 during phase "Cloning dotfiles" (restart 2)`. Closes the SIGKILL/OOM observability gap that PRD 00021 deferred to the operator side.
-
-### Changed
-
-- **koolna-operator** (BREAKING): rename CRD JSON key `Spec.Resources.session-manager` to `Spec.Resources.sessionManager` for consistency with `Spec.Images.sessionManager` and idiomatic camelCase. CRs setting `spec.resources.session-manager` must update the key to `sessionManager`.
-- **koolna-operator**: extend the digest-pinned image reference pattern (CRD `Spec.Images.GitClone`/`SessionManager` and `KOOLNA_*_IMAGE` env-var validation) to accept an optional `host[:port]/` registry prefix, so refs like `localhost:5000/img:tag@sha256:<64hex>` validate. Refactor `resolveGitCloneImage` and `resolveSessionManagerImage` to share a common `resolveImage` helper.
-
-### Added
-
 - **koolna-operator**: pin operator-managed image references via the new `koolna-images` ConfigMap (loaded via `envFrom` and tracked by Renovate); operator now refuses to start if `KOOLNA_GIT_CLONE_IMAGE` or `KOOLNA_SESSION_MANAGER_IMAGE` is unset or not in `repo:tag@sha256:<64hex>` form, so a missing or sloppy pin surfaces as a deploy-time crash instead of silently shipping `:latest`
 - **koolna-operator**: `spec.images.gitClone` and `spec.images.sessionManager` per-CR override fields for testing pinned digests; override -> ConfigMap-default precedence; CRD admission rejects non-digest-pinned references at apply time
 - **koolna-operator**: `reloader.stakater.com/auto: "true"` annotation on the operator Deployment so the cluster's stakater reloader restarts the operator when the `koolna-images` ConfigMap changes. Auto-mode (rather than the explicit `configmap.reloader.stakater.com/reload` annotation) is used because kustomize `namePrefix` rewrites the ConfigMap name but does not transform annotation values; the Deployment only consumes one ConfigMap so auto-watch is equivalent to an explicit watch.
@@ -26,6 +20,12 @@
 
 ### Changed
 
+- **koolna-operator**: an edit of a pod-shaping spec field (`spec.images` included) now restarts the environment with the new settings. An operator upgrade or a new default image in the `koolna-images` ConfigMap does not restart a running environment. A pod that an older operator made is adopted without a restart, and spec edits made before the upgrade take effect at the next recreate. A `spec.repo` or `spec.branch` edit restarts the pod but does not switch the existing checkout. An edit whose replacement pod the API server refuses or cannot check keeps the running pod, its phase and its Service and reports the error, and only the pod the Koolna controls is ever replaced. An edit that needs the quota of the old pod needs a suspend and a resume; that helps only when the edit fits the quota without the old pod.
+- **koolna-operator** (BREAKING): the API server now rejects a malformed `repo`, `branch`, `dotfilesRepo` or `dotfilesMethod` when you apply the Koolna, instead of accepting it and reporting Failed later. An explicit empty `dotfilesRepo` or `dotfilesMethod` is rejected too; leave the field out. Before you apply the new CRD, make sure that the API server has CRD validation ratcheting (on by default since Kubernetes 1.30) or that no stored Koolna has such a value; otherwise updates of that Koolna, the removal of its finalizer included, are refused.
+- **koolna-operator**: a drifted Service is now restored to the desired ports and selector; a same-named Service the Koolna does not control is left alone and reported as Failed.
+- **koolna-operator**: transient API errors (conflict, throttling, timeout) no longer flash Failed; the last observed status is kept while the reconcile retries.
+- **koolna-operator** (BREAKING): rename CRD JSON key `Spec.Resources.session-manager` to `Spec.Resources.sessionManager` for consistency with `Spec.Images.sessionManager` and idiomatic camelCase. CRs setting `spec.resources.session-manager` must update the key to `sessionManager`.
+- **koolna-operator**: extend the digest-pinned image reference pattern (CRD `Spec.Images.GitClone`/`SessionManager` and `KOOLNA_*_IMAGE` env-var validation) to accept an optional `host[:port]/` registry prefix, so refs like `localhost:5000/img:tag@sha256:<64hex>` validate. Refactor `resolveGitCloneImage` and `resolveSessionManagerImage` to share a common `resolveImage` helper.
 - **koolna-operator**: bump session-manager `StartupProbe.InitialDelaySeconds` to 60s so the kubelet stops emitting `Unhealthy: Startup probe failed` events during the first minute of pod startup
 - **koolna-operator**: run dotfiles install and `mise install` as PID 1 of the koolna container instead of via `nsenter` from the sidecar. The koolna container now execs `/cache/.koolna/bootstrap.sh` (written by koolna-git-clone), runs under `securityContext.runAsUser/Group`, and receives the `DOTFILES_*`/`INIT_COMMAND` env vars. Memory bills to the koolna cgroup (8Gi) instead of the sidecar's smaller limit, fixing first-start OOMKills on heavy installs.
 - **koolna-operator**: replace the inline `alpine/git` init container (shell script embedded in Go) with the dedicated `ghcr.io/buvis/koolna-git-clone` image, keeping the pod spec under `kubectl describe` readable and letting the image move independently of the operator.
@@ -39,6 +39,9 @@
 - **koolna-operator**: mark the ssh-pubkey ConfigMap volume Optional so clearing `spec.sshPublicKey` (which deletes the ConfigMap) does not brick an existing pod on restart.
 - **koolna-operator**: stop spamming Unhealthy events during dotfiles install by gating session-manager readiness behind a startup probe with a 40-minute budget
 - **koolna-operator**: readiness probe checks for the real `manager` tmux session so the Koolna CR only flips to Running once attach will actually succeed (prevents webui from enabling session buttons that fail with "session not found" while dotfiles is still installing)
+- **koolna-operator**: `deletionPolicy: Retain` now keeps the workspace and cache PVCs when the Koolna is deleted; before, Kubernetes deleted them anyway. An empty `deletionPolicy` means `Delete` and removes both PVCs, including pre-existing PVCs with the same names. Upgrade notes: apply the updated ClusterRole before or with the new image (the operator now needs `update` on PVCs), and before you delete a `Retain` Koolna, check that both its PVCs no longer have a Koolna owner reference (`kubectl get pvc <name>-workspace <name>-cache -o jsonpath='{.items[*].metadata.ownerReferences}'` shows no `Koolna` entry). A running new operator does not by itself mean the migration has finished, and foreground deletion can still destroy unmigrated PVCs. Rolling back to an older operator restores the old defect for new PVCs and for PVCs not yet migrated.
+- **koolna-operator**: the sidecar now restarts when the main container restarts, so the terminal recovers without a pod delete. A sidecar image older than this change is not restarted by the probe, a running environment gets the probe at its next recreate, and a sidecar restart ends its open tmux sessions.
+- **koolna-operator**: the error for a rejected `repo` or `dotfilesRepo` no longer quotes the value, so credentials in it do not show in the Koolna status.
 
 ### Removed
 
