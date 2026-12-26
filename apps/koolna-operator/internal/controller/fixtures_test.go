@@ -15,6 +15,8 @@ const testSessionManagerImage = "ghcr.io/buvis/koolna-session-manager:test@sha25
 const (
 	sessionManagerContainerName = "session-manager"
 	testEnvSecretRef            = "my-env"
+	testSuffix                  = "-two"
+	testTeam                    = "platform"
 )
 
 func minimalKoolna() *koolnav1alpha1.Koolna {

@@ -165,10 +165,10 @@ var _ = Describe("Koolna pod adoption", func() {
 
 	It("keeps unrelated annotations, labels and owners", func() {
 		old := adoptStart(name, func(pod *corev1.Pod) {
-			pod.Annotations["team"] = "platform"
+			pod.Annotations["team"] = testTeam
 			pod.Annotations["example.com/note"] = "keep me"
 			pod.Annotations["example.com/empty"] = ""
-			metav1.SetMetaDataLabel(&pod.ObjectMeta, "team", "platform")
+			metav1.SetMetaDataLabel(&pod.ObjectMeta, "team", testTeam)
 			pod.OwnerReferences = append(pod.OwnerReferences, metav1.OwnerReference{
 				APIVersion: "v1", Kind: "ConfigMap", Name: "co-owner", UID: "33333333-3333-3333-3333-333333333333",
 			})
@@ -176,10 +176,10 @@ var _ = Describe("Koolna pod adoption", func() {
 
 		pod := convergeExpectAdopted(name, old)
 
-		Expect(pod.Annotations).To(HaveKeyWithValue("team", "platform"))
+		Expect(pod.Annotations).To(HaveKeyWithValue("team", testTeam))
 		Expect(pod.Annotations).To(HaveKeyWithValue("example.com/note", "keep me"))
 		Expect(pod.Annotations).To(HaveKeyWithValue("example.com/empty", ""))
-		Expect(pod.Labels).To(HaveKeyWithValue("team", "platform"))
+		Expect(pod.Labels).To(HaveKeyWithValue("team", testTeam))
 		Expect(pod.OwnerReferences).To(HaveLen(2))
 	})
 
@@ -285,7 +285,7 @@ var _ = Describe("Koolna pod adoption with a rejected patch", func() {
 			Expect(pod.DeletionTimestamp).To(BeNil())
 			Expect(pod.Annotations).To(Equal(want))
 		},
-		Entry("by an unrelated annotation", func(a map[string]string) { a["team"] = "platform" }),
+		Entry("by an unrelated annotation", func(a map[string]string) { a["team"] = testTeam }),
 		Entry("by another writer of the hash", func(a map[string]string) { a[convergeHashKey] = "newer" }),
 	)
 

@@ -75,7 +75,11 @@ func convergeExpectReported(name string, err error) koolnav1alpha1.KoolnaStatus 
 	Expect(status.LastError).To(Equal(err.Error()))
 	ready := meta.FindStatusCondition(status.Conditions, "Ready")
 	Expect(ready).NotTo(BeNil())
-	Expect(ready.Status == metav1.ConditionTrue).To(Equal(status.Phase == koolnav1alpha1.KoolnaPhaseRunning),
+	want := metav1.ConditionFalse
+	if status.Phase == koolnav1alpha1.KoolnaPhaseRunning {
+		want = metav1.ConditionTrue
+	}
+	Expect(ready.Status).To(Equal(want),
 		"Ready=%s disagrees with phase %s", ready.Status, status.Phase)
 	return status
 }

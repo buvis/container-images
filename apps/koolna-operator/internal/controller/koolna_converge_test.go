@@ -206,7 +206,7 @@ func convergeReplaceWith(r *KoolnaReconciler, name string, old *corev1.Pod) *cor
 
 func convergePVCs(name string) []corev1.PersistentVolumeClaim {
 	GinkgoHelper()
-	var claims []corev1.PersistentVolumeClaim
+	claims := make([]corev1.PersistentVolumeClaim, 0, 2)
 	for _, suffix := range []string{"-workspace", "-cache"} {
 		pvc := &corev1.PersistentVolumeClaim{}
 		Expect(k8sClient.Get(ctx, convergeKey(name+suffix), pvc)).To(Succeed())
@@ -593,7 +593,7 @@ var _ = Describe("Koolna Service convergence", func() {
 		svc := convergeStartService(name)
 		value := svc.Labels[convergeNameLabel]
 		delete(svc.Labels, convergeNameLabel)
-		svc.Labels["team"] = "platform"
+		svc.Labels["team"] = testTeam
 		svc.Labels[convergeNameLabel+"-old"] = "look-alike"
 		Expect(k8sClient.Update(ctx, svc)).To(Succeed())
 
@@ -601,7 +601,7 @@ var _ = Describe("Koolna Service convergence", func() {
 
 		labels := convergeService(name).Labels
 		Expect(labels).To(HaveKeyWithValue(convergeNameLabel, value))
-		Expect(labels).To(HaveKeyWithValue("team", "platform"))
+		Expect(labels).To(HaveKeyWithValue("team", testTeam))
 		Expect(labels).To(HaveKeyWithValue(convergeNameLabel+"-old", "look-alike"))
 	})
 
