@@ -1,6 +1,11 @@
 package podspec
 
 import (
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -250,6 +255,93 @@ func TestBuildPodSpec_SidecarStartupProbeAllowsSlowDotfiles(t *testing.T) {
 		return
 	}
 	t.Error("session-manager container not found")
+}
+
+func TestBuildPodSpec_SidecarLivenessProbeTracksTargetPID(t *testing.T) {
+	pod := BuildPodSpec(minimalKoolna(), "test-workspace", "test-cache", DotfilesConfig{}, PodImages{GitClone: testGitCloneImage, SessionManager: testSessionManagerImage})
+	c := containerByName(pod, sessionManagerContainerName)
+	if c == nil {
+		t.Fatal("session-manager container not found")
+	}
+	probe := c.LivenessProbe
+	if probe == nil || probe.Exec == nil {
+		t.Fatalf("session-manager: expected an exec LivenessProbe, got %v", probe)
+	}
+	got := [4]int32{probe.InitialDelaySeconds, probe.PeriodSeconds, probe.FailureThreshold, probe.TimeoutSeconds}
+	if want := [4]int32{60, 10, 3, 5}; got != want {
+		t.Errorf("LivenessProbe delay, period, failure threshold, timeout: got %v, want %v", got, want)
+	}
+	script := `p=$(cat /tmp/koolna-target-pid 2>/dev/null) || exit 0; [ -d "/proc/$p" ] && [ "$p" = "$(cat /cache/.koolna/pid)" ]`
+	command := probe.Exec.Command
+	if want := []string{"sh", "-c", script}; !slices.Equal(command, want) {
+		t.Fatalf("LivenessProbe command: got %q, want %q", command, want)
+	}
+	assertLivenessScriptExits(t, command[2])
+}
+
+// assertLivenessScriptExits runs the probe script against fake PID files and a
+// fake proc dir. An empty target or marker means that the file is absent.
+func assertLivenessScriptExits(t *testing.T, script string) {
+	t.Helper()
+	cases := []struct {
+		name, target, marker string
+		live                 []string
+		healthy              bool
+	}{
+		{name: "absent target file from an older sidecar", marker: "7", live: []string{"7"}, healthy: true},
+		{name: "live recorded PID", target: "7\n", marker: "7\n", live: []string{"1", "7"}, healthy: true},
+		{name: "other live recorded PID", target: "4242\n", marker: "4242\n", live: []string{"4242", "9"}, healthy: true},
+		{name: "PID without a proc directory", target: "7\n", marker: "7\n", live: []string{"1", "77"}},
+		{name: "live PID that differs from the marker", target: "12\n", marker: "123\n", live: []string{"12", "123"}},
+		{name: "empty target file", target: "\n", marker: "7\n", live: []string{"7"}},
+		{name: "absent marker file", target: "7\n", live: []string{"7"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := runLivenessScript(t, script, tc.target, tc.marker, tc.live)
+			if tc.healthy {
+				if err != nil {
+					t.Errorf("expected exit 0, got %v", err)
+				}
+				return
+			}
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) {
+				t.Errorf("expected a non-zero exit, got %v", err)
+			}
+		})
+	}
+}
+
+// runLivenessScript moves the three paths of script below a temp dir, lays out
+// the fixtures there and returns the result of `sh -c`.
+func runLivenessScript(t *testing.T, script, target, marker string, live []string) error {
+	t.Helper()
+	root := t.TempDir()
+	targetFile := filepath.Join(root, "target-pid")
+	markerFile := filepath.Join(root, "marker-pid")
+	procDir := filepath.Join(root, "proc")
+
+	moves := []string{"/tmp/koolna-target-pid", targetFile, "/proc", procDir, markers.PidFile, markerFile}
+	for i := 0; i < len(moves); i += 2 {
+		if !strings.Contains(script, moves[i]) {
+			t.Fatalf("script %q lacks the path %q", script, moves[i])
+		}
+	}
+	for _, pid := range live {
+		if err := os.MkdirAll(filepath.Join(procDir, pid), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for path, content := range map[string]string{targetFile: target, markerFile: marker} {
+		if content == "" {
+			continue
+		}
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return exec.Command("sh", "-c", strings.NewReplacer(moves...).Replace(script)).Run()
 }
 
 func TestBuildGitCloneInitContainer_WorkspaceMount(t *testing.T) {

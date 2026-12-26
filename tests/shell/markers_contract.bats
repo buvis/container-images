@@ -263,11 +263,14 @@ chmod +x "$HOME/.local/bin/mise"'
   go_dir="$(sed -nE 's/^[[:space:]]*KoolnaDir[[:space:]]*=[[:space:]]*"([^"]*)"$/\1/p' "$go")"
   go_bootstrap="$(sed -nE 's/^[[:space:]]*BootstrapScript[[:space:]]*=[[:space:]]*KoolnaDir \+ "([^"]*)"$/\1/p' "$go")"
   go_gitconfig="$(sed -nE 's/^[[:space:]]*GitConfig[[:space:]]*=[[:space:]]*KoolnaDir \+ "([^"]*)"$/\1/p' "$go")"
+  go_pid="$(sed -nE 's/^[[:space:]]*PidFile[[:space:]]*=[[:space:]]*KoolnaDir \+ "([^"]*)"$/\1/p' "$go")"
   env_dir="$(env_marker_dir "$env_file")"
   env_bootstrap="$(sed -nE 's/^BOOTSTRAP_SH="\$KOOLNA_DIR([^"]*)"$/\1/p' "$env_file")"
+  env_pid="$(sed -nE 's/^PID_FILE="\$KOOLNA_DIR([^"]*)"$/\1/p' "$env_file")"
 
   echo "KoolnaDir: go '$go_dir', env '$env_dir'"
   echo "BootstrapScript suffix: go '$go_bootstrap', env '$env_bootstrap'"
+  echo "PidFile suffix: go '$go_pid', env '$env_pid'"
   echo "GitConfig suffix: go '$go_gitconfig'"
   [ -n "$go_dir" ]
   [ -n "$env_dir" ]
@@ -276,6 +279,9 @@ chmod +x "$HOME/.local/bin/mise"'
   [ -n "$go_gitconfig" ]
   [ "$go_dir" = "$env_dir" ]
   [ "$go_bootstrap" = "$env_bootstrap" ]
+  [ -n "$go_pid" ]
+  [ -n "$env_pid" ]
+  [ "$go_pid" = "$env_pid" ]
 
   for script in "$git_clone/clone.sh" "$git_clone/bootstrap.sh" "$session_manager/entrypoint.sh"; do
     echo "$script must hold \"\$KOOLNA_DIR$go_gitconfig\""
