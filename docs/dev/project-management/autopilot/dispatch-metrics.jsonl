@@ -755,3 +755,4 @@
 {"id":"67fc992d","kind":"pat","task":"3","queued_at":1798280817,"prompt_bytes":5285}
 {"id":"67fc992d","ended_at":1798280827,"elapsed_s":10,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798280867,"phase":"done","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798280882,"phase":"done","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}

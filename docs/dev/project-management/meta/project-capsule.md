@@ -61,7 +61,7 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 Same branch. Second loop run: 00033 (tolerant probe, user decision 2026-12-25), then 00057. 00032 and 00034 are closed in `prds/done/`; 00038 and 00042 stay in hold for the user (plan step 4a).
 
 - [x] 00033-koolna-sidecar-self-healing-v1 (1 cycle; 1 deferral: `validate_version.bats` failures, owned by held 00042; stub 00058 minted in hold for the same item)
-- [ ] 00057-operator-keep-pod-when-replacement-is-refused-v1 (wip)
+- [x] 00057-operator-keep-pod-when-replacement-is-refused-v1 (1 cycle; backlog drained 2026-12-26)
 
 Observations: held stub 00058 repeats the 00042 mode-644 item; close it when 00042 lands. Carl (Gemini) failed twice in the 00033 review (model not available).
 
