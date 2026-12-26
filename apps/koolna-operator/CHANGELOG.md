@@ -18,7 +18,7 @@
 
 ### Changed
 
-- **koolna-operator**: a live spec edit that affects the pod now restarts the environment with the new settings; upgrading the operator restarts every environment once. A new default image does not restart a running environment. A `spec.repo` or `spec.branch` edit restarts the pod but does not switch the existing checkout. An edit that makes the replacement pod invalid keeps the running pod and reports the error, and only the pod the Koolna controls is ever replaced.
+- **koolna-operator**: a live spec edit that affects the pod now restarts the environment with the new settings; upgrading the operator does not restart a running environment; a pod that an older operator made is adopted without a restart. A new default image does not restart a running environment. A `spec.repo` or `spec.branch` edit restarts the pod but does not switch the existing checkout. An edit that makes the replacement pod invalid keeps the running pod and reports the error, and only the pod the Koolna controls is ever replaced.
 - **koolna-operator**: a drifted Service is now restored to the desired ports and selector; a same-named Service the Koolna does not control is left alone and reported as Failed.
 - **koolna-operator**: transient API errors (conflict, throttling, timeout) no longer flash Failed; the last observed status is kept while the reconcile retries.
 - **koolna-operator** (BREAKING): rename CRD JSON key `Spec.Resources.session-manager` to `Spec.Resources.sessionManager` for consistency with `Spec.Images.sessionManager` and idiomatic camelCase. CRs setting `spec.resources.session-manager` must update the key to `sessionManager`.

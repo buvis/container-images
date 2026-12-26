@@ -13,6 +13,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	logf "sigs.k8s.io/controller-runtime/pkg/log"
 )
 
 const podInputHashAnnotation = "koolna.buvis.net/pod-input-hash"
@@ -53,6 +54,19 @@ func (r *KoolnaReconciler) resolvePodImages(koolna *koolnav1alpha1.Koolna) (pods
 		return podspec.PodImages{}, err
 	}
 	return podspec.PodImages{GitClone: gitCloneImage, SessionManager: sessionManagerImage}, nil
+}
+
+// adoptPod records hash on a running pod that has none, instead of replacing it.
+// It returns nil when the pod is already gone.
+func (r *KoolnaReconciler) adoptPod(ctx context.Context, koolna *koolnav1alpha1.Koolna, pod *corev1.Pod, hash string) (*corev1.Pod, error) {
+	// The lock rejects a stale read, which could overwrite a hash written since.
+	patch := client.MergeFromWithOptions(pod.DeepCopy(), client.MergeFromWithOptimisticLock{})
+	metav1.SetMetaDataAnnotation(&pod.ObjectMeta, podInputHashAnnotation, hash)
+	if err := r.Patch(ctx, pod, patch); err != nil {
+		return nil, client.IgnoreNotFound(err)
+	}
+	logf.FromContext(ctx).Info("adopted pod without an input hash", "koolna", koolna.Name, "pod", pod.Name)
+	return pod, nil
 }
 
 // deleteDriftedPod deletes pod unless the API server judges replacement Invalid.

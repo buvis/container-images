@@ -473,6 +473,9 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 	if current != nil && current.Annotations[podInputHashAnnotation] == hash {
 		return current, nil
 	}
+	if current != nil && current.Annotations[podInputHashAnnotation] == "" {
+		return r.adoptPod(ctx, koolna, current, hash)
+	}
 
 	images, err := r.resolvePodImages(koolna)
 	if err != nil {
