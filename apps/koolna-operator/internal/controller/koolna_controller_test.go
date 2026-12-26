@@ -17,6 +17,7 @@ limitations under the License.
 package controller
 
 import (
+	"net/url"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -1355,6 +1356,39 @@ var _ = Describe("Koolna Controller", func() {
 					Storage:      resource.MustParse("1Gi"),
 				}
 				Expect(validateSpec(spec)).To(MatchError(ContainSubstring("invalid dotfilesRepo")), repo)
+			}
+		})
+
+		It("should not echo the login of a rejected repo or dotfilesRepo", func() {
+			logins := []struct{ user, password, suffix string }{
+				{user: "alice", password: "s3cretAlpha"},
+				{user: "bob", password: "p@ss w0rd/Beta"},
+				// a value that does not parse as a URL still holds the login
+				{user: "carol", password: "s3cretGamma", suffix: " $(id)"},
+			}
+			for _, login := range logins {
+				userinfo := url.UserPassword(login.user, login.password)
+				rejected := (&url.URL{Scheme: "http", User: userinfo, Host: "git.example.com", Path: "/owner/repo"}).String() + login.suffix
+				valid := koolnav1alpha1.KoolnaSpec{
+					Repo:    "https://github.com/owner/repo",
+					Branch:  "main",
+					Image:   "ghcr.io/buvis/koolna-base:latest",
+					Storage: resource.MustParse("1Gi"),
+				}
+				badRepo, badDotfiles := valid, valid
+				badRepo.Repo = rejected
+				badDotfiles.DotfilesRepo = rejected
+
+				for prefix, spec := range map[string]koolnav1alpha1.KoolnaSpec{
+					"invalid repo format":         badRepo,
+					"invalid dotfilesRepo format": badDotfiles,
+				} {
+					err := validateSpec(spec)
+					Expect(err).To(MatchError(HavePrefix(prefix)), login.user)
+					Expect(err.Error()).NotTo(ContainSubstring(login.password), prefix)
+					Expect(err.Error()).NotTo(ContainSubstring(userinfo.String()), prefix)
+					Expect(err.Error()).NotTo(ContainSubstring(login.user), prefix)
+				}
 			}
 		})
 	})
