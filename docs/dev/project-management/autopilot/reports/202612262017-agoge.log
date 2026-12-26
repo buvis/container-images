@@ -1,0 +1,63 @@
+Waiting. The agoge run on `container-images` (`feature/backlog-batch`, HEAD b5d60c48) is in its lane phase.
+
+- **Recon:** the profile is refreshed, and the pins section is byte-identical. The target comparison after recon shows no changes.
+- **Lanes:** all six are running: walter, heidi, judy, wendy, peggy and trudy. Trudy is authorized by `--authorized autoclaude-drain`, because the profile line reads `not asserted`.
+
+Call to action
+- Required: none
+- Waiting: the six lanes. When they all return, I compare the target again, audit and merge the findings, and write the report to `docs/dev/project-management/audit-results/`.
+
+Trudy (security) was stopped by an API safeguard before the lane reported anything. I'm recording it as `unverified` and won't retry it. The other five lanes are still running.
+
+Call to action
+- Required: none
+- Waiting: walter, heidi, judy, wendy and peggy. When they return, I compare the target again and write the report.
+
+Walter is done: 12 findings (7 verified, 5 mocked), with 2 HIGH. Four lanes are still running.
+
+Call to action
+- Required: none
+- Waiting: heidi, judy, wendy and peggy. When they return, I compare the target again and write the report.
+
+Wendy is done: 10 findings, 1 of them HIGH (the breaking operator change would ship under the existing version v0.7.1). Three lanes are still running.
+
+Call to action
+- Required: none
+- Waiting: heidi, judy and peggy. When they return, I compare the target again and write the report.
+
+Heidi is done: 20 findings (17 verified, 3 mocked), 5 of them HIGH. Two lanes are still running.
+
+Call to action
+- Required: none
+- Waiting: judy and peggy. When they return, I compare the target again and write the report.
+
+Judy is done: 27 findings (18 verified, 9 mocked), 3 of them HIGH. Only peggy is still running.
+
+Call to action
+- Required: none
+- Waiting: peggy. When it returns, I compare the target again and write the report.
+
+Partly done. This was the third agoge run on `container-images` (worktree `backlog-batch`, branch `feature/backlog-batch`, HEAD b5d60c48). The security lane gave no result, and the target check failed because `master` moved during the run.
+
+**Result:** 76 findings: 0 CRITICAL, 10 HIGH, 36 MEDIUM, 30 LOW. Of these, 50 are verified, 23 were seen only against stand-ins, and 3 are unverified.
+
+- **Fixed since run 2:** run 2 findings 4, 10 and 21. The new refused-edit behaviour works: the pod stays, and the list shows the reason.
+- **Fix before you merge this branch (finding 2):** the breaking operator change would ship under the existing version v0.7.1. Later builds already overwrote that image.
+- **New HIGH (finding 4):** the docs site stops updating for good when a build prints a lot of warnings.
+- **Still open from run 2:** 59 findings that no lane filed again, including both CRITICAL ones.
+
+**Checks that did not pass or did not run**
+- **Target check:** local `master` moved forward by 5 merged pull requests at 22:28. This looks like your daily pull in the main checkout, because the reflog shows a similar pull on the two evenings before. The audited commit did not change.
+- **Security:** an API safeguard stopped the lane, as in runs 1 and 2. None of the three runs covers security.
+- **Tests:** I wrote none, because the worktree had uncommitted files and the target check failed.
+
+**Leftovers**
+- The report, its JSON file and the refreshed profile are not committed.
+- The lanes' temporary folders (`agoge-*` in the system temp folder) remain, because warden blocked the delete. One of them alone is 3.9 GB.
+
+Call to action
+- Required (you):
+  1. Do not push this repository before step 2.
+  2. Reject the restore command in the report section "Target integrity". I recommend this, because the command would move `master` back behind the remote.
+  3. Run `/run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-26-3.md` to accept, defer or reject the findings.
+- Follow-up: walk the findings that remain only in runs 1 and 2. The run 3 report lists them under "Relation to runs 1 and 2".
