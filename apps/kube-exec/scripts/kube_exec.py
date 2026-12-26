@@ -1,7 +1,11 @@
+import signal
+import sys
 from os import environ as env
 
 from kubernetes import client, config
 from kubernetes.stream import stream
+
+signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(143))
 
 config.load_incluster_config()
 api = client.CoreV1Api()
