@@ -1,9 +1,6 @@
-## 2: Add release notes guard script
+## 4: Rewrite README and add ARCHITECTURE.md
 
-- A dated heading is any line matching `^## [0-9]`; the stderr line is exactly `no dated section in <file>`.
-- A missing file fails through awk; an unreadable file has no separate test.
-
-## 3: Release step skips and reports containers with empty notes
-
-- `::error::` and `Releases skipped:` lines go to stdout.
-- The release step tests use `apps/` containers only, not `base/`.
+- "clara is feature-frozen since April 2026" comes from the PRD alone; nothing in the searched files confirms it.
+- "exchanger is for use inside the cluster only" follows the PRD. The code's own rule is narrower: no Ingress unless `EXCHANGER_API_TOKEN` is set or an auth layer is in front.
+- The old README link list is replaced by the table; its intro line stays.
+- The purposes for mopidy, rompr, snapserver, tqm and vifm rest on Dockerfiles and README openings.

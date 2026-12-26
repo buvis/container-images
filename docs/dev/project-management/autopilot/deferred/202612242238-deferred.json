@@ -263,6 +263,18 @@
       "detail": "warden refused chmod on .github/scripts/validate-version.sh; all 5 tasks committed (a6a4ef4a..7ba4c0e9) but UNREVIEWED, 13 validator tests fail until the script is 755. Resume: ~/bin/warrant approve 5a328b183c80a9fec4402f1caaac87e6, commit the mode change, then review range a6a4ef4a..HEAD",
       "op_id": "53a10c576c52",
       "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "out-of-scope-finding",
+      "issue": "koolna-webui handlers/api.go:1099 execInPod sets no Container on a two-container pod, so branch checkout (api.go:858) and branch lookup (api.go:900) are likely rejected by the API server. Read from code, not run.",
+      "severity": "HIGH",
+      "prd": "00043-repo-hygiene-and-topology-docs-v1.md"
+    },
+    {
+      "type": "pre-existing-failure",
+      "issue": "The acceptance check bats tests/shell/ does not pass: 128 pass, 13 fail (all validate_version.bats) because .github/scripts/validate-version.sh is committed 100644. Owned by PRD 00042 (hold), warrant 5a328b183c80a9fec4402f1caaac87e6. PRD 00043 does not touch these files.",
+      "severity": "MEDIUM",
+      "prd": "00043-repo-hygiene-and-topology-docs-v1.md"
     }
   ]
 }

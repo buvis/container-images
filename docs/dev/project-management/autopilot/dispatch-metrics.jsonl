@@ -573,3 +573,13 @@
 {"id":"e88053a6","kind":"ivan","task":"2","queued_at":1798246426,"prompt_bytes":5704}
 {"id":"e88053a6","ended_at":1798246467,"elapsed_s":41,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798246568,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798246577,"phase":"build","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"id":"f5e4f948","kind":"ivan","task":"1","queued_at":1798246657,"prompt_bytes":5892}
+{"id":"f5e4f948","ended_at":1798246688,"elapsed_s":31,"outcome":"ok","detail":null}
+{"id":"5a272a70","kind":"ivan","task":"2","queued_at":1798246704,"prompt_bytes":5117}
+{"id":"5a272a70","ended_at":1798246726,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"8ac42c62","kind":"ivan","task":"3","queued_at":1798246739,"prompt_bytes":5116}
+{"id":"8ac42c62","ended_at":1798246765,"elapsed_s":26,"outcome":"ok","detail":null}
+{"id":"4dfa0189","kind":"ivan","task":"4","queued_at":1798246781,"prompt_bytes":7064}
+{"id":"4dfa0189","ended_at":1798246985,"elapsed_s":204,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798247102,"phase":"review","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
