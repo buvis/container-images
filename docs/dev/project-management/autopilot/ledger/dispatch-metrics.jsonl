@@ -583,3 +583,13 @@
 {"id":"4dfa0189","kind":"ivan","task":"4","queued_at":1798246781,"prompt_bytes":7064}
 {"id":"4dfa0189","ended_at":1798246985,"elapsed_s":204,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798247102,"phase":"review","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798247119,"phase":"review","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
+{"id":"e072a095","kind":"bob","task":"review-20261226020528","queued_at":1798247230,"prompt_bytes":13359}
+{"id":"432feffa","kind":"carl","task":"review-20261226020528","queued_at":1798247230,"prompt_bytes":6651}
+{"id":"432feffa","ended_at":1798247845,"elapsed_s":615,"outcome":"error","detail":"exit 1"}
+{"id":"e072a095","ended_at":1798247846,"elapsed_s":616,"outcome":"ok","detail":null}
+{"id":"35a332ed","kind":"carl","task":"review-20261226020528","queued_at":1798247846,"detail":"retry of 432feffa"}
+{"id":"35a332ed","ended_at":1798247861,"elapsed_s":15,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e072a095","ended_at":1798247906,"elapsed_s":676,"outcome":"ok","detail":null}
+{"id":"432feffa","ended_at":1798247906,"elapsed_s":676,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798247918,"phase":"done","prd":"00043-repo-hygiene-and-topology-docs-v1.md"}
