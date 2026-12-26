@@ -78,6 +78,10 @@ RUN \
   python3 -m pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt \
   && rm /tmp/requirements.txt
 
+# Patch Iris for Mopidy 4 (remove when the pinned Iris release supports it)
+COPY ./patches/fix-iris-mopidy4.py /tmp/fix-iris-mopidy4.py
+RUN python3 /tmp/fix-iris-mopidy4.py && rm /tmp/fix-iris-mopidy4.py
+
 # Switch to app directory
 WORKDIR "/app"
 

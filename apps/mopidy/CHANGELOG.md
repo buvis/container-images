@@ -18,6 +18,7 @@
 - **mopidy**: pin pylast to 7.0.2 (last release on httpx; 7.1+ needs httpx2, which conflicts with Debian's h11) and drop `--ignore-installed`, which made pip try to rebuild Mopidy and pygobject from PyPI instead of using the apt packages
 - **mopidy**: bump Mopidy-TuneIn to 2.0.0; 1.1.0 imports `mopidy.internal`, which Mopidy 4 removed, so the extension failed during setup
 - **mopidy**: receive SIGTERM and shut down cleanly
+- **mopidy**: the Iris web client loads again; Iris 3.70.0 could not start on Mopidy 4 and `/iris/` answered 404
 
 ## 2026-02-13
 
