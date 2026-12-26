@@ -469,15 +469,15 @@ func (r *KoolnaReconciler) reconcilePod(ctx context.Context, koolna *koolnav1alp
 		return nil, nil
 	}
 
-	images, err := r.resolvePodImages(koolna)
-	if err != nil {
-		return nil, err
-	}
-	hash := podInputHash(koolna, images)
+	hash := podInputHash(koolna)
 	if current != nil && current.Annotations[podInputHashAnnotation] == hash {
 		return current, nil
 	}
 
+	images, err := r.resolvePodImages(koolna)
+	if err != nil {
+		return nil, err
+	}
 	pod := podspec.BuildPodSpec(koolna, pvcName, cachePVCName, podspec.DotfilesConfigFromSpec(koolna.Spec), images)
 	pod.Annotations = map[string]string{podInputHashAnnotation: hash}
 	if err := controllerutil.SetControllerReference(koolna, pod, r.Scheme); err != nil {

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"strings"
 
 	koolnav1alpha1 "github.com/buvis/koolna-operator/api/v1alpha1"
 	"github.com/buvis/koolna-operator/internal/podspec"
@@ -63,9 +64,22 @@ func (r *KoolnaReconciler) deleteDriftedPod(ctx context.Context, pod, replacemen
 	return client.IgnoreNotFound(r.Delete(ctx, pod, client.Preconditions{UID: &pod.UID}))
 }
 
-// podInputHash returns the hex SHA-256 of the inputs that shape the pod.
-func podInputHash(koolna *koolnav1alpha1.Koolna, images podspec.PodImages) string {
+// podInputHash returns the hex SHA-256 of the spec fields that shape the pod.
+// Operator defaults are not inputs, so a new default image restarts nothing.
+// A new hashed field needs omitempty so that unset keeps the old hash, and a
+// CRD default on a hashed field restarts environments.
+func podInputHash(koolna *koolnav1alpha1.Koolna) string {
 	spec := &koolna.Spec
+	// Trimmed and empty when unset, matching the override rule of resolveImage.
+	var gitClone, sessionManager string
+	if images := spec.Images; images != nil {
+		if images.GitClone != nil {
+			gitClone = strings.TrimSpace(*images.GitClone)
+		}
+		if images.SessionManager != nil {
+			sessionManager = strings.TrimSpace(*images.SessionManager)
+		}
+	}
 	// Marshalling these types cannot fail, and map keys are sorted.
 	data, _ := json.Marshal(struct {
 		Image, GitClone, SessionManager               string
@@ -76,7 +90,7 @@ func podInputHash(koolna *koolnav1alpha1.Koolna, images podspec.PodImages) strin
 		RunAsUser                                     *int64
 		KoolnaResources, SessionManagerResources      *corev1.ResourceRequirements
 	}{
-		spec.Image, images.GitClone, images.SessionManager,
+		spec.Image, gitClone, sessionManager,
 		spec.Repo, spec.Branch, spec.GitSecretRef, spec.EnvSecretRef,
 		spec.DotfilesRepo, spec.DotfilesMethod, spec.DotfilesBareDir,
 		spec.DotfilesCommand, spec.InitCommand,
