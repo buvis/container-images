@@ -10,6 +10,11 @@
       "file": ".github/workflows/test.yaml:169",
       "action": "deferred",
       "reason": "deferred by review-close"
+    },
+    {
+      "type": "unverified",
+      "issue": "hadolint on apps/rompr/Dockerfile and apps/tqm/Dockerfile was not run (warden blocked it as an unknown command); close it with a hadolint run outside the sandbox",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
     }
   ]
 }
