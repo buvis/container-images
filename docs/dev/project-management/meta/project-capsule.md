@@ -60,11 +60,11 @@ Generated: 2026-05-06 (refreshed 10x; last 2026-12-11)
 
 Same branch. Third loop run: 00038, 00042, 00060. The code of 00038 and 00042 is already committed; the run closes what is left and reviews it.
 
-- [ ] 00038-operator-controller-split-and-crd-validation-v1 (wip)
+- [x] 00038-operator-controller-split-and-crd-validation-v1 (1 cycle; 1 deferral: `make lint` not run, close on CI job `koolna-operator-go`)
 - [ ] 00042-supply-chain-security-hardening-v1 (backlog)
 - [ ] 00060-koolna-report-a-refused-edit-without-losing-the-pod-v1 (backlog)
 
-Review range of 00038: from b22cb16d (the parent of aaba0834). It also holds commits of other PRDs, so scope the review diff to `apps/koolna-operator`.
+Observations: warden refused `make lint` in the sandbox. The operator test gate of 00038 was `python3 docs/dev/tmp/operator_gate.py`.
 
 ### Batch 202612261011 (autopilot, started 2026-12-26)
 

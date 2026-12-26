@@ -1,0 +1,15 @@
+{
+  "batch_id": "202612262017",
+  "items": [
+    {
+      "type": "deferred_decision",
+      "prd": "00038-operator-controller-split-and-crd-validation-v1.md",
+      "cycle": 1,
+      "severity": "\u26aa",
+      "issue": "Task 5 acceptance \"make lint reports no new finding\" is still unverified (refused in the sandbox); the CI job koolna-operator-go runs make lint, so close it on that result",
+      "file": ".github/workflows/test.yaml:169",
+      "action": "deferred",
+      "reason": "deferred by review-close"
+    }
+  ]
+}
