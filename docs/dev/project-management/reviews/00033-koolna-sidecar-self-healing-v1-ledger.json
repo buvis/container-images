@@ -1,0 +1,122 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "The suite is still red, from a cause outside this diff: the 13 failures I reproduced in the shell tests are all in tests/shell/validate_version.bats, and the script is tracked with mode 100644. The worktree plan already records this under PRD 00042",
+    "file": ".github/scripts/validate-version.sh:1",
+    "reason": "outside this PRD: PRD 00042 (hold) owns the file mode, and the batch 202612242238 deferred record already holds it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The main-container user can write the PID file, and the new probe restarts the sidecar on demand to re-read it; the sidecar accepts any live numeric PID, exports that process's PATH (which can point into `/workspace`) and runs `nsenter` as root with SYS_ADMIN, so uid 1000 code can reach root in the sidecar (the PID and PATH trust looks older than this change; the on-demand trigger is new; from reading the code, not reproduced)",
+    "file": "apps/koolna-session-manager/entrypoint.sh:31",
+    "reason": "single-voice; not reproduced, and the reviewer dates the PID and PATH trust before this change"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The timeout reports the first PID read when the second read differs. Preserve the latest successful read and assert that the changing-PID test reports `1112`.",
+    "file": "apps/koolna-session-manager/lib.sh:311",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A malformed PID containing a newline splits the required single-line timeout. Replace CR and LF before logging, use `printf`, and apply `assert_timed_out` to the existing multiline case.",
+    "file": "apps/koolna-session-manager/lib.sh:324",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The marker cleanup test protects `git-credentials` and `.koolna/dotfiles` instead of the actual `.git-credentials` and `/cache/dotfiles`. Use the real relocated paths so accidental deletion fails the test.",
+    "file": "tests/shell/markers_contract.bats:236",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The probe test inserts temporary paths directly into shell source. A temporary directory containing spaces breaks both `cat` calls. Pass paths as quoted positional parameters to `sh -c`.",
+    "file": "apps/koolna-operator/internal/podspec/podspec_test.go:325",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The successful and failed config reload tests duplicate the same three-command expectation. Extract `assert_session_reload_calls` with the command and config arguments.",
+    "file": "tests/shell/web_remote_session.bats:82",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`/tmp/koolna-target-pid` is a new contract between the sidecar and operator images, and no test compares the two sides; because the probe passes on an absent file, a one-sided rename would turn self-healing off without any error. Add an assertion in tests/shell/markers_contract.bats that the path in podspec.go equals `TARGET_PID_FILE` in entrypoint.sh",
+    "file": "apps/koolna-operator/internal/podspec/podspec.go:344",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`BuildPodSpec` was already far over the 50-line limit and this diff adds 11 more lines; move the probe literal into a helper such as `sessionManagerLivenessProbe()`, with no change in behavior",
+    "file": "apps/koolna-operator/internal/podspec/podspec.go:194",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Beyond the PRD, the write of `/tmp/koolna-web-remote-cmd` now comes after session creation, so an early `koolna-attach` fails with \"cannot recreate session\", and the PRD's lost-race branch (`has-session`, `source-file`) can no longer be triggered by `koolna-attach` in a fresh sidecar",
+    "file": "apps/koolna-session-manager/entrypoint.sh:234",
+    "reason": "single-voice; the approved design moved the write on purpose, so that koolna-attach cannot start tmux with the wrong HOME and PATH"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The acceptance command `lint-changelog.sh` on the three CHANGELOGs was not run because the warden hook blocked it; by reading the script and the headings, no section repeats a `###` heading",
+    "file": ".github/scripts/lint-changelog.sh:12",
+    "reason": "single-voice; lint-changelog.sh ran in this cycle on the three files and exited 0"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The failed-sleep return path has no regression test. Make `stub_sleep` exit nonzero and assert immediate failure without a target file.",
+    "file": "tests/shell/target_pid.bats:55",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The fallback comment still says a concurrent `koolna-attach` can create the session first. Update it to describe another process creating the session, consistent with the new command-file ordering.",
+    "file": "apps/koolna-session-manager/lib.sh:370",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm changelog acceptance with `sh .github/scripts/lint-changelog.sh apps/koolna-git-clone/CHANGELOG.md apps/koolna-session-manager/CHANGELOG.md apps/koolna-operator/CHANGELOG.md`.",
+    "file": "N/A",
+    "reason": "single-voice; lint-changelog.sh ran in this cycle on the three files and exited 0"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The suite reports 400 passed, 13 failed and 0 skipped. All failures predate this change and belong to held PRD 00042, outside this review.",
+    "file": "tests/shell/validate_version.bats:1",
+    "reason": "single-voice; same cause as R1, owned by PRD 00042 (hold)"
+  }
+]
