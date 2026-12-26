@@ -1,0 +1,50 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The pod is still deleted for an edit whose requests can never fit the ResourceQuota (for example a memory request above the quota's hard limit). The API server answers Forbidden \"exceeded quota\" both for that and for a quota held only by the old pod, so `clearsAfterDelete` deletes, the real create then fails each time, and the environment stays down. This follows the Must-have text but contradicts the Solution (\"delete only when the replacement can be created after the delete\"), and the comment \"a refusal that the delete clears\" overstates what the check knows. No test covers this case",
+    "file": "apps/koolna-operator/internal/controller/converge.go:76",
+    "reason": "single-voice; the PRD Must-have requires the delete for this answer, and the design accepts it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A kept pod is reported as down. A non-transient refusal (LimitRange, Pod Security, webhook denial or outage) goes through the existing error handling, which sets Phase=Failed and clears PodName and IP. The webui disables \"Open shell\" and \"Mount\" unless the phase is Running (apps/koolna-webui/frontend/src/components/KoolnaList.tsx:74), so the pod that survived cannot be opened from the UI until the edit is reverted or the refusal clears. The spec asks for the existing handling, but this undercuts \"leaves the environment running\"",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:201",
+    "reason": "single-voice; the PRD keeps the existing error handling on purpose"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "While a refusal persists, `Reconcile` returns at the `reconcilePod` error and never reaches `reconcileService` or `reconcileCredentials`. Credentials are synced only from Koolna reconciles, so if no other healthy Koolna is in the namespace, rotated or renewed tokens never reach the shared secret of the pod that was kept running",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:168",
+    "reason": "single-voice; same early return as for an Invalid replacement before this change, accepted in the design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The transient-error test checks only Phase and LastError. Clearing PodName, IP or Conditions would pass. Replace both assertions with `Expect(status).To(Equal(before))`, following the existing status tests.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_drift_test.go:120",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify changelog lint. Run `sh .github/scripts/lint-changelog.sh apps/koolna-operator/CHANGELOG.md` and confirm exit 0.",
+    "file": "apps/koolna-operator/CHANGELOG.md:21",
+    "reason": "single-voice; lint-changelog.sh ran in this cycle on the file and exited 0"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A replacement that exceeds quota by itself still costs the running pod. The PRD explicitly requires deletion for this response and excludes quota comparison.",
+    "file": "apps/koolna-operator/internal/controller/converge.go:76",
+    "reason": "single-voice; the PRD requires the delete for this answer (same case as R2)"
+  }
+]

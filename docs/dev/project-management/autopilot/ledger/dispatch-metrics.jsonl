@@ -741,3 +741,13 @@
 {"id":"571110fe","kind":"pat","task":"1","queued_at":1798279937,"prompt_bytes":13882}
 {"id":"571110fe","ended_at":1798279965,"elapsed_s":28,"outcome":"ok","detail":"native agent; sonnet-run.sh could not authenticate"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798280029,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798280046,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
+{"id":"e5c3e096","kind":"bob","task":"review-00057-c1","queued_at":1798280072,"prompt_bytes":13343}
+{"id":"4e5c3192","kind":"carl","task":"review-00057-c1","queued_at":1798280072,"prompt_bytes":6633}
+{"id":"4e5c3192","ended_at":1798280681,"elapsed_s":609,"outcome":"error","detail":"exit 1"}
+{"id":"e5c3e096","ended_at":1798280682,"elapsed_s":610,"outcome":"ok","detail":null}
+{"id":"c5fb79d7","kind":"carl","task":"review-00057-c1","queued_at":1798280682,"detail":"retry of 4e5c3192"}
+{"id":"c5fb79d7","ended_at":1798280691,"elapsed_s":9,"outcome":"error","detail":"retry: exit 1"}
+{"id":"e5c3e096","ended_at":1798280733,"elapsed_s":661,"outcome":"ok","detail":null}
+{"id":"4e5c3192","ended_at":1798280733,"elapsed_s":661,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798280744,"phase":"review","prd":"00057-operator-keep-pod-when-replacement-is-refused-v1.md"}
