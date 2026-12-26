@@ -1,78 +1,125 @@
 # Design: koolna sidecar self-healing on main-container restart
 
+Regenerated 2026-12-26. It replaces the 2026-12-25 design, which had a strict probe and file paths from before PRDs 00037 and 00038.
+
 ## Architecture fit
 
-- `apps/koolna-git-clone/clone.sh` (init container): runs before both the main container and the sidecar on every pod start. It owns the pod-start reset of the marker protocol in `/cache/.koolna/`.
-- `apps/koolna-git-clone/bootstrap.sh` (main container PID): unchanged. It keeps clearing `ready`/`failed`/`phase` and then writes `pid` on every main-container start.
-- `apps/koolna-session-manager/{entrypoint.sh,lib.sh}` (sidecar): latches the main PID, records it in `/tmp`, creates the tmux session. Testable logic lives in `lib.sh` (existing pattern).
-- `apps/koolna-operator/internal/controller/koolna_controller.go` `buildPodSpec`: declares the sidecar probes.
+- `apps/koolna-git-clone/clone.sh` (init container) runs before the main container and the sidecar at each pod start. It owns the pod-start reset of the marker files.
+- `apps/koolna-git-clone/bootstrap.sh` (PID 1 of the main container's command) is unchanged. It clears ready, failed and phase, then writes the PID at each main-container start.
+- `apps/koolna-session-manager/lib.sh` holds testable functions; `entrypoint.sh` calls them.
+- `apps/koolna-operator/internal/podspec/podspec.go` declares the probes. `internal/markers/markers.go` is the only Go source of marker paths.
+- Marker paths come from `koolna-markers.env` (PRD 00037). `tests/shell/markers_contract.bats` forbids a marker path literal, the name `KOOLNA_PID_FILE` and an assignment of a contract name in any script. `TARGET_PID_FILE` is allowed: the check requires a non-word character before `PID_FILE`.
 
 ## Module placement
 
-All edits, no new source files.
+New files: `tests/shell/target_pid.bats`, `tests/shell/web_remote_session.bats`. All other changes are edits.
 
 | File | Change |
 |------|--------|
-| `apps/koolna-git-clone/clone.sh` | one `rm -f` right after `mkdir -p "$KOOLNA_DIR"` |
-| `apps/koolna-session-manager/lib.sh` | two new functions: `wait_for_target_pid`, `create_web_remote_session`. No change to existing functions |
-| `apps/koolna-session-manager/entrypoint.sh` | move `. /lib.sh` (with its comment) above the PID wait; replace the PID loop and the `new-session` line with the two calls |
-| `apps/koolna-operator/internal/controller/koolna_controller.go` | `LivenessProbe` on `session-manager` |
-| `apps/koolna-operator/internal/controller/podspec_test.go` | `TestBuildPodSpec_SidecarLivenessProbeTracksTargetPID` |
-| `tests/shell/target_pid.bats`, `tests/shell/web_remote_session.bats`, `tests/shell/clone.bats` | new tests |
-| `tests/shell/README.md` | rows for the new test files |
-| `apps/{koolna-git-clone,koolna-session-manager,koolna-operator}/CHANGELOG.md` | one `[Unreleased]` `Fixed` bullet each |
+| `apps/koolna-git-clone/clone.sh` | one `rm -f` line after `mkdir -p "$KOOLNA_DIR"` |
+| `apps/koolna-session-manager/lib.sh` | add `wait_for_target_pid`, `create_web_remote_session` |
+| `apps/koolna-session-manager/entrypoint.sh` | source `lib.sh` earlier; replace the PID loop and the `new-session` line |
+| `apps/koolna-operator/internal/markers/markers.go` | add `PidFile` |
+| `apps/koolna-operator/internal/podspec/podspec.go` | add `LivenessProbe` to `session-manager`; update the probe comment |
+| `apps/koolna-operator/internal/podspec/podspec_test.go` | add `TestBuildPodSpec_SidecarLivenessProbeTracksTargetPID` |
+| `tests/shell/markers_contract.bats` | marker-clear case; `PidFile` in the case "markers.go agrees with koolna-markers.env" |
+| `tests/shell/README.md`, `apps/koolna-git-clone/README.md` | docs |
+| `apps/{koolna-git-clone,koolna-session-manager,koolna-operator}/CHANGELOG.md` | one bullet each in the existing `### Fixed` block of `[Unreleased]` |
 
 ## Interfaces & contracts
 
-### clone.sh
+### `apps/koolna-git-clone/clone.sh`
 
-Line directly after `mkdir -p "$KOOLNA_DIR"`:
+The line directly after `mkdir -p "$KOOLNA_DIR"`:
 
 ```sh
-rm -f "$KOOLNA_DIR/ready" "$KOOLNA_DIR/failed" "$KOOLNA_DIR/phase" "$KOOLNA_DIR/pid"
+rm -f "$READY_MARKER" "$FAILED_MARKER" "$PHASE_FILE" "$PID_FILE"
 ```
 
-`bootstrap.sh` line `rm -f "$READY" "$FAILED" "$PHASE"` stays as is.
+A one-line comment above `rm` may say why (the cache PVC survives pod recreation). `bootstrap.sh` does not change.
 
-### lib.sh: `wait_for_target_pid`
+### `apps/koolna-session-manager/lib.sh`: `wait_for_target_pid`
 
-- Env (all optional): `KOOLNA_PID_FILE` (default `/cache/.koolna/pid`), `TARGET_PID_FILE` (default `/tmp/koolna-target-pid`), `PID_WAIT_ATTEMPTS` (default `60`), `POLL_INTERVAL` (default `1`), `PROC_DIR` (default `/proc`; the `-d` check reads `$PROC_DIR/$candidate`, for tests on hosts without `/proc`).
-- Sets the global `TARGET_PID` (call it directly, never in `$(...)`).
-- Each attempt: read `candidate` from `$KOOLNA_PID_FILE`; reject unless it is non-empty and all digits (`case "$candidate" in ''|*[!0-9]*)`); require `[ -d "${PROC_DIR:-/proc}/$candidate" ]`; read the file again (both reads use `cat`) and require the same value; then latch.
-- On latch: `printf '%s\n' "$TARGET_PID" > "$TARGET_PID_FILE" || return 1`, return `0`.
-- After `PID_WAIT_ATTEMPTS` attempts: print `timeout: koolna PID file not found after ${PID_WAIT_ATTEMPTS} attempts`, return `1`.
-- Read only when `[ -f "$KOOLNA_PID_FILE" ]`. Both `cat` reads must succeed (`2>/dev/null`, exit status checked); a failed read discards the candidate for that attempt. A `||` caller disables errexit inside the function, so check statuses explicitly.
-- The timeout message names the file and the last value read.
+No arguments. Call it directly, never in `$(...)`, because it sets `TARGET_PID`.
 
-entrypoint.sh assigns `KOOLNA_PID_FILE=/cache/.koolna/pid`, `TARGET_PID_FILE=/tmp/koolna-target-pid`, `PROC_DIR=/proc` and `PID_WAIT_ATTEMPTS=60` before the call, so user env secrets cannot move them. Call: `wait_for_target_pid || exit 1`. The EXIT trap is not yet installed there, same as today.
+- Variables: `PID_FILE` (required), `TARGET_PID_FILE` (default `/tmp/koolna-target-pid`), `PROC_DIR` (default `/proc`), `PID_WAIT_ATTEMPTS` (default `60`), `POLL_INTERVAL` (default `1`).
+- Each attempt, in order; a failed step ends the attempt:
+  1. `[ -f "$PID_FILE" ]`.
+  2. Read the value with `cat`; a non-zero status rejects the attempt.
+  3. Reject an empty value and a value that matches `*[!0-9]*`.
+  4. `[ -d "$PROC_DIR/<value>" ]`.
+  5. Read the file again with `cat`; require status 0 and the same value.
+- Success: set `TARGET_PID`, write `printf '%s\n' "$TARGET_PID"` to `TARGET_PID_FILE`, return 0. A failed write returns 1.
+- It sleeps `POLL_INTERVAL` between attempts, not before the first one.
+- After `PID_WAIT_ATTEMPTS` attempts: print one line `timeout: no live koolna PID in <PID_FILE> after <n> attempts (last value: '<value>')`, return 1, write no target file.
+- Each status is checked explicitly (a `||` caller disables errexit inside the function).
 
-### lib.sh: `create_web_remote_session`
-
-Signature: `create_web_remote_session <command> <tmux-conf-path>`.
+### `apps/koolna-session-manager/lib.sh`: `create_web_remote_session`
 
 ```sh
+# create_web_remote_session <command> <tmux config path>
 create_web_remote_session() {
-  tmux -f "$2" new-session -d -s web-remote "$1" 2>/dev/null || {
-    tmux has-session -t web-remote || return 1
-    # A concurrent koolna-attach may have started the server without our config.
-    tmux source-file "$2" || echo "tmux config reload failed rc=$?"
-  }
+  if tmux -f "$2" new-session -d -s web-remote "$1"; then
+    return 0
+  fi
+  # A concurrent koolna-attach can create the session first, from a server
+  # that started without our config.
+  tmux has-session -t web-remote || return 1
+  tmux source-file "$2" || echo "tmux config reload failed rc=$?"
+  return 0
 }
 ```
 
-When both `new-session` and `has-session` fail it returns non-zero, so the sidecar exits.
+The stderr of `new-session` stays visible: when both commands fail, it is the only cause in the log.
 
-entrypoint.sh call: `create_web_remote_session "$NSENTER_CMD" /tmp/tmux.conf`. The write of `/tmp/koolna-web-remote-cmd` stays before it.
+### `apps/koolna-session-manager/entrypoint.sh`
 
-### Operator probe
+Order of the start of the file:
 
-Field on the `session-manager` container:
+1. `set -eu`, `unset KOOLNA_DIR`, `. /koolna-markers.env` (unchanged, pinned as the first three code lines).
+2. `. /lib.sh` with its comment, moved here from its place before `set_bootstrap_step`. The comment must stay true at the new place.
+3. The comment about the PID file and the `echo` line that prints `$PID_FILE` (kept).
+4. These lines replace the loop (`i=0` to `done`):
+
+```sh
+TARGET_PID_FILE=/tmp/koolna-target-pid
+PROC_DIR=/proc
+PID_WAIT_ATTEMPTS=60
+POLL_INTERVAL=1
+wait_for_target_pid || exit 1
+```
+
+5. `echo "found koolna main container process at PID $TARGET_PID"` (kept).
+
+The assignments override values from an env Secret (`envFrom`). `POLL_INTERVAL` also feeds `wait_for_bootstrap`; 1 is its default there. The EXIT trap is not installed yet at this point, as today.
+
+The `new-session` line becomes:
+
+```sh
+create_web_remote_session "$NSENTER_CMD" /tmp/tmux.conf
+```
+
+It is a bare call: under `set -e` a return of 1 stops the entrypoint and the EXIT trap reports it.
+
+The `printf` that writes `/tmp/koolna-web-remote-cmd` moves, with its comment, to the line directly after this call. Until that file exists, `koolna-attach` exits 1 with `missing; cannot recreate session` and cannot start the tmux server. This matters because the process that starts the server gives it its environment: `koolna-attach` runs by pod exec with the sidecar's default `HOME` and `PATH`, not the detected ones, and `source-file` does not repair that. The move also leaves almost no window for a read of a half-written command file: an attach would have to check `has-session` before the session exists and read the file during the write, and its `new-session` then fails as a duplicate. The comment says why the order matters. The fallback in `create_web_remote_session` stays, as the PRD specifies, for a session from any other process.
+
+The `codepoint-widths` and `rm -f /tmp/tmux.conf` lines after it do not change.
+
+### `apps/koolna-operator/internal/markers/markers.go`
+
+```go
+PidFile         = KoolnaDir + "/pid"
+```
+
+### `apps/koolna-operator/internal/podspec/podspec.go`
+
+On the `session-manager` container, after `ReadinessProbe`:
 
 ```go
 LivenessProbe: &corev1.Probe{
 	ProbeHandler: corev1.ProbeHandler{
 		Exec: &corev1.ExecAction{
-			Command: []string{"sh", "-c", "p=$(cat /tmp/koolna-target-pid) && [ -d \"/proc/$p\" ] && [ \"$p\" = \"$(cat /cache/.koolna/pid)\" ]"},
+			Command: []string{"sh", "-c", `p=$(cat /tmp/koolna-target-pid 2>/dev/null) || exit 0; [ -d "/proc/$p" ] && [ "$p" = "$(cat ` + markers.PidFile + `)" ]`},
 		},
 	},
 	InitialDelaySeconds: 60,
@@ -82,77 +129,84 @@ LivenessProbe: &corev1.Probe{
 },
 ```
 
-Update the probe comment above `StartupProbe` to cover the liveness probe.
+The resulting script is exactly:
 
-`StartupProbe` and `ReadinessProbe` are unchanged. No CRD type change, so `make manifests generate` produces no diff.
+```
+p=$(cat /tmp/koolna-target-pid 2>/dev/null) || exit 0; [ -d "/proc/$p" ] && [ "$p" = "$(cat /cache/.koolna/pid)" ]
+```
+
+The comment above `StartupProbe` says: startup and readiness check the sentinel file; liveness checks that the recorded PID is still the main container; an absent PID record passes, because an older sidecar image never writes it. `StartupProbe` and `ReadinessProbe` do not change. No API type changes, so no generated file changes.
+
+### CHANGELOG bullets (one line each, `### Fixed` in `[Unreleased]`)
+
+- git-clone: stale bootstrap markers, the PID included, are removed at each pod start, so a recreated pod never uses a PID from an earlier pod.
+- session-manager: the sidecar accepts only a live numeric PID and records it for the operator's liveness probe; a concurrent terminal attach no longer stops the sidecar.
+- operator: the sidecar restarts when the main container restarts, so the terminal recovers without a pod delete. The bullet also says: a sidecar image older than this change is not restarted by the probe; a running environment gets the probe at its next recreate; a sidecar restart ends its open tmux sessions.
 
 ## Data flow
 
-1. Pod start: `clone.sh` removes `ready`, `failed`, `phase`, `pid`.
-2. Main container: `bootstrap.sh` removes `ready`, `failed`, `phase`, writes `pid`.
-3. Sidecar: `wait_for_target_pid` latches, writes `/tmp/koolna-target-pid`; waits for `ready`; creates the session; touches `/tmp/koolna-ready`.
-4. StartupProbe passes; the kubelet then starts the liveness check.
-5. Main container restart: `bootstrap.sh` writes a new `pid`; the probe fails 3 times; the kubelet restarts the sidecar with a fresh `/tmp`; step 3 repeats.
+1. Pod start: `clone.sh` removes the four markers.
+2. Main container: `bootstrap.sh` removes three markers and writes its PID.
+3. Sidecar: `wait_for_target_pid` validates the PID and writes `/tmp/koolna-target-pid`. The sidecar waits for ready, creates the session, then touches `/tmp/koolna-ready`.
+4. The startup probe passes; the kubelet starts the liveness probe.
+5. Main-container restart: `bootstrap.sh` writes a new PID. The probe fails three times and the kubelet restarts the sidecar with a new container file system. Step 3 runs again.
 
 ## Reuse inventory
 
-- `apps/koolna-session-manager/lib.sh` `wait_for_bootstrap`: shape for an env-parameterized polling function with `POLL_INTERVAL` override.
-- `apps/koolna-session-manager/koolna-attach.sh:24`: the `new-session ... 2>/dev/null || has-session` absorber.
-- `tests/shell/lib/common.bash` (`setup_isolated_dirs`, `use_stubs`, `install_stub`): test scaffolding.
-- `tests/shell/koolna_attach.bats` `install_tmux_stub`: model for the tmux stub.
-- PID validation helper: nothing found, greps tried: `rg "TARGET_PID|koolna/pid" tests/shell apps/koolna-session-manager`.
+- `apps/koolna-session-manager/lib.sh` `wait_for_bootstrap`: the shape for a polling function with `POLL_INTERVAL`.
+- `apps/koolna-session-manager/koolna-attach.sh:24`: the `new-session || has-session` pattern.
+- `tests/shell/lib/common.bash`: `setup_isolated_dirs`, `use_stubs`, `install_stub`.
+- `tests/shell/koolna_attach.bats` `install_tmux_stub`: model for the tmux stub. The new stub must find the subcommand anywhere in the arguments, because the first argument here is `-f`.
+- `tests/shell/markers_contract.bats`: `relocate`, `line_of`, `assert_line_order`, `code_lines`.
+- `apps/koolna-operator/internal/podspec/podspec_test.go`: `minimalKoolna`, `containerByName`.
+- PID validation helper: nothing found, greps tried: `rg "TARGET_PID|/proc/|kill -0" apps/koolna-session-manager apps/koolna-git-clone tests/shell`.
 
 ## Alternatives considered
 
-1. **Smallest diff: all inline in entrypoint.sh.** Same behavior, but the PID check and the absorber cannot be run by bats without the whole entrypoint. Rejected.
-2. **Chosen: two functions in lib.sh.** About the same line count, and both are testable with the existing harness.
-3. **Entrypoint watches the PID and exits itself (no operator change).** Would heal without a probe, but the script ends in `exec sleep infinity` and the PRD specifies a kubelet LivenessProbe. Rejected.
-4. **TOCTOU: write the cmd file after session creation.** Closes the window without an absorber, but `koolna-attach` then errors in that window and the PRD specifies the absorber. Rejected.
+1. **Smallest diff: edit the loop and the `new-session` line inline in `entrypoint.sh`.** Same behavior, but bats cannot run that script, so neither fix gets a regression test. Rejected.
+2. **Chosen: two functions in `lib.sh` and a kubelet probe.** About 25 more lines; both fixes are testable.
+3. **The sidecar watches the PID and exits itself.** No operator change, but it needs a second long-lived loop beside `exec sleep infinity`. The PRD specifies a probe. Rejected.
+4. **Strict probe that fails on an absent record.** Each older sidecar image restarts without end. The user decided against it on 2026-12-25.
 
 ## Risks & edge cases
 
-- **Operator and sidecar version skew.** A new operator with a session-manager image that does not write `/tmp/koolna-target-pid` fails liveness forever and restarts the sidecar in a loop. The default sidecar image is a digest in the `koolna-images` ConfigMap, and a CR can override it. The probe command is fixed by the PRD, so the control is a two-step merge, because `release.yaml` publishes every changed image on a master push with no order between them and `manager.yaml` runs `koolna-operator:latest`:
-  1. The operator probe (Go change, Go test, operator CHANGELOG) is one commit of its own that touches only `apps/koolna-operator/`, so it can be held back.
-  2. First merge: everything except that commit. It releases the new session-manager; Renovate then bumps the digest in `config/manager/koolna-images-configmap.yaml` (never hand-edited).
-  3. Second merge, only after both the session-manager and the git-clone digests (the latter carries the init-time clear; an old one keeps the stale-PID race) are bumped on master AND deployed: read the cluster's `koolna-images` ConfigMap and every CR's `spec.images.gitClone` / `spec.images.sessionManager` override, and update or remove older ones. Only then merge the operator probe commit, which rolls the operator out.
-  4. Rollback order: operator first, recreate pods, then the image pins.
-  The loop itself only commits locally, so nothing is released before the user merges; the merge order is recorded as a deferred item for batch-end review. A per-CR `spec.images.sessionManager` override that pins an older image stays exposed and is named in the operator CHANGELOG bullet. Rejected alternative: a probe that passes when the file is absent covers every order, but contradicts the PRD ("The probe fails when the target-pid file is absent"); it is offered to the user in the deferred item.
-- **Running pods keep the old spec** (reconcile is create-only, PRD 00034). They get the probe on recreation.
-- **Main container in a crash loop:** the restarted sidecar times out after 60 attempts and exits 1; kubelet backoff can delay the re-latch by up to 5 minutes after the main container recovers.
-- **Main restart while the sidecar still waits for `ready`:** it latches a dead PID; session setup either fails (sidecar restarts) or succeeds, after which liveness restarts it. Both converge.
-- **Tmux sessions are lost on sidecar restart.** They already point at a dead PID.
-- **Rollback:** revert the three image changes; no persisted state changes format.
-- Likely next changes: single-sourcing marker paths (PRD 00037) will touch the new defaults and the probe string; drift reconcile (PRD 00034) will roll the probe out to running pods.
+- **Version skew:** no combination of old and new images starts a restart loop or is worse than today, but each protection needs its own image. A new operator with an old sidecar passes the probe (no record) and does not heal. An old operator with a new sidecar has no probe. An old git-clone image leaves the stale markers on the PVC, so the stale-PID race stays, whatever the sidecar version; the double read cannot detect a reused PID. Full protection needs all three images. No release order is required, because each step only adds protection. A per-CR `spec.images` pin to an older image stays unprotected.
+- **Rollback:** revert any of the three images alone. That removes its protection and breaks nothing else. No persistent state changes format.
+- **Observability:** the kubelet records an `Unhealthy` event and the restart count of `session-manager`; the timeout line names the file and the last value.
+- **Main container in a crash loop:** the sidecar stops after 60 attempts with exit 1. The kubelet backoff (at most 5 minutes) bounds the restarts.
+- **Main container restarts while the sidecar waits for ready:** the sidecar holds a dead PID, then either fails at an `nsenter` or becomes ready and fails liveness. Both end in a restart.
+- **PID file during a write:** `echo "$$" >` truncates first. One probe can read an empty value; the threshold of 3 absorbs it. The second read in `wait_for_target_pid` absorbs a partial value.
+- **PID reuse:** a dead PID that a new process reuses still differs from the marker after the main container writes its new PID.
+- **Session made by another process:** the command file now comes after the session, so `koolna-attach` cannot make it first. If another process does, `source-file` sets the global options, `remain-on-exit` and the `pane-died` hook included, so they apply to the existing session. `default-terminal` applies to new panes only.
+- **Open tmux sessions end at a sidecar restart.** They point at a dead process. The CHANGELOG says so.
+- **Running environments** get the probe at the next recreate, because the pod hash covers the spec only (PRD 00049).
+- **Likely next changes:** PRD 00057 edits pod replacement in `converge.go`; Renovate bumps the sidecar digest in the `koolna-images` ConfigMap; more tmux settings. This design blocks none of them.
 
 ## Test strategy outline
 
-- `target_pid.bats`: garbage, empty and dead-PID files do not latch and return 1 after `PID_WAIT_ATTEMPTS=3`; a live PID latches and writes `TARGET_PID_FILE`; a value that changes between the two reads is not latched. Tests needing `/proc` use a `PROC_DIR` override (default `/proc`), since macOS has no `/proc`.
-- `web_remote_session.bats`: stub tmux where `new-session` fails and `has-session` succeeds: exit 0 under `set -eu`, config sourced; both fail: non-zero. Static check that entrypoint.sh calls the function.
-- `clone.bats`: the marker `rm -f` names all four files and precedes `cp /bootstrap.sh`.
-- Go: `TestBuildPodSpec_SidecarLivenessProbeTracksTargetPID` asserts the command and the three values.
+- `target_pid.bats` sources `lib.sh` under `set -eu` with temporary `PID_FILE`, `TARGET_PID_FILE`, `PROC_DIR`, `POLL_INTERVAL=0`, `PID_WAIT_ATTEMPTS=3`. Rejected: an empty file, `self` with a directory `self`, a PID without a directory (status 1, no target file, one line that starts with `timeout:`). Accepted: a live PID (status 0, target file and `TARGET_PID` hold it). A `cat` stub changes the value between the two reads: with `PID_WAIT_ATTEMPTS=1` it is rejected. A static case checks each assignment before the call in `entrypoint.sh`.
+- `web_remote_session.bats`: a tmux stub logs its arguments. Three behavior cases from the PRD, `source-file` failure included, and static cases: the call exists, no `tmux` line holds `new-session` in `entrypoint.sh`, and the write of `/tmp/koolna-web-remote-cmd` comes after the call.
+- `markers_contract.bats`: the four markers exist before `clone.sh` runs and are gone after it; the `PidFile` suffix equals the env file's.
+- Go: exact command, four values, and four runs of the script with replaced paths (absent record, live and equal, no directory, different from the marker).
 - Each new test fails on the old code.
 
 ## Review log
 
-- non-blocker: probe has no `TimeoutSeconds` (1 s default); a false positive kills live sessions. Suggest `TimeoutSeconds: 5` plus test assertion.
-- non-blocker: unguarded `tmux source-file` can kill the sidecar (bad config line, or server exits in the race path). Suggest calling it only when `new-session` failed, guarded with a logged `||`.
-- non-blocker: `create_web_remote_session` is correct only when called bare; suggest `|| return 1` on the first line.
-- non-blocker: env-overridable `TARGET_PID_FILE`/`PROC_DIR`/`KOOLNA_PID_FILE` can be set by user secrets via `envFrom`; suggest entrypoint.sh assigns the paths explicitly.
-- non-blocker: add tests that entrypoint.sh calls `wait_for_target_pid` and that the latch path in lib.sh matches the Go probe string. A tmux stub here must not switch on `$1` (it is `-f`).
-- non-blocker: timeout message should name the file and the last value, not "file not found".
-- non-blocker: shells that outlive the main container are killed by the sidecar restart and unsaved work is lost (the Risks bullet on lost sessions is incomplete); mention in CHANGELOG.
-- non-blocker: git-clone README "Bootstrap state protocol" and the `koolna_controller.go` probe comment go stale; update both.
-- question: which `/proc` path is checked (answered: `$PROC_DIR`, contract corrected above).
-dispatch 1 (claude): cardinal-sin 0, blocker 1, non-blocker 8, question 1
-- note: the first codex run could not read files (sandbox); it was rerun with the documents and code inlined.
-- non-blocker: `/tmp/koolna-web-remote-cmd` is written in place, so a concurrent attach can read it empty; write to a temp file and `mv`.
-- non-blocker: "restart within 30 s" is steady-state detection only; StartupProbe gating and container restart add time.
-- non-blocker: a garbage-pid test passes without the digit check unless `$PROC_DIR/<garbage>` exists (use `self`).
-- non-blocker: a user `KOOLNA_DIR` in `envFrom` redirects bootstrap.sh away from the probe's fixed paths; suggest setting it in the koolna container `Env`.
-dispatch 2 (codex): cardinal-sin 0, blocker 1, non-blocker 4, question 0
-- non-blocker: rollback order: roll back the operator, verify it runs, then restore pins and overrides, then recreate pods (supersedes step 4's order).
-- non-blocker: keep the `[ -f "$KOOLNA_PID_FILE" ]` guard before reading (a FIFO would block `cat`).
-- non-blocker: require both pid reads to succeed; discard the candidate on a failed `cat`.
-- non-blocker: negative tests must not pass when the helper is missing: assert tmux call order and status; supply garbage first, then a valid pid.
-- question: what rolls out the operator? An unchanged `:latest` tag does not change the Deployment; verify the running image digest (deferred item).
-dispatch 3 (codex): cardinal-sin 0, blocker 0, non-blocker 4, question 1
+- blocker (fixed): a session adopted from `koolna-attach` had the wrong HOME and PATH. The command file is now written after the session.
+- non-blocker: the sidecar's own restart can hide the main container's `OOMKilled` reason in the `Bootstrapped` condition while the pod is not Running (`internal/status/abnormal_termination.go:DetectAbnormalTermination`).
+- non-blocker: three probe timeouts under CPU throttling (sidecar limit 500m) would restart a healthy sidecar and end live sessions. Not measured.
+- non-blocker: `POLL_INTERVAL` can still come from an env Secret; add `POLL_INTERVAL=1` to the assignment block in `entrypoint.sh`.
+- non-blocker: `line_of` and `assert_line_order` live in `markers_contract.bats`, so the new files need a local check. Behavior cases must run in `sh -c 'set -eu; . lib.sh; ...'`, because bats `run` on a function suppresses errexit.
+- non-blocker: the `lib.sh` header says NSENTER_USER, NSENTER_ROOT, KOOLNA_UID and KOOLNA_GID must be set when `entrypoint.sh` sources it; after the move they are needed only at call time.
+- non-blocker: CHANGELOG bullets need the prefixes `**koolna-git-clone**:`, `**koolna-session-manager**:`, `**koolna-operator**:`.
+dispatch 1 (claude): cardinal-sin 0, blocker 1, non-blocker 6, question 0
+- cardinal-sin (rejected, out of scope): `clone.sh` stores the git token on the cache PVC. It predates this PRD, the PRD keeps the credentials on purpose (Risks: "the git credentials ... stay"), and this design does not touch it.
+- blocker (fixed): the version-skew and rollback bullets claimed more than an old git-clone image gives.
+- non-blocker (fixed in the contract, raised twice): `POLL_INTERVAL=1` joins the assignment block.
+- non-blocker (text corrected): the command-file write is not atomic; a duplicate-session failure contains the effect.
+- non-blocker: `new-session` that succeeds on a server started by another process does not load the config. No such process exists in the image.
+- non-blocker: the probe also passes for an unreadable record, and for an empty record with an empty marker. The sidecar exits when the record write fails, so neither lasts.
+- non-blocker: add PID test cases for an absent PID file, a failed `cat` that printed digits and an unwritable target file; call the function as `wait_for_target_pid || exit 1` in `sh -c 'set -eu'`; export `PID_FILE`, because `setup_isolated_dirs` does not.
+- non-blocker: an adopted session can end between `has-session` and `source-file`. The PRD fixes the non-fatal reload.
+dispatch 2 (codex): cardinal-sin 1, blocker 1, non-blocker 6, question 0
+dispatch 3 (codex): cardinal-sin 0, blocker 0, non-blocker 0, question 0

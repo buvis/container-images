@@ -691,3 +691,5 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798253457,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798253471,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798253498,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798276308,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798277061,"phase":"build","prd":"00033-koolna-sidecar-self-healing-v1.md"}
