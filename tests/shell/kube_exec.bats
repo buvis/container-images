@@ -7,82 +7,7 @@ load lib/common
 setup() {
   app="$REPO_ROOT/apps/kube-exec"
   cd "$BATS_TEST_TMPDIR"
-  write_kubernetes_stubs
   write_runner
-}
-
-# Stub kubernetes package. BLOCK_AT (load, list or exec) picks the call that
-# writes the "ready" marker and then blocks. Calls are logged to "calls".
-write_kubernetes_stubs() {
-  mkdir -p stubs/kubernetes
-  : > stubs/kubernetes/__init__.py
-  cat > stubs/kubernetes/fake.py <<'PY'
-import os
-import time
-
-
-def record(*fields):
-    with open(os.environ["CALLS"], "a") as log:
-        log.write(" ".join(fields) + "\n")
-
-
-def block_if(point):
-    if os.environ.get("BLOCK_AT") == point:
-        open(os.environ["READY"], "w").close()
-        time.sleep(30)
-PY
-  cat > stubs/kubernetes/config.py <<'PY'
-from kubernetes import fake
-
-
-def load_incluster_config():
-    fake.block_if("load")
-PY
-  cat > stubs/kubernetes/client.py <<'PY'
-from types import SimpleNamespace as NS
-
-from kubernetes import fake
-
-
-class CoreV1Api:
-    def list_namespaced_pod(self, namespace, label_selector):
-        fake.record("list", namespace, label_selector)
-        fake.block_if("list")
-        return NS(items=[NS(metadata=NS(name=n)) for n in ("pod-a", "pod-b")])
-
-    def connect_get_namespaced_pod_exec(self):
-        pass
-PY
-  cat > stubs/kubernetes/stream.py <<'PY'
-from kubernetes import fake
-
-
-class Response:
-    def __init__(self, name):
-        self.name = name
-        self.open = True
-
-    def is_open(self):
-        return self.open
-
-    def update(self, timeout):
-        fake.block_if("exec")
-        self.open = False
-
-    def peek_stdout(self):
-        return True
-
-    def read_stdout(self):
-        return "out from " + self.name
-
-    def peek_stderr(self):
-        return False
-
-
-def stream(func, name, namespace, command, **kwargs):
-    fake.record("exec", name, namespace, *command)
-    return Response(name)
-PY
 }
 
 # Prints the script's Popen returncode: 143 for a handled exit, -15 for death by
@@ -118,8 +43,10 @@ PY
 
 # $1 is "term" or "none", $2 is the stubbed call that blocks.
 run_kube_exec() {
+  # PYTHONPATH holds a stub kubernetes package. BLOCK_AT (load, list or exec)
+  # picks the call that writes "ready" and blocks. Calls are logged to "calls".
   run --separate-stderr env \
-    PYTHONPATH="$BATS_TEST_TMPDIR/stubs" PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH="$REPO_ROOT/tests/shell/fixtures/kube_exec" PYTHONDONTWRITEBYTECODE=1 \
     NAMESPACE=team-ns LABEL=app=worker COMMAND='echo hi' \
     CALLS="$BATS_TEST_TMPDIR/calls" READY="$BATS_TEST_TMPDIR/ready" \
     BLOCK_AT="$2" \
