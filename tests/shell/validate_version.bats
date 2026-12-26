@@ -79,11 +79,14 @@ assert_rejected() {
 }
 
 @test "rejects a call without an argument" {
-  run --separate-stderr "$validate"
+  # Not `run`: some bats versions drop the trailing space from $stderr.
+  rc=0
+  "$validate" > stdout 2> stderr || rc=$?
+  printf 'invalid version: \n' > expected
 
-  [ "$status" -eq 1 ]
-  [ -z "$output" ]
-  [ "$stderr" = 'invalid version: ' ]
+  [ "$rc" -eq 1 ]
+  [ ! -s stdout ]
+  cmp expected stderr
 }
 
 @test "accepts 64 characters and rejects 65" {
