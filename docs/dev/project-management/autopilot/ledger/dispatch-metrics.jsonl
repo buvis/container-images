@@ -813,3 +813,13 @@
 {"id":"492ff216","kind":"pat","task":"2","queued_at":1798316493,"prompt_bytes":11211}
 {"id":"492ff216","ended_at":1798316528,"elapsed_s":35,"outcome":"ok","detail":"native fallback after runner auth failure"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798316618,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798316633,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"a4039d8b","kind":"bob","task":"review-00060-c1","queued_at":1798316665,"prompt_bytes":13592}
+{"id":"10789ab1","kind":"carl","task":"review-00060-c1","queued_at":1798316665,"prompt_bytes":6633}
+{"id":"2e270430","kind":"carl","task":"review-00060-c1","queued_at":1798317281,"detail":"retry of 10789ab1"}
+{"id":"a4039d8b","ended_at":1798317315,"elapsed_s":650,"outcome":"ok","detail":null}
+{"id":"10789ab1","ended_at":1798317316,"elapsed_s":651,"outcome":"error","detail":"exit 1"}
+{"id":"2e270430","ended_at":1798317316,"elapsed_s":35,"outcome":"error","detail":"retry: exit 1"}
+{"id":"a4039d8b","ended_at":1798317397,"elapsed_s":732,"outcome":"ok","detail":null}
+{"id":"10789ab1","ended_at":1798317397,"elapsed_s":732,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798317418,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}

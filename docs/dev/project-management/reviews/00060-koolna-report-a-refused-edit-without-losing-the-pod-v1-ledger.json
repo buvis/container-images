@@ -1,0 +1,98 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "No frontend regression test covers the new error display or shell availability. Render a Running fixture with `lastError` and assert both views show literal error text and enable Open shell.",
+    "file": "apps/koolna-webui/frontend/src/components/KoolnaList.tsx:258",
+    "reason": "needs a new component-test dependency (jsdom and a render library); the PRD accepts build, lint and rg for the list. The new text was also not checked in a browser"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "This diff pushes `updateStatus` from 48 to 52 lines and `reconcilePod` from 50 to 55, past the 50-line limit (`Reconcile` was already over and is now 120). Keeping the required signatures, move the drift replacement at apps/koolna-operator/internal/controller/koolna_controller.go:503-511 into a small helper (`replacePod(ctx, current, replacement) (*corev1.Pod, error)`), and move the Failed-status branch of `updateStatus` into a `writeFailedStatus` helper",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:195",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The transient refusal cases still pass against the old implementation. Delete the Service before reconciliation and assert its restoration alongside unchanged status.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_drift_test.go:174",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The kept-pod assertions accept an unrelated phase and `Ready=Unknown`. Assert the expected phase from `PhaseFromPodStatus` and the exact Ready status.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_drift_test.go:179",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The foreign-Service test checks the returned error but leaves the stored `lastError` unchecked. Assert `status.LastError == err.Error()` and the `ReconcileFailed` condition reason.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_drift_test.go:272",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`api.go` is 1160 lines, over the 800-line limit. This was already so before the diff, which adds only 2 lines",
+    "file": "apps/koolna-webui/handlers/api.go:113",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "While a refusal persists, Reconcile returns before reconcileCredentials, so this Koolna no longer merges updated credential Secrets into the shared Secret, although its pod keeps running. If it is the only Koolna in the namespace, rotated tokens do not reach that Secret until the edit is resolved. The early return existed before this change, and the spec asks only for the Service step.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:182",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "PRD gap: the quota hint tells the user to suspend and resume even when the edit is larger than the whole quota. Following it then removes the running pod and the replacement cannot be created. The changelog gives this caveat but lastError in the webui does not. The spec fixes this suffix.",
+    "file": "apps/koolna-operator/internal/controller/converge.go:86",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "PRD gap: an edit that the API server accepts but validateSpec rejects (for example dotfilesMethod bare-git with no dotfilesRepo, as I found no cross-field rule in the CRD) still reports Failed with an empty pod name and IP while the pod runs, so the shell button is disabled. This matches the \"each other reconcile error\" requirement.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:131",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify: mobile error wrapping. Render a 512-character unbroken error at a 320px viewport and check that the card has no horizontal overflow or overlapping text.",
+    "file": "apps/koolna-webui/frontend/src/components/KoolnaList.tsx:288",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`Reconcile` and `KoolnaList` already exceed the function-size limit. Splitting these existing functions exceeds the scope of the refused-edit change.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:165",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A refused branch edit reports the desired branch as `CurrentBranch` while the retained pod runs the previous branch. The design records this limitation and excludes branch tracking from this change.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller.go:202",
+    "reason": "single-voice"
+  }
+]
