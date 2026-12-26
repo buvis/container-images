@@ -783,3 +783,11 @@
 {"id":"a918f42e","ended_at":1798315027,"elapsed_s":694,"outcome":"ok","detail":null}
 {"id":"5f210af1","ended_at":1798315027,"elapsed_s":694,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798315041,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798315058,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"id":"913b71bd","kind":"ivan","task":"7","queued_at":1798315078,"prompt_bytes":8843}
+{"id":"913b71bd","ended_at":1798315140,"elapsed_s":62,"outcome":"ok","detail":null}
+{"id":"71149780","kind":"pat","task":"7","queued_at":1798315155,"prompt_bytes":7308}
+{"id":"71149780","ended_at":1798315177,"elapsed_s":22,"outcome":"ok","detail":null}
+{"id":"85d39c90","kind":"pat","task":"8","queued_at":1798315214,"prompt_bytes":5698}
+{"id":"85d39c90","ended_at":1798315232,"elapsed_s":18,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798315358,"phase":"done","prd":"00042-supply-chain-security-hardening-v1.md"}
