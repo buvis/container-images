@@ -363,3 +363,15 @@ wait_for_bootstrap() {
   fi
   return 0
 }
+
+# create_web_remote_session <command> <tmux config path>
+create_web_remote_session() {
+  if tmux -f "$2" new-session -d -s web-remote "$1"; then
+    return 0
+  fi
+  # A concurrent koolna-attach can create the session first, from a server
+  # that started without our config.
+  tmux has-session -t web-remote || return 1
+  tmux source-file "$2" || echo "tmux config reload failed rc=$?"
+  return 0
+}

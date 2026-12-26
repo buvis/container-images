@@ -225,12 +225,13 @@ set -g set-clipboard on
 set -g exit-empty off
 EOF
 
-# Persist the recreate command so /usr/local/bin/koolna-attach can rebuild
-# the session if the user kills it from inside the shell.
-printf '%s\n' "$NSENTER_CMD" > /tmp/koolna-web-remote-cmd
-
 echo "creating tmux session"
-tmux -f /tmp/tmux.conf new-session -d -s web-remote "$NSENTER_CMD"
+create_web_remote_session "$NSENTER_CMD" /tmp/tmux.conf
+# Persist the recreate command so /usr/local/bin/koolna-attach can rebuild
+# the session if the user kills it from inside the shell. Written only now:
+# earlier, koolna-attach could start the tmux server with the sidecar's default
+# HOME and PATH instead of the detected ones.
+printf '%s\n' "$NSENTER_CMD" > /tmp/koolna-web-remote-cmd
 tmux set -s codepoint-widths "E0B0-E0D6=1" 2>/dev/null || true
 rm -f /tmp/tmux.conf
 
