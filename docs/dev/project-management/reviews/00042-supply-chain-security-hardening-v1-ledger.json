@@ -1,0 +1,98 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The detect loop prints raw `${latest}` before validation. An embedded newline breaks the one-line diagnostic guarantee. Log only the image name until validation succeeds.",
+    "file": ".github/workflows/get-latest-versions.yaml:36",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The scraper test silently excludes scripts without the literal text `curl ` and discards every script failure. Check the seven expected scripts explicitly and require successful execution with valid stub responses.",
+    "file": "tests/shell/version_scrapers.bats:20",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The HTTP status check cannot distinguish executed PHP from a static response. Assert that the response body contains `PHP Version` and check that the runtime UID is 568.",
+    "file": "apps/rompr/goss.yaml:7",
+    "reason": "single-voice: the PRD prescribes the status check, and nginx sends every .php path to php-fpm"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No regression test proves that a missing checksum entry or mismatched checksum stops extraction. Exercise both failure cases with local fixtures and assert that extraction never runs.",
+    "file": "apps/tqm/Dockerfile:13",
+    "reason": "single-voice: grep, sha256sum and tar are joined with && in one RUN"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Scraper pipelines can return partial output after a curl timeout because the final `printf` masks the failure. The design records this limitation and task 3 explicitly restricts scraper changes to the timeout option.",
+    "file": "apps/rompr/latest-version.sh:3",
+    "reason": "single-voice: known limit recorded in the design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "For arguments with control characters, the error line prints `?` in place of each one, not the literal `invalid version: <argument>` of the spec. This is a safe deviation that keeps a newline from starting a workflow command; no change needed",
+    "file": ".github/scripts/validate-version.sh:16",
+    "reason": "single-voice: the reviewer asks for no change"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm validator lint with `shellcheck .github/scripts/validate-version.sh`.",
+    "file": ".github/scripts/validate-version.sh:1",
+    "reason": "closed in this cycle: shellcheck exits 0"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm workflow lint with `yamllint -c .github/yamllint.config.yaml .github/workflows/get-latest-versions.yaml`.",
+    "file": ".github/workflows/get-latest-versions.yaml:1",
+    "reason": "closed in this cycle: yamllint exits 0"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Confirm rompr lint with `hadolint apps/rompr/Dockerfile` and `shellcheck apps/rompr/entrypoint.sh`.",
+    "file": "apps/rompr/Dockerfile:58",
+    "reason": "open acceptance check: warden refuses hadolint here; CI runs it on the pull request (shellcheck exits 0)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Confirm that non-root PHP-FPM can reopen stderr and create its socket through the rompr CI image build and goss HTTP check.",
+    "file": "apps/rompr/Dockerfile:59",
+    "reason": "open acceptance check: no Docker here; the PRD leaves the build and the goss run to CI"
+  },
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "low",
+    "issue": "Confirm tqm lint with `hadolint apps/tqm/Dockerfile` and confirm checksum compatibility through the tqm CI image build.",
+    "file": "apps/tqm/Dockerfile:8",
+    "reason": "open acceptance check: warden refuses hadolint here and there is no Docker; CI runs both on the pull request"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The checksum selector interprets filename dots as regular-expression wildcards. The design already records this limitation and specifies the current selector.",
+    "file": "apps/tqm/Dockerfile:13",
+    "reason": "single-voice: known limit recorded in the design"
+  }
+]

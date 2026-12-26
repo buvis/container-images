@@ -773,3 +773,13 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1798313774,"phase":"build","prd":"00038-operator-controller-split-and-crd-validation-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798313781,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798314149,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798314163,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"id":"a918f42e","kind":"bob","task":"review-20261226-00042-c1","queued_at":1798314333,"prompt_bytes":13497}
+{"id":"5f210af1","kind":"carl","task":"review-20261226-00042-c1","queued_at":1798314333,"prompt_bytes":6660}
+{"id":"5f210af1","ended_at":1798314952,"elapsed_s":619,"outcome":"error","detail":"exit 1"}
+{"id":"a918f42e","ended_at":1798314953,"elapsed_s":620,"outcome":"ok","detail":null}
+{"id":"0f268396","kind":"carl","task":"review-20261226-00042-c1","queued_at":1798314954,"detail":"retry of 5f210af1"}
+{"id":"0f268396","ended_at":1798314965,"elapsed_s":11,"outcome":"error","detail":"retry: exit 1"}
+{"id":"a918f42e","ended_at":1798315027,"elapsed_s":694,"outcome":"ok","detail":null}
+{"id":"5f210af1","ended_at":1798315027,"elapsed_s":694,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798315041,"phase":"review","prd":"00042-supply-chain-security-hardening-v1.md"}
