@@ -101,6 +101,10 @@ var _ = Describe("Koolna pod drift delete with a replacement the API server judg
 			apierrors.NewAlreadyExists(corev1.Resource("pods"), "converge-dry-exists")),
 	)
 
+	It("clears the delete when the dry run succeeds", func() {
+		Expect(clearsAfterDelete(nil)).To(BeTrue())
+	})
+
 	DescribeTable("keeps the drifted pod and returns the dry run error when the replacement would not clear",
 		func(name string, transient bool, injected error) {
 			DeferCleanup(cleanupKoolna, name, "default")
