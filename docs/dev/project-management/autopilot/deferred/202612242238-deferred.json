@@ -256,6 +256,13 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "prd": "00039-webui-operator-type-drift-elimination-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "sub_skill_fail",
+      "detail": "warden refused chmod on .github/scripts/validate-version.sh; all 5 tasks committed (a6a4ef4a..7ba4c0e9) but UNREVIEWED, 13 validator tests fail until the script is 755. Resume: ~/bin/warrant approve 5a328b183c80a9fec4402f1caaac87e6, commit the mode change, then review range a6a4ef4a..HEAD",
+      "op_id": "53a10c576c52",
+      "prd": "00042-supply-chain-security-hardening-v1.md"
     }
   ]
 }

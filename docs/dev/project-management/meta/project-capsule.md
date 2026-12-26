@@ -72,7 +72,8 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 - [x] 00039-webui-operator-type-drift-elimination-v1 (1 cycle; 1 deferral: CLAUDE.md webui guardrail still describes the deleted `k8s/types.go`)
 - [x] 00040-ci-reusable-build-workflow-v1 (1 cycle; the release push path first runs on the merge to `master`, note it in the PR)
 - [x] 00041-release-automation-stranded-releases-and-guards-v1 (2 cycles; empty-notes guard and CHANGELOG lint only; the guard first runs in the next release, note it in the PR)
-- [ ] 00042-00044, 00049 (backlog)
+- [ ] 00042-supply-chain-security-hardening-v1 (hold: warden refused chmod; all tasks committed in a6a4ef4a..7ba4c0e9, NOT reviewed; `validate-version.sh` is 644 so 13 bats tests fail and the update workflow would fail; approve warrant 5a328b183c80a9fec4402f1caaac87e6, commit the mode, review that range)
+- [ ] 00043-00044, 00049 (backlog)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests. The full gate for 00037 was `python3 docs/dev/tmp/koolna_gate.py`.
 

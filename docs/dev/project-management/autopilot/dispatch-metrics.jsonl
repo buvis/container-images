@@ -555,3 +555,21 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798245451,"phase":"done","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798245466,"phase":"done","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798245490,"phase":"build","prd":""}
+{"kind":"handoff","site":"build","edge":"resume","at":1798245496,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
+{"id":"1040b390","kind":"tess","task":"1","queued_at":1798246080,"prompt_bytes":13008}
+{"id":"1040b390","ended_at":1798246148,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"77cc51c6","kind":"ivan","task":"1","queued_at":1798246160,"prompt_bytes":6607}
+{"id":"77cc51c6","ended_at":1798246214,"elapsed_s":54,"outcome":"ok","detail":"chmod refused by warden"}
+{"id":"c633485c","kind":"ivan","task":"3","queued_at":1798246228,"prompt_bytes":5119}
+{"id":"c633485c","ended_at":1798246268,"elapsed_s":40,"outcome":"ok","detail":null}
+{"id":"73be0917","kind":"ivan","task":"4","queued_at":1798246281,"prompt_bytes":9471}
+{"id":"73be0917","ended_at":1798246333,"elapsed_s":52,"outcome":"ok","detail":null}
+{"id":"b3c59478","kind":"pat","task":"4","queued_at":1798246344,"prompt_bytes":11355}
+{"id":"b3c59478","ended_at":1798246363,"elapsed_s":19,"outcome":"ok","detail":null}
+{"id":"0a9cf885","kind":"ivan","task":"5","queued_at":1798246367,"prompt_bytes":6543}
+{"id":"0a9cf885","ended_at":1798246400,"elapsed_s":33,"outcome":"ok","detail":null}
+{"id":"80f901a5","kind":"pat","task":"5","queued_at":1798246404,"prompt_bytes":7356}
+{"id":"80f901a5","ended_at":1798246415,"elapsed_s":11,"outcome":"ok","detail":null}
+{"id":"e88053a6","kind":"ivan","task":"2","queued_at":1798246426,"prompt_bytes":5704}
+{"id":"e88053a6","ended_at":1798246467,"elapsed_s":41,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798246568,"phase":"build","prd":"00042-supply-chain-security-hardening-v1.md"}
