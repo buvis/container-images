@@ -77,7 +77,7 @@ var _ = Describe("Koolna pod drift delete with a replacement the API server judg
 		Expect(limit.Cmp(resource.MustParse("512Mi"))).To(BeZero())
 	})
 
-	DescribeTable("deletes the drifted pod when the dry run fails with anything but Invalid",
+	DescribeTable("deletes the drifted pod when the dry run fails with quota Forbidden or AlreadyExists",
 		func(name string, injected error) {
 			DeferCleanup(cleanupKoolna, name, "default")
 			old := convergeStart(name, "")
@@ -99,7 +99,55 @@ var _ = Describe("Koolna pod drift delete with a replacement the API server judg
 			"converge-dry-quota", errors.New("exceeded quota: compute"))),
 		Entry("AlreadyExists", "converge-dry-exists",
 			apierrors.NewAlreadyExists(corev1.Resource("pods"), "converge-dry-exists")),
-		Entry("plain error that only says invalid", "converge-dry-plain", errors.New("Pod is invalid")),
+	)
+
+	DescribeTable("keeps the drifted pod and returns the dry run error when the replacement would not clear",
+		func(name string, transient bool, injected error) {
+			DeferCleanup(cleanupKoolna, name, "default")
+			old := convergeStart(name, "")
+			before := convergeSeedStatus(name, koolnav1alpha1.KoolnaPhaseRunning, name, "10.0.3.1")
+			convergeEdit(name, func(s *koolnav1alpha1.KoolnaSpec) { s.Image = convergeImageTwo })
+			recorder := &podCallRecorder{Client: k8sClient, dryRunErr: injected}
+			r := convergeReconciler(recorder)
+
+			for range 2 {
+				Expect(convergeRun(r, name)).To(BeIdenticalTo(injected))
+
+				pod := convergePod(name)
+				Expect(pod.UID).To(Equal(old.UID))
+				Expect(pod.DeletionTimestamp).To(BeNil())
+				status := convergeStatus(name)
+				if transient {
+					Expect(status.Phase).To(Equal(before.Phase))
+					Expect(status.LastError).To(Equal(before.LastError))
+				} else {
+					Expect(status.Phase).To(Equal(koolnav1alpha1.KoolnaPhaseFailed))
+					Expect(status.LastError).To(Equal(injected.Error()))
+				}
+			}
+			Expect(recorder.dryRuns).To(HaveLen(2))
+			for _, dryRun := range recorder.dryRuns {
+				Expect(dryRun.Name).To(Equal(name))
+				Expect(dryRun.Spec.Containers[0].Image).To(Equal(convergeImageTwo))
+			}
+			Expect(recorder.deletes).To(BeZero())
+			Expect(recorder.creates).To(BeZero())
+		},
+		Entry("LimitRange Forbidden", "converge-keep-limitrange", false,
+			apierrors.NewForbidden(corev1.Resource("pods"), "converge-keep-limitrange",
+				errors.New("maximum memory usage per Container is 1Gi"))),
+		Entry("PodSecurity Forbidden", "converge-keep-podsecurity", false,
+			apierrors.NewForbidden(corev1.Resource("pods"), "converge-keep-podsecurity",
+				errors.New("violates PodSecurity"))),
+		Entry("server timeout", "converge-keep-timeout", true,
+			apierrors.NewServerTimeout(corev1.Resource("pods"), "create", 1)),
+		Entry("too many requests", "converge-keep-throttled", true,
+			apierrors.NewTooManyRequests("slow down", 2)),
+		Entry("webhook outage", "converge-keep-webhook", false,
+			apierrors.NewInternalError(errors.New("failed calling webhook"))),
+		Entry("exceeded quota text without Forbidden", "converge-keep-quotatext", false,
+			apierrors.NewBadRequest("exceeded quota: compute")),
+		Entry("plain error that only says invalid", "converge-keep-plain", false, errors.New("Pod is invalid")),
 	)
 })
 
