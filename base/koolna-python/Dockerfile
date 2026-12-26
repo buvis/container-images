@@ -1,4 +1,4 @@
-FROM ghcr.io/buvis/koolna-base:latest@sha256:d73e3215a0e2ddeb62e4aab38f31e3a4b34abd1ce38ded36122f7039ef13ceef
+FROM ghcr.io/buvis/koolna-base:latest@sha256:6167a0f56280d155f3a9fcb7b2ef989af6f1aa5010188501f219e90232b5a7b0
 
 ARG USERNAME=bob
 
