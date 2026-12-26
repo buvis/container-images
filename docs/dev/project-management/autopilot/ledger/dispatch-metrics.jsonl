@@ -835,3 +835,13 @@
 {"id":"e1176d5d","kind":"pat","task":"5","queued_at":1798317736,"prompt_bytes":7060}
 {"id":"e1176d5d","ended_at":1798317752,"elapsed_s":16,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798317817,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798317834,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}
+{"id":"49d89626","kind":"bob","task":"review-00060-c2","queued_at":1798317861,"prompt_bytes":26164}
+{"id":"2ca80813","kind":"carl","task":"review-00060-c2","queued_at":1798317861,"prompt_bytes":19771}
+{"id":"2ca80813","ended_at":1798317967,"elapsed_s":106,"outcome":"error","detail":"exit 1"}
+{"id":"49d89626","ended_at":1798317967,"elapsed_s":106,"outcome":"ok","detail":null}
+{"id":"a4eaec98","kind":"carl","task":"review-00060-c2","queued_at":1798317968,"detail":"retry of 2ca80813"}
+{"id":"a4eaec98","ended_at":1798317976,"elapsed_s":8,"outcome":"error","detail":"retry: exit 1"}
+{"id":"49d89626","ended_at":1798318058,"elapsed_s":197,"outcome":"ok","detail":null}
+{"id":"2ca80813","ended_at":1798318058,"elapsed_s":197,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798318070,"phase":"review","prd":"00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"}

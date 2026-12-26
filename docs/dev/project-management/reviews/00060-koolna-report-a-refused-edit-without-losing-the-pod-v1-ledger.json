@@ -94,5 +94,37 @@
     "issue": "A refused branch edit reports the desired branch as `CurrentBranch` while the retained pod runs the previous branch. The design records this limitation and excludes branch tracking from this change.",
     "file": "apps/koolna-operator/internal/controller/koolna_controller.go:202",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The rework grew this file from 799 to 813 lines, past the 800-line limit. Move `TestKoolnaResponses_ReturnStatusLastErrorAndOmitItWhenEmpty` into its own file, for example `handlers/api_lasterror_test.go`",
+    "file": "apps/koolna-webui/handlers/api_test.go:449",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The rewritten lastError test is 51 lines (449-499), past the 50-line limit; it was 37 before the rework. Writing the `spec` map literal at line 466 on one line brings it to 47",
+    "file": "apps/koolna-webui/handlers/api_test.go:449",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Previously stored validation errors can still contain rejected URLs until the operator updates status. Qualify the changelog entry and advise upgrading the operator before deploying the webui.",
+    "file": "apps/koolna-operator/CHANGELOG.md:42",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The controller test file already exceeds 800 lines. Splitting the existing suite exceeds the scope of this credential regression fix.",
+    "file": "apps/koolna-operator/internal/controller/koolna_controller_test.go:1358",
+    "reason": "single-voice"
   }
 ]
