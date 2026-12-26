@@ -447,18 +447,19 @@ func TestGetKoolna_ReturnsSSHPublicKey(t *testing.T) {
 }
 
 func TestKoolnaResponses_ReturnStatusLastErrorAndOmitItWhenEmpty(t *testing.T) {
-	want := map[string]string{"env-1": `pods "env-1" is forbidden: exceeded quota`, "env-10": "admission webhook denied it:\nimage is not pinned", "env-empty": "", "env-no-key": ""}
+	run := time.Now().Format("150405.000000000") // differs per run, so a hardcoded message cannot match
+	want := map[string]string{"env-1": `pods "env-1" is forbidden ` + run, "env-10": strings.Repeat("admission webhook denied it; ", 15) + run + "\n", "env-2": "suspend refused " + run, "env-ok": "", "env-empty": "", "env-no-key": "", "env-idle": ""}
+	phase := map[string]string{"env-1": "Running", "env-10": "Failed", "env-2": "Suspended", "env-ok": "Running", "env-empty": "Failed", "env-no-key": "Pending", "env-idle": "Suspended"}
 	var objects []runtime.Object
 	for name, lastError := range want {
-		obj := makeKoolnaUnstructured(name, "https://github.com/owner/repo", "main", "Running", "10.0.0.1")
-		obj.Object["spec"].(map[string]interface{})["lastError"] = "not a status error"
+		obj := makeKoolnaUnstructured(name, "https://github.com/owner/repo", "main", phase[name], map[string]string{"Running": "10.0.0.1"}[phase[name]])
+		obj.Object["spec"] = map[string]interface{}{"repo": "https://github.com/owner/repo", "suspended": phase[name] == "Suspended", "lastError": "not a status error"}
 		if name != "env-no-key" {
 			obj.Object["status"].(map[string]interface{})["lastError"] = lastError
 		}
 		objects = append(objects, obj)
 	}
 	router := setupTest(t, objects...)
-
 	listed := httptest.NewRecorder()
 	router.ServeHTTP(listed, httptest.NewRequest("GET", "/api/koolnas", nil))
 	var items []map[string]interface{}
