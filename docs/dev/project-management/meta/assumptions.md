@@ -24,3 +24,7 @@
 ## 12: CHANGELOG entries
 
 - Bullet wording and block order (Changed, Removed, Fixed) are the implementor's.
+
+## 15: Tail sweep: tests/shell/kube_exec.bats
+
+- The shortened BLOCK_AT comment belongs inside `run_kube_exec`, above the line that sets `PYTHONPATH`.
