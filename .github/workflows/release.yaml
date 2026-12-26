@@ -145,6 +145,7 @@ jobs:
           GH_TOKEN: ${{ secrets.BOT_TOKEN }}
           ALL_CONTAINERS: ${{ needs.changes.outputs.all_containers }}
         run: |
+          SKIPPED=""
           for CONTAINER in $(echo "${ALL_CONTAINERS}" | jq -r '.[]'); do
             if test -f "./apps/${CONTAINER}/Dockerfile"; then
               CATEGORY="apps"
@@ -154,7 +155,11 @@ jobs:
             VERSION=$(cat "./${CATEGORY}/${CONTAINER}/VERSION")
             TAG="${CONTAINER}/v${VERSION}"
             DIR="./${CATEGORY}/${CONTAINER}"
-            NOTES=$(awk '/^## [0-9]/{if(n++)exit}n' "${DIR}/CHANGELOG.md")
+            if ! NOTES=$(.github/scripts/release-notes.sh "${DIR}/CHANGELOG.md"); then
+              echo "::error::${CONTAINER}: empty release notes, release skipped"
+              SKIPPED="${SKIPPED} ${CONTAINER}"
+              continue
+            fi
             if gh release view "${TAG}" >/dev/null 2>&1; then
               gh release edit "${TAG}" --notes "${NOTES}"
             else
@@ -167,3 +172,7 @@ jobs:
                 --notes "${NOTES}"
             fi
           done
+          if [ -n "${SKIPPED}" ]; then
+            echo "Releases skipped:${SKIPPED}"
+            exit 1
+          fi
