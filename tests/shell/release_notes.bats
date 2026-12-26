@@ -132,7 +132,7 @@ extract_release_script() {
 
 # Isolated tree with the release notes script, stubbed gh and git, and the step script.
 prepare_release_tree() {
-  setup_isolated_dirs
+  TEST_TMPDIR="$BATS_TEST_TMPDIR"
   use_stubs
   export CALL_LOG="$TEST_TMPDIR/calls.log"
   export NOTES_DIR="$TEST_TMPDIR/notes"
@@ -187,10 +187,6 @@ write_container() {
 # Passes when stdout holds line $1 exactly.
 has_line() {
   printf '%s\n' "$output" | grep -qxF -- "$1"
-}
-
-teardown() {
-  teardown_isolated_dirs
 }
 
 @test "release step skips a container with no dated section and releases the next" {
