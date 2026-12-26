@@ -2,3 +2,6 @@
 port:
   tcp:6680:
     listening: true
+http:
+  http://localhost:6680/iris/:
+    status: 200
