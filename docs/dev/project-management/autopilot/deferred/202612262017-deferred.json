@@ -45,6 +45,16 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "prd": "00042-supply-chain-security-hardening-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\ud83d\udfe1",
+      "issue": "No frontend regression test covers the new error display or shell availability. Render a Running fixture with `lastError` and assert both views show literal error text and enable Open shell.",
+      "file": "apps/koolna-webui/frontend/src/components/KoolnaList.tsx:258",
+      "action": "deferred",
+      "reason": "needs a new component-test dependency (jsdom and a render library); the PRD accepts build, lint and rg for the list. The new text was also not checked in a browser",
+      "prd": "00060-koolna-report-a-refused-edit-without-losing-the-pod-v1.md"
     }
   ]
 }

@@ -62,7 +62,7 @@ Same branch. Third loop run: 00038, 00042, 00060. The code of 00038 and 00042 is
 
 - [x] 00038-operator-controller-split-and-crd-validation-v1 (1 cycle; 1 deferral: `make lint` not run, close on CI job `koolna-operator-go`)
 - [x] 00042-supply-chain-security-hardening-v1 (1 cycle; 3 deferrals: hadolint/shellcheck on rompr and tqm not confirmed, image builds and goss run first in CI)
-- [ ] 00060-koolna-report-a-refused-edit-without-losing-the-pod-v1 (wip)
+- [x] 00060-koolna-report-a-refused-edit-without-losing-the-pod-v1 (2 cycles; 1 deferral: no frontend test for the new error display, not checked in a browser; backlog drained 2026-12-26)
 
 Observations: warden refused `make lint` in the sandbox. The operator test gate of 00038 was `python3 docs/dev/tmp/operator_gate.py`.
 
