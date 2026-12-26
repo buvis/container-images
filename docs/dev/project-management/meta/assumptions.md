@@ -1,6 +1,26 @@
-## 4: Rewrite README and add ARCHITECTURE.md
+## 2: Digest-pin debian-slim through base/debian-slim/DIGEST
 
-- "clara is feature-frozen since April 2026" comes from the PRD alone; nothing in the searched files confirms it.
-- "exchanger is for use inside the cluster only" follows the PRD. The code's own rule is narrower: no Ingress unless `EXCHANGER_API_TOKEN` is set or an auth layer is in front.
-- The old README link list is replaced by the table; its intro line stays.
-- The purposes for mopidy, rompr, snapserver, tqm and vifm rest on Dockerfiles and README openings.
+- DIGEST is a single line; multi-line content is not tested.
+- A missing VERSION file keeps failing the Prepare step.
+- The local-build README line sits under "Purpose".
+
+## 3: Add kube-exec compile gate to shell-tests
+
+- The new step goes at the end of the shell-tests job.
+
+## 5: Pin apt mopidy in the Dockerfile
+
+- The Renovate comment and ARG sit between the step comment and the hadolint pragma.
+
+## 10: kube-exec: exec, SIGTERM handler, non-root user
+
+- SIGTERM during a pod exec stops the script before the next pod's exec.
+- No later USER instruction overrides 65534:65534.
+
+## 11: Add Iris HTTP check to mopidy goss
+
+- Goss accepts a top-level http key with URL-keyed status entries; not verified with a goss run.
+
+## 12: CHANGELOG entries
+
+- Bullet wording and block order (Changed, Removed, Fixed) are the implementor's.
