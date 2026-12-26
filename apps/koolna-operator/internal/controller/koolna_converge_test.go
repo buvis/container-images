@@ -335,27 +335,37 @@ var _ = Describe("Koolna pod convergence with a tampered hash annotation", func(
 		cleanupKoolna(name, "default")
 	})
 
+	startTampered := func(tamper func(annotations map[string]string, hash string)) *corev1.Pod {
+		GinkgoHelper()
+		pod := convergeStart(name, "")
+		hash := pod.Annotations[convergeHashKey]
+		Expect(hash).NotTo(BeEmpty())
+		tamper(pod.Annotations, hash)
+		Expect(k8sClient.Update(ctx, pod)).To(Succeed())
+		return pod
+	}
+
 	DescribeTable("replaces a pod whose annotation does not match exactly",
 		func(tamper func(annotations map[string]string, hash string)) {
-			pod := convergeStart(name, "")
-			hash := pod.Annotations[convergeHashKey]
-			Expect(hash).NotTo(BeEmpty())
-			tamper(pod.Annotations, hash)
-			Expect(k8sClient.Update(ctx, pod)).To(Succeed())
+			convergeReplace(name, startTampered(tamper))
+		},
+		Entry("value is a prefix of the hash", func(a map[string]string, hash string) {
+			a[convergeHashKey] = hash[:len(hash)-1]
+		}),
+		Entry("value extends the hash", func(a map[string]string, hash string) {
+			a[convergeHashKey] = hash + "0"
+		}),
+	)
 
-			convergeReplace(name, pod)
+	DescribeTable("adopts a pod whose annotation is absent or empty",
+		func(tamper func(annotations map[string]string, hash string)) {
+			convergeExpectAdopted(name, startTampered(tamper))
 		},
 		Entry("annotation removed", func(a map[string]string, _ string) {
 			delete(a, convergeHashKey)
 		}),
 		Entry("annotation empty", func(a map[string]string, _ string) {
 			a[convergeHashKey] = ""
-		}),
-		Entry("value is a prefix of the hash", func(a map[string]string, hash string) {
-			a[convergeHashKey] = hash[:len(hash)-1]
-		}),
-		Entry("value extends the hash", func(a map[string]string, hash string) {
-			a[convergeHashKey] = hash + "0"
 		}),
 		Entry("hash stored under a look-alike key", func(a map[string]string, hash string) {
 			delete(a, convergeHashKey)
