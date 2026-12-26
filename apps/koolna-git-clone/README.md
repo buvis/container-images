@@ -49,7 +49,7 @@ operator using `kubectl exec`) can participate in the protocol.
 | `READY_MARKER`  | `/cache/.koolna/ready`        | One-way success sentinel. | `bootstrap.sh` on the success path (removes a stale one at start); `clone.sh` removes a stale file at pod start | session-manager |
 | `PHASE_FILE`    | `/cache/.koolna/phase`        | Single-line status string. Last-writer-wins. | `bootstrap.sh` (removes a stale one at start), dotfiles, anyone with write access; `clone.sh` removes a stale file at pod start | session-manager |
 | `FAILED_MARKER` | `/cache/.koolna/failed`       | One-way failure marker. Presence freezes the bootstrap-step annotation. | `bootstrap.sh` EXIT trap (removes a stale one at start); `clone.sh` removes a stale file at pod start | session-manager |
-| `PID_FILE`      | `/cache/.koolna/pid`          | PID of the main container's bootstrap process. | `bootstrap.sh`; `clone.sh` removes a stale file at pod start | session-manager `entrypoint.sh` |
+| `PID_FILE`      | `/cache/.koolna/pid`          | PID of the main container's bootstrap process. | `bootstrap.sh`; `clone.sh` removes a stale file at pod start | session-manager `entrypoint.sh`, the operator's session-manager liveness probe |
 | `BOOTSTRAP_SH`  | `/cache/.koolna/bootstrap.sh` | Entrypoint of the main container. | `clone.sh` | the main container, which the operator's pod spec tells to `exec` it |
 
 session-manager waits for `ready` before it creates tmux sessions and writes

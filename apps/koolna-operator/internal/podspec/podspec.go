@@ -314,11 +314,11 @@ func BuildPodSpec(koolna *koolnav1alpha1.Koolna, pvcName, cachePVCName string, d
 					Ports: []corev1.ContainerPort{
 						{ContainerPort: 2222, Protocol: corev1.ProtocolTCP},
 					},
-					// Both probes check a sentinel file written by the entrypoint
-					// once the `manager` tmux session is created. This replaces a
-					// `tmux has-session` exec that would otherwise run every 30s for
-					// the pod's lifetime. Container restart clears the tmpfs file,
-					// correctly forcing un-ready until the entrypoint re-runs.
+					// Startup and readiness check the sentinel file that the
+					// entrypoint writes once the tmux session exists (a container
+					// restart clears it). Liveness checks that the recorded PID is
+					// still the main container. An absent PID record passes,
+					// because an older sidecar image never writes it.
 					StartupProbe: &corev1.Probe{
 						ProbeHandler: corev1.ProbeHandler{
 							Exec: &corev1.ExecAction{
@@ -337,6 +337,17 @@ func BuildPodSpec(koolna *koolnav1alpha1.Koolna, pvcName, cachePVCName string, d
 						},
 						PeriodSeconds:    30,
 						FailureThreshold: 3,
+					},
+					LivenessProbe: &corev1.Probe{
+						ProbeHandler: corev1.ProbeHandler{
+							Exec: &corev1.ExecAction{
+								Command: []string{"sh", "-c", `p=$(cat /tmp/koolna-target-pid 2>/dev/null) || exit 0; [ -d "/proc/$p" ] && [ "$p" = "$(cat ` + markers.PidFile + `)" ]`},
+							},
+						},
+						InitialDelaySeconds: 60,
+						PeriodSeconds:       10,
+						FailureThreshold:    3,
+						TimeoutSeconds:      5,
 					},
 					SecurityContext: &corev1.SecurityContext{
 						Capabilities: &corev1.Capabilities{

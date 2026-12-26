@@ -6,4 +6,5 @@ const (
 	KoolnaDir       = "/cache/.koolna"
 	BootstrapScript = KoolnaDir + "/bootstrap.sh"
 	GitConfig       = KoolnaDir + "/.gitconfig"
+	PidFile         = KoolnaDir + "/pid"
 )
