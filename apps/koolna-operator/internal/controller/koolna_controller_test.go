@@ -1364,7 +1364,7 @@ var _ = Describe("Koolna Controller", func() {
 				{user: "alice", password: "s3cretAlpha"},
 				{user: "bob", password: "p@ss w0rd/Beta"},
 				// a value that does not parse as a URL still holds the login
-				{user: "carol", password: "s3cretGamma", suffix: " $(id)"},
+				{user: "carol", password: "s3cretGamma", suffix: "%zz"},
 			}
 			for _, login := range logins {
 				userinfo := url.UserPassword(login.user, login.password)
