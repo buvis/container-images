@@ -21,5 +21,6 @@ teardown() {
     : > "$CURL_LOG"
     bash "$script" >/dev/null 2>&1 || true
     grep -q '^https://' "$CURL_LOG" || { echo "no URL argument: $script"; return 1; }
+    grep -A1 -x -e '--max-time' "$CURL_LOG" | grep -q -x '30' || { echo "no --max-time 30: $script"; return 1; }
   done
 }

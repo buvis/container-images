@@ -33,7 +33,7 @@ brew install bats-core
 | `lint_changelog.bats` | `.github/scripts/lint-changelog.sh`: duplicate `###` headings within a CHANGELOG section |
 | `release_notes.bats` | `.github/scripts/release-notes.sh` and the release step of `.github/workflows/release.yaml` that skips containers with empty notes |
 | `validate_version.bats` | `.github/scripts/validate-version.sh`: accepted version strings and the one-line rejection message |
-| `version_scrapers.bats` | each `latest-version.sh` passes its URL to `curl` as a separate argument |
+| `version_scrapers.bats` | each `latest-version.sh` passes its URL to `curl` as a separate argument, with `--max-time 30` |
 | `latest_versions_detect.bats` | the detect step of `.github/workflows/get-latest-versions.yaml`: a failed, empty or `null` scraper is warned about, the loop goes on, resulting matrix |
 | `lib/common.bash` | shared setup helpers (isolated tmpdirs, PATH stubs) |
 
