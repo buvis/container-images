@@ -651,3 +651,5 @@
 {"id":"a77dde7e","kind":"pat","task":"15","queued_at":1798251567,"prompt_bytes":9422}
 {"id":"a77dde7e","ended_at":1798251577,"elapsed_s":10,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798251686,"phase":"done","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798251703,"phase":"done","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798251730,"phase":"build","prd":"00044-packaging-hygiene-and-reproducibility-v1.md"}
