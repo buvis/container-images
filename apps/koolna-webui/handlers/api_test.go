@@ -447,15 +447,29 @@ func TestGetKoolna_ReturnsSSHPublicKey(t *testing.T) {
 }
 
 func TestKoolnaResponses_ReturnStatusLastErrorAndOmitItWhenEmpty(t *testing.T) {
-	run := time.Now().Format("150405.000000000") // differs per run, so a hardcoded message cannot match
-	want := map[string]string{"env-1": `pods "env-1" is forbidden ` + run, "env-10": strings.Repeat("admission webhook denied it; ", 15) + run + "\n", "env-2": "suspend refused " + run, "env-ok": "", "env-empty": "", "env-no-key": "", "env-idle": ""}
-	phase := map[string]string{"env-1": "Running", "env-10": "Failed", "env-2": "Suspended", "env-ok": "Running", "env-empty": "Failed", "env-no-key": "Pending", "env-idle": "Suspended"}
+	cases := []struct {
+		name, phase, ip, lastError string
+	}{
+		{name: "env-1", phase: "Running", ip: "10.0.0.1", lastError: `pods "env-1" is forbidden`},
+		{name: "env-10", phase: "Failed", lastError: strings.Repeat("admission webhook denied it; ", 15) + "\n"},
+		{name: "env-2", phase: "Suspended", lastError: "suspend refused"},
+		{name: "env-ok", phase: "Running", ip: "10.0.0.1"},
+		{name: "env-empty", phase: "Failed"},
+		{name: "env-no-key", phase: "Pending"},
+		{name: "env-idle", phase: "Suspended"},
+	}
+	want := map[string]string{}
 	var objects []runtime.Object
-	for name, lastError := range want {
-		obj := makeKoolnaUnstructured(name, "https://github.com/owner/repo", "main", phase[name], map[string]string{"Running": "10.0.0.1"}[phase[name]])
-		obj.Object["spec"] = map[string]interface{}{"repo": "https://github.com/owner/repo", "suspended": phase[name] == "Suspended", "lastError": "not a status error"}
-		if name != "env-no-key" {
-			obj.Object["status"].(map[string]interface{})["lastError"] = lastError
+	for _, c := range cases {
+		want[c.name] = c.lastError
+		obj := makeKoolnaUnstructured(c.name, "https://github.com/owner/repo", "main", c.phase, c.ip)
+		obj.Object["spec"] = map[string]interface{}{
+			"repo":      "https://github.com/owner/repo",
+			"suspended": c.phase == "Suspended",
+			"lastError": "not a status error",
+		}
+		if c.name != "env-no-key" {
+			obj.Object["status"].(map[string]interface{})["lastError"] = c.lastError
 		}
 		objects = append(objects, obj)
 	}
