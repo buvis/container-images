@@ -69,10 +69,18 @@ func (r *KoolnaReconciler) adoptPod(ctx context.Context, koolna *koolnav1alpha1.
 	return pod, nil
 }
 
-// deleteDriftedPod deletes pod unless the API server judges replacement Invalid.
+// clearsAfterDelete reports whether a dry-run result still allows the create once the old pod is gone.
+func clearsAfterDelete(err error) bool {
+	// Quota and other refusals are both Forbidden, so only the message tells them apart.
+	return err == nil || apierrors.IsAlreadyExists(err) ||
+		(apierrors.IsForbidden(err) && strings.Contains(err.Error(), "exceeded quota"))
+}
+
+// deleteDriftedPod deletes pod only if the dry run of replacement succeeds or
+// fails in a way the delete itself clears.
 func (r *KoolnaReconciler) deleteDriftedPod(ctx context.Context, pod, replacement *corev1.Pod) error {
-	// Other dry-run failures (the name is still taken, quota) may clear once the pod is gone.
-	if err := r.Create(ctx, replacement.DeepCopy(), client.DryRunAll); apierrors.IsInvalid(err) {
+	// Only a refusal that the delete clears (name taken, quota held by the old pod) may cost the running pod.
+	if err := r.Create(ctx, replacement.DeepCopy(), client.DryRunAll); !clearsAfterDelete(err) {
 		return err
 	}
 	return client.IgnoreNotFound(r.Delete(ctx, pod, client.Preconditions{UID: &pod.UID}))
