@@ -57,9 +57,9 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
    Corrected 2026-12-25: the old command searched the record files for the bare pattern. It found its own text in this plan.
 6. [x] Push the branch
    Run `git push -u origin feature/backlog-batch`.
->>> 7. [ ] Open the pull request
+7. [x] Open the pull request
    Run `gh pr create --base master --web`. Expected result: the browser opens the pull request form.
-8. [ ] Check CI on the pull request
+>>> 8. [ ] Check CI on the pull request
    Run `gh pr checks --watch`. Fix each failure with a commit in this branch, then push again.
 9. [ ] Remove this plan in the branch before the last merge
    Run `git rm docs/dev/project-management/plans/next-feature-backlog-batch.md`.
