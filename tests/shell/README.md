@@ -29,6 +29,7 @@ brew install bats-core
 | `renovate.bats` | dependency bot config: Dependabot owns the frontends' npm updates, Renovate holds Postgres majors |
 | `lint_changelog.bats` | `.github/scripts/lint-changelog.sh`: duplicate `###` headings within a CHANGELOG section |
 | `release_notes.bats` | `.github/scripts/release-notes.sh` and the release step of `.github/workflows/release.yaml` that skips containers with empty notes |
+| `validate_version.bats` | `.github/scripts/validate-version.sh`: accepted version strings and the one-line rejection message |
 | `lib/common.bash` | shared setup helpers (isolated tmpdirs, PATH stubs) |
 
 ## Test mode hooks
