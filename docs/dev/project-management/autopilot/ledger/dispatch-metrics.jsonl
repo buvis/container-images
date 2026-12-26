@@ -689,3 +689,5 @@
 {"id":"04614f81","kind":"pat","task":"5","queued_at":1798253401,"prompt_bytes":6337}
 {"id":"04614f81","ended_at":1798253412,"elapsed_s":11,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798253457,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798253471,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798253498,"phase":"done","prd":"00049-operator-pod-hash-spec-only-and-adoption-v1.md"}

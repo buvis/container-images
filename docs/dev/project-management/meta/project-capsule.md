@@ -75,7 +75,7 @@ Branch `feature/backlog-batch` (worktree; forked at c846a7ec, master has 2 newer
 - [ ] 00042-supply-chain-security-hardening-v1 (hold: warden refused chmod; all tasks committed in a6a4ef4a..7ba4c0e9, NOT reviewed; `validate-version.sh` is 644 so 13 bats tests fail and the update workflow would fail; approve warrant 5a328b183c80a9fec4402f1caaac87e6, commit the mode, review that range; its a6548389 broke all seven `latest-version.sh` scrapers, fixed in 7783ffbf)
 - [x] 00043-repo-hygiene-and-topology-docs-v1 (1 cycle; stub 00056 minted in hold)
 - [x] 00044-packaging-hygiene-and-reproducibility-v1 (1 cycle; hadolint refused by warden, not run; the 13 `validate_version.bats` failures belong to held 00042)
-- [ ] 00049-operator-pod-hash-spec-only-and-adoption-v1 (wip)
+- [x] 00049-operator-pod-hash-spec-only-and-adoption-v1 (1 cycle; batch drained 2026-12-26, held PRDs above stay in `prds/hold/`)
 
 Observations: warden blocks `gofmt` and `controller-gen` in agent sessions, so manifest drift checks must run outside them. CI does not run the webui Go or vitest tests. The full gate for 00037 was `python3 docs/dev/tmp/koolna_gate.py`.
 
