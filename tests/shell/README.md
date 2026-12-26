@@ -27,6 +27,8 @@ brew install bats-core
 | `markers_contract.bats` | the bootstrap marker contract: both `koolna-markers.env` copies, `markers.go`, their loading by the scripts, and writer/reader agreement between `bootstrap.sh` and `lib.sh` |
 | `koolna_attach.bats` | `apps/koolna-session-manager/koolna-attach.sh`: attach to or recreate the `web-remote` tmux session |
 | `renovate.bats` | dependency bot config: Dependabot owns the frontends' npm updates, Renovate holds Postgres majors |
+| `lint_changelog.bats` | `.github/scripts/lint-changelog.sh`: duplicate `###` headings within a CHANGELOG section |
+| `release_notes.bats` | `.github/scripts/release-notes.sh` and the release step of `.github/workflows/release.yaml` that skips containers with empty notes |
 | `lib/common.bash` | shared setup helpers (isolated tmpdirs, PATH stubs) |
 
 ## Test mode hooks

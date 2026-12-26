@@ -139,6 +139,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y bats
       - name: Run bats
         run: bats tests/shell/
+      - name: Lint CHANGELOGs
+        run: .github/scripts/lint-changelog.sh apps/*/CHANGELOG.md base/*/CHANGELOG.md
 
   koolna-operator-go:
     name: Go lint+test (koolna-operator)
