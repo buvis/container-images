@@ -1,0 +1,162 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612261011",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00033-koolna-sidecar-self-healing-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 2,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "full",
+        "lane_reason": "security_path",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00057-operator-keep-pod-when-replacement-is-refused-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 4,
+        "escalated_decisions": 0,
+        "tasks_completed": 3,
+        "tasks_total": 3,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "catchup_completed_at": "2026-12-26T09:30:00Z",
+    "catchup_head_sha": "1ad63909c72373328982a9264d00dcfc26275481",
+    "parks_consecutive": 0,
+    "minted_stubs": [
+      "00058-triage-the-suite-is-still-red-from-a-cause-outs-v1.md"
+    ]
+  },
+  "prd": "00057-operator-keep-pod-when-replacement-is-refused-v1.md",
+  "catchup_mode": "force",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "design",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202612261011",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-26T09:11:55Z"
+  },
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "codex_probe": {
+    "batch_id": "202612261011",
+    "verdict": "unhealthy",
+    "backend": "codex",
+    "detail": "sandbox-exec: sandbox_apply: Operation not permitted (nested seatbelt)",
+    "hook_doctor": "stale: protect_config.py block-suppression-markers.py gateguard-fact-force.py validate_commit_msg.py block_working_document_redirects.py _common.py",
+    "checked_at": "2026-12-26T10:10:00Z"
+  },
+  "cycle": 1,
+  "applied_review_batches": [
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00033-koolna-sidecar-self-healing-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00057-operator-keep-pod-when-replacement-is-refused-v1-review-01.md::decision-gate",
+    "~/git/src/worktrees/container-images/backlog-batch/docs/dev/project-management/reviews/00057-operator-keep-pod-when-replacement-is-refused-v1-review-01.md::tail-sweep"
+  ],
+  "phases_completed": [
+    "review"
+  ],
+  "replan_count": 0,
+  "contract_card": "step: 00057 review converged at cycle 1, tail sweep committed (e7a03ae5, 243/0/0) | invariants: do not push; do not edit the worktree plan; do not chmod validate-version.sh (warrant pending); held stub 00058 duplicates 00042's mode-644 item; batch-end report note: R2 of 00033 (sidecar trusts PID file and PATH of the main container) | next: done gate (phase-done.md)",
+  "prd_budget_since": "2026-12-26T10:01:06Z",
+  "design_mode": "run",
+  "design_doc": "docs/dev/project-management/designs/00057-operator-keep-pod-when-replacement-is-refused-v1-design.md",
+  "autonomous_decisions": [
+    {
+      "type": "design",
+      "issue": "how to decide if a drifted pod may be deleted",
+      "action": "clearsAfterDelete allow-list",
+      "reason": "an unknown error keeps the pod; unresolved non-blockers are in the design Review log",
+      "severity": "low",
+      "cycle": 1
+    },
+    {
+      "cycle": 1,
+      "issue": "No test reaches the `err == nil` branch of `clearsAfterDelete`, which is the PRD's \"no error\" delete case. In the drift tests a nil `dryRunErr` falls through to envtest, where the same-named dry run should answer AlreadyExists (inferred, not run). Dropping the `err == nil` term would then leave the suite green, while a successful dry run would return nil and never delete the pod. Add a direct assertion that `clearsAfterDelete(nil)` is true",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "issue": "R1: no test reaches the nil branch of clearsAfterDelete",
+      "severity": "low",
+      "cycle": 1,
+      "action": "swept as task 3",
+      "reason": "two reviewers raised it; the fix only adds a test (cycle 1)"
+    },
+    {
+      "issue": "R2 to R7: single-voice medium and low findings",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded, listed in the PRD ledger",
+      "reason": "single-voice; R2, R3, R4 and R7 follow behavior that the PRD or design accepts, and the R6 changelog lint exited 0 (cycle 1)"
+    }
+  ],
+  "tasks": [],
+  "work_start_sha": "bf176409d10caabd2c055b7873635909f703edb4",
+  "repo_root": "~/git/src/worktrees/container-images/backlog-batch",
+  "qwen_breaker": {
+    "tripped": false,
+    "after_task": null,
+    "failed_tasks": [],
+    "batch_id": "202612261011"
+  },
+  "qwen_preflight": {
+    "batch_id": "202612261011",
+    "verdict": "endpoint_unreachable",
+    "detail": "no llama-server responding",
+    "checked_at": "2026-12-26T10:30:00Z"
+  },
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "skipped"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "3"
+  ]
+}

@@ -1,0 +1,48 @@
+All six lanes are running in the background: walter, heidi, judy, wendy, peggy and trudy. When they have all returned I will compare the target again, audit and merge the findings, and write the report.
+
+The security lane stopped before it reported: an API safeguard (`[cyber]`) ended it, as in the previous run. I'm not retrying it. It goes into the report as `unverified`, with no security result either way. Five lanes are still running.
+
+wendy returned 9 findings. Four lanes are still running: walter, heidi, judy and peggy.
+
+walter returned 24 findings: 11 verified, 12 mocked, 1 unverified. heidi, judy and peggy are still running.
+
+peggy returned 8 findings. heidi and judy are still running.
+
+heidi returned 38 findings. Only judy is still running.
+
+Partly done. I ran agoge on `container-images`, branch `feature/backlog-batch`, at `c7dbde87`. Five of the six lanes finished. **The security lane did not complete:** an API safeguard (`[cyber]`) stopped it, as in run 1, so there is no security result.
+
+**Result:** 122 findings: 2 CRITICAL, 35 HIGH, 52 MEDIUM and 33 LOW. Of these, 64 are verified, 56 were seen only against a stand-in (`mocked`), and 2 are unverified. 77 have no match in run 1.
+
+**The two CRITICAL findings (both `mocked`):**
+- **Clara:** no debt or gift can be added. The page asks for 1000 contacts, the server allows 200, and the contact list stays empty.
+- **Exchanger:** an FCS error during a symbol refresh deletes rates and favorites, and the task reports `done`. Held stubs 00053 and 00054 cover this.
+
+**The changes from PRDs 00033 and 00057:**
+- A refused edit now keeps the running pod.
+- An edit that can never fit the namespace quota still deletes the pod (HIGH).
+- A pod that was kept shows as `Failed`, with its shell disabled (HIGH).
+- The new sidecar restart stays inactive until the pinned session-manager digest changes and each environment is recreated.
+
+**Checks:**
+- The target repo is unchanged, apart from the refreshed profile and the two report files.
+- Not run: kubelet behaviour, Postgres, Redis, image builds and real GitHub workflows.
+- I wrote no tests, because the tree already had uncommitted files.
+
+**Decisions:**
+- Decided: no commit. Why: the plan forbids session commits while the loop runs. Undo: commit the profile and both report files.
+- Decided: I rated the FCS finding CRITICAL; the lane said HIGH. Why: user data is lost. Undo: edit the severity in both report files.
+
+**Left on this machine:**
+- About 26 GB of scratch in `$TMPDIR/agoge-*`, kept as evidence for the walkthrough.
+- A `kube-apiserver` from run 1 (PID 35466). This run did not start it, so I did not stop it.
+
+## Call to action
+
+- **Required** (you):
+  1. Run `/run-agoge --resume docs/dev/project-management/audit-results/agoge-2026-12-26-2.md`.
+  2. Accept, defer or reject each finding. No PRD is made before that.
+  3. Run the same command for `agoge-2026-12-26.md`. Its 10 findings that no lane filed again are still open.
+- **Follow-up:**
+  - Plan step 5 now fails: commits `dc35fd00` and `b9c71b79` contain a personal path. Remove it before the first push.
+  - Security has no coverage from run 1 or run 2. The gap is recorded in the report.
