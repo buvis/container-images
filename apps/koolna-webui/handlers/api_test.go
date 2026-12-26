@@ -446,6 +446,43 @@ func TestGetKoolna_ReturnsSSHPublicKey(t *testing.T) {
 	}
 }
 
+func TestKoolnaResponses_ReturnStatusLastErrorAndOmitItWhenEmpty(t *testing.T) {
+	want := map[string]string{"env-1": `pods "env-1" is forbidden: exceeded quota`, "env-10": "admission webhook denied it:\nimage is not pinned", "env-empty": "", "env-no-key": ""}
+	var objects []runtime.Object
+	for name, lastError := range want {
+		obj := makeKoolnaUnstructured(name, "https://github.com/owner/repo", "main", "Running", "10.0.0.1")
+		obj.Object["spec"].(map[string]interface{})["lastError"] = "not a status error"
+		if name != "env-no-key" {
+			obj.Object["status"].(map[string]interface{})["lastError"] = lastError
+		}
+		objects = append(objects, obj)
+	}
+	router := setupTest(t, objects...)
+
+	listed := httptest.NewRecorder()
+	router.ServeHTTP(listed, httptest.NewRequest("GET", "/api/koolnas", nil))
+	var items []map[string]interface{}
+	if err := json.Unmarshal(listed.Body.Bytes(), &items); err != nil || len(items) != len(want) {
+		t.Fatalf("expected %d items, got %d (%v): %s", len(want), listed.Code, err, listed.Body.String())
+	}
+	for name := range want {
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest("GET", "/api/koolnas/"+name, nil))
+		var single map[string]interface{}
+		if err := json.Unmarshal(w.Body.Bytes(), &single); err != nil || single["name"] != name {
+			t.Fatalf("expected %s, got %d (%v): %s", name, w.Code, err, w.Body.String())
+		}
+		items = append(items, single)
+	}
+	for i, item := range items {
+		got, present := item["lastError"]
+		wantText, known := want[item["name"].(string)]
+		if !known || present != (wantText != "") || (present && got != wantText) {
+			t.Errorf("response %d (first %d are the list): %v lastError = %v (present %t), want %q", i, len(want), item["name"], got, present, wantText)
+		}
+	}
+}
+
 func TestMountScript_NotFound(t *testing.T) {
 	router := setupTest(t)
 
