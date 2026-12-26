@@ -24,7 +24,7 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
 >>> 2. [ ] Let the loop run the 15 PRDs
    Started 2026-12-24 22:38 CET with `autoclaude` in this worktree. The first run ended 2026-12-26 04:35 CET.
    The second run ended 2026-12-26 with 00033 and 00057 done. 13 of the 15 PRDs are in `prds/done/`.
-   The third run does 00038, 00042 and 00060. Start it after step 4a.
+   The third run does 00038, 00042 and 00060. It started 2026-12-26 in the Herdr space `backlog-batch`.
    00049, 00057 and 00060 are not in the list of 15. They complete or correct the code of 00034, so they are in the scope.
    Do not commit in this worktree while the loop runs. Such a commit lands in the review diff of the loop.
    Progress: run `rg --files docs/dev/project-management/prds/wip docs/dev/project-management/prds/done`.
@@ -41,10 +41,8 @@ Not checked: whether the PRD citations still hold after the Renovate merges sinc
 4a. [ ] Finish 00038 and 00042 from `prds/hold/`
    Warden refused one command in each. Do this step only when the loop does not run.
    00042: the mode is fixed in `69df2f56` and the PRD is in the backlog. The loop must review its commits before a merge.
-   00038: the change of `0943c483` is reverted in the worktree and is not committed.
-   The user approves warrant 181778ccd305333df0566f60ac324611 (`make manifests generate fmt`).
-   Then run the operator tests, and commit with the title that the PRD names in "State of the branch".
-   Then move 00038 to the backlog and start the loop.
+   00038: the CRD validation is back in `bcfb83d3` with the generated CRD. The operator tests pass. The loop must review it.
+   This step is done when the loop has moved both PRDs to `prds/done/`.
    Closed 2026-12-26: 00032 and 00034 are in `prds/done/`. Reasons: `audit-results/backlog-review-2026-12-25.md`, last section.
 4. [ ] Merge `origin/master` into the branch
    Do this only when the loop does not run. Run `git fetch origin`, then `git merge origin/master`.

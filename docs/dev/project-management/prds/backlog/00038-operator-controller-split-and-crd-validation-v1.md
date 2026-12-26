@@ -6,7 +6,7 @@ catchup: force
 
 ## State of the branch (2026-12-26)
 
-An earlier run built the refactor and stopped, because `make manifests` was refused. The refactor is in aaba0834, 30c068c1 and 47035a1b. The validation markers with their tests, and the generated CRD, are in the commit "feat(koolna-operator)!: validate repo, branch and dotfiles fields at admission".
+An earlier run built the refactor and stopped, because `make manifests` was refused. The refactor is in aaba0834, 30c068c1 and 47035a1b. The validation markers with their tests, and the generated CRD, and the CHANGELOG bullet are in bcfb83d3.
 
 Do not build a task again when its acceptance already passes: check it and close it. The user ran `make manifests generate fmt` outside the sandbox for that commit. `make test` and each make target that downloads controller-gen are refused in the loop: use the test gate of PRDs 00034, 00049 and 00057. No API type changes after that commit, so nothing needs a new generation. The review covers all the commits above, because none of them had a review.
 
@@ -26,7 +26,7 @@ Extract the pure, already-tested logic into focused packages: `internal/podspec`
 - `apps/koolna-operator/internal/controller/koolna_controller.go` is under the 800-line cap; the pod-spec builder and its helpers move to `internal/podspec`; phase heuristics live in `internal/status`.
 - What moves is decided by symbol, not by line range (the rules are in the module blocks). `internal/podspec` and `internal/status` never import `internal/controller`.
 - No behavior change in the moved code. A moved test keeps each assertion; only its package clause, its imports and the names of moved symbols change. The allowed test changes are listed in the tasks, and no other test line changes.
-- CRD validation markers reject malformed values at admission: `repo` and `dotfilesRepo` Pattern `^(https://[^/]+/.+|[\w.-]+/[\w.-]+)$`, `branch` Pattern `^[\w./-]+$`, `dotfilesMethod` Enum `none;bare-git;clone;command`; `make manifests` regenerates the CRD YAML with the new patterns. The optional fields `dotfilesRepo` and `dotfilesMethod` keep `omitempty`: an absent field passes, an explicit empty string (`dotfilesMethod: ""` in hand-written YAML) is rejected from now on. The webui never writes an empty value (`apps/koolna-webui/handlers/api.go:724-729` sets each field only when it is not empty).
+- CRD validation markers reject malformed values at admission: `repo` and `dotfilesRepo` Pattern `^(https://[^/]+/.+|[\w.-]+/[\w.-]+)$`, `branch` Pattern `^[\w./-]+$`, `dotfilesMethod` Enum `none;bare-git;clone;command`; `make manifests` regenerates the CRD YAML with the new patterns. The optional fields `dotfilesRepo` and `dotfilesMethod` keep `omitempty`: an absent field passes, an explicit empty string (`dotfilesMethod: ""` in hand-written YAML) is rejected from now on. The webui never writes an empty value (`apps/koolna-webui/handlers/api.go:764-769` sets each field only when it is not empty).
 - `make generate` (deepcopy) and `make manifests` run clean with no uncommitted drift.
 
 ### Nice to have
