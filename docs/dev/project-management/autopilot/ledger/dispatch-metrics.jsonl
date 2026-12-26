@@ -537,3 +537,9 @@
 {"id":"e073cc53","ended_at":1798245001,"elapsed_s":667,"outcome":"ok","detail":null}
 {"id":"b20b30a2","ended_at":1798245001,"elapsed_s":59,"outcome":"error","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798245015,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798245033,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
+{"id":"a48f718f","kind":"pat","task":"7","queued_at":1798245063,"prompt_bytes":4869}
+{"id":"a48f718f","ended_at":1798245074,"elapsed_s":11,"outcome":"ok","detail":null}
+{"id":"94da723e","kind":"pat","task":"8","queued_at":1798245119,"prompt_bytes":4645}
+{"id":"94da723e","ended_at":1798245129,"elapsed_s":10,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798245222,"phase":"review","prd":"00041-release-automation-stranded-releases-and-guards-v1.md"}
