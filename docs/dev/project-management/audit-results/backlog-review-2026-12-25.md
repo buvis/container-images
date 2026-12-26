@@ -238,3 +238,16 @@ Checks after the apply pass (run in the worktree, 2026-12-25 02:15 CET):
 - 00037 and 00038 build on code of 00032, which is in `hold/` with open review findings. The code of 00032 is committed on the batch branch, so they can run. A later rework of 00032 must keep the single source that 00037 makes.
 - The batch keeps both PVCs under Retain (00029); check that against the cache-PVC guardrail in `CLAUDE.md` at the pull request review.
 - No discovery document exists, so the traceability check of lens H did not apply.
+
+## Update 2026-12-26: held PRDs after the first loop run
+
+The loop ended at 04:35 CET. This section replaces the statements about 00032, 00033 and 00034 in "Open after the apply pass".
+
+- 00033: the user chose the tolerant probe on 2026-12-25. The probe passes when `/tmp/koolna-target-pid` is absent. The PRD is rewritten against the code after 00037 and 00038: full file tree, two testable functions in `lib.sh`, probe in `internal/podspec`, no `make manifests` in an acceptance. It is in `prds/backlog/`.
+- 00034: moved to `prds/done/`; its code is on the branch. The finding of all three reviewers (the dry run lets a refused replacement delete the working pod; stubs 00050 and 00051) is confirmed in `converge.go` and is now PRD 00057. Dropped: a same-named pod that the Koolna does not control blocks the create without a status, and the race test ignores the error. Nobody saw the first; the second is a weaker test, not a defect.
+- 00032: moved to `prds/done/`; its code is on the branch. Stubs 00046 to 00048 are closed:
+  - Empty hash after a failed `sha256sum` (00046, 00048): dropped. `sha256sum` reads a pipe and has no known way to fail here.
+  - HTTP 403 or 500 during restore returns success (00047): rejected. `entrypoint.sh` calls `restore_credentials` bare under `set -e`, so the proposed `return 1` stops the sidecar at each start until the API answers 200. The error is logged today and the environment starts.
+- Stub 00052 (an anonymous branch listing keeps the system git config): dropped. The webui image is `distroless/static` and has no git and no git config.
+- Stub 00055 (a contract test holds the name `bootstrap.sh`): dropped. It fails loud at a rename, and nobody plans one.
+- Still in `prds/hold/`: 00038 and 00042 (plan step 4a), and the stubs 00053, 00054 and 00056. These three are real defects that are older than this batch and outside the scope of its plan.
