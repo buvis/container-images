@@ -56,6 +56,7 @@ runs:
         else
           echo "goss=false" >> $GITHUB_OUTPUT
         fi
+        echo "digest=$(cat "./${CATEGORY}/${{ inputs.container }}/DIGEST" 2>/dev/null)" >> $GITHUB_OUTPUT
 
     - name: Set up QEMU
       if: ${{ inputs.push == 'true' }}
@@ -111,7 +112,9 @@ runs:
       if: ${{ steps.prep.outputs.goss == 'true' }}
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
       with:
-        build-args: VERSION=${{ steps.prep.outputs.version }}
+        build-args: |
+          VERSION=${{ steps.prep.outputs.version }}
+          DIGEST=${{ steps.prep.outputs.digest }}
         secrets: ${{ inputs.mise-github-token != '' && format('github_token={0}', inputs.mise-github-token) || '' }}
         context: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}
         file: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}/Dockerfile
@@ -133,7 +136,9 @@ runs:
     - name: Build
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
       with:
-        build-args: VERSION=${{ steps.prep.outputs.version }}
+        build-args: |
+          VERSION=${{ steps.prep.outputs.version }}
+          DIGEST=${{ steps.prep.outputs.digest }}
         secrets: ${{ inputs.mise-github-token != '' && format('github_token={0}', inputs.mise-github-token) || '' }}
         context: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}
         file: ./${{ steps.prep.outputs.category }}/${{ inputs.container }}/Dockerfile
