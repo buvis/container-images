@@ -1,0 +1,90 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The override test also passes with the old resolved-image hash because the override differs from the default. Add a case that explicitly pins the current default and expects a new UID. This distinguishes an override edit from an effective image change.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:279",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The default-image test checks the retained session-manager image but omits the retained git-clone image. Compare `kept.Spec.InitContainers` with `old.Spec.InitContainers` before the spec edit. Kubernetes permits image updates without changing the pod UID.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:267",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The running-pod status test excludes three phases but accepts unrelated phases, including Suspended. Assert the exact expected phase for the seeded pod status.",
+    "file": "apps/koolna-operator/internal/controller/koolna_adopt_test.go:160",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`convergeExpectAdopted` already compares all annotations, labels and owner references against the original pod. Remove the repeated individual assertions from the unrelated-metadata test and retain its fixture and helper call.",
+    "file": "apps/koolna-operator/internal/controller/koolna_adopt_test.go:177",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The upgraded image references are constructed twice in the adoption and default-image tests. Extract one shared test helper that configures the upgraded reconciler from a supplied client.",
+    "file": "apps/koolna-operator/internal/controller/koolna_adopt_test.go:52",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The CHANGELOG says \"a pod-shaping spec field (`spec.images` included)\" but never lists the fields, although the docs task asks for the PRD 00034 list. A reader cannot tell which edits restart (for example `shell` or `resources`) and which do not (`storage`, `cacheSize`, `cacheStorageClass`, `deletionPolicy`)",
+    "file": "apps/koolna-operator/CHANGELOG.md:21",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Adoption uses `client.MergeFromWithOptions(..., MergeFromWithOptimisticLock{})`, not the specified plain `client.MergeFrom`. Any concurrent pod write, including a kubelet status update, therefore makes adoption return a conflict and wait for a retry. No restart or data loss results, and the adopt tests assert the conflict behaviour",
+    "file": "apps/koolna-operator/internal/controller/converge.go:63",
+    "reason": "single-voice; the approved design chose the optimistic lock on purpose: a stale read must not record a newer spec's hash"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The changelog limits deferred edits to those made before the upgrade. Adoption also records edits made after upgrade but before the first successful adoption. Describe the cutoff as adoption.",
+    "file": "apps/koolna-operator/CHANGELOG.md:21",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied task report lacks the required negative-control result. Restore resolved images as hash inputs temporarily and run the Ginkgo spec matching `a new default image does not restart a running pod`. Confirm failure on the retained UID or write assertions.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:252",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied task report lacks the adoption fail-first result. Run the changed adoption table against the Phase 0 implementation and confirm the missing-annotation case fails because the reconciler deletes the pod.",
+    "file": "apps/koolna-operator/internal/controller/koolna_converge_test.go:359",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The separate adoption test file departs from the design's edits-only placement. It preserves the controller package boundary and keeps the existing convergence suite manageable. Moving it adds no behavioral coverage.",
+    "file": "apps/koolna-operator/internal/controller/koolna_adopt_test.go:1",
+    "reason": "single-voice; the reviewer lists it as KNOWN with no action"
+  }
+]
