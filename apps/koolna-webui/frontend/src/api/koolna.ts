@@ -7,6 +7,7 @@ export interface Koolna {
   branch: string
   phase: KoolnaPhase
   ip?: string
+  lastError?: string
   suspended: boolean
   sshPublicKey?: string
 }

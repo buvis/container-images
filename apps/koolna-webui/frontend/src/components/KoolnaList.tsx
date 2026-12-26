@@ -255,6 +255,9 @@ const KoolnaList = ({ onCreate, onTerminal }: KoolnaListProps) => {
                   >
                     {koolna.phase}
                   </span>
+                  {koolna.lastError && (
+                    <p className="mt-1 max-w-xs break-words text-xs text-danger">{koolna.lastError}</p>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <KoolnaActions {...actionProps(koolna)} />
@@ -282,11 +285,16 @@ const KoolnaList = ({ onCreate, onTerminal }: KoolnaListProps) => {
                 <p className="truncate text-xs text-text-muted">{koolna.repo}</p>
                 <p className="text-xs text-text-muted">{koolna.branch}</p>
               </div>
-              <span
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${badgeStyle(koolna.phase)}`}
-              >
-                {koolna.phase}
-              </span>
+              <div className="flex min-w-0 max-w-[50%] flex-col items-end">
+                <span
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${badgeStyle(koolna.phase)}`}
+                >
+                  {koolna.phase}
+                </span>
+                {koolna.lastError && (
+                  <p className="mt-1 max-w-full wrap-anywhere text-xs text-danger">{koolna.lastError}</p>
+                )}
+              </div>
             </div>
             <KoolnaActions {...actionProps(koolna)} />
           </div>

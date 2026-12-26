@@ -21,6 +21,7 @@
 ### Fixed
 
 - **koolna-webui**: show server terminal errors (for example "exec failed: pod not found") in the terminal instead of dropping them.
+- **koolna-webui**: the list shows the operator's last error, for example why an edit was refused.
 
 ## 2026-04-11
 

@@ -97,6 +97,7 @@ type koolnaResponse struct {
 	Branch       string `json:"branch"`
 	Phase        string `json:"phase"`
 	IP           string `json:"ip,omitempty"`
+	LastError    string `json:"lastError,omitempty"`
 	Suspended    bool   `json:"suspended"`
 	SSHPublicKey string `json:"sshPublicKey,omitempty"`
 }
@@ -109,6 +110,7 @@ func toKoolnaResponse(obj *unstructured.Unstructured) koolnaResponse {
 	resp.SSHPublicKey, _, _ = unstructured.NestedString(obj.Object, "spec", "sshPublicKey")
 	resp.Phase, _, _ = unstructured.NestedString(obj.Object, "status", "phase")
 	resp.IP, _, _ = unstructured.NestedString(obj.Object, "status", "ip")
+	resp.LastError, _, _ = unstructured.NestedString(obj.Object, "status", "lastError")
 	return resp
 }
 
