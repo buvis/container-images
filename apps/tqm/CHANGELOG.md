@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- **tqm**: the release tarball is checked against the release checksums file
+
 ## 2026-02-18
 
 ### Fixed
