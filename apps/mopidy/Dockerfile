@@ -45,11 +45,13 @@ RUN \
   && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* ~/.cache
 
 # Install Mopidy
+# renovate: datasource=deb depName=mopidy versioning=deb registryUrl=https://apt.mopidy.com?suite=trixie&components=main&binaryArch=amd64
+ARG MOPIDY_VERSION=4.0.5-1
 # hadolint ignore=DL3008,DL3015,SC2086
 RUN \
   apt-get update \
   && apt-get install -y --no-install-recommends \
-  mopidy \
+  mopidy=${MOPIDY_VERSION} \
   python3-full \
   python3-pip \
   python3-setuptools \
