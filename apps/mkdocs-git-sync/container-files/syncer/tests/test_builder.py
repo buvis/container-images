@@ -1,68 +1,67 @@
+"""The builder runs a real child process here: the rules are about its streams."""
+
 import os
-import sys
-import logging
 import subprocess
-from unittest.mock import patch, MagicMock, call
+import sys
+from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import pytest
 
-from mkdocs.builder import MkDocsBuilder
+SYNCER_DIR = Path(__file__).resolve().parent.parent
 
 
-class TestBuildLogsStreamed:
-    """Build output should be streamed line-by-line, not buffered."""
+def _run_builder(tmp_path, mkdocs_script, log_level="INFO"):
+    """Build with a fake mkdocs command, in a process that a timeout can stop."""
+    fake = tmp_path / "bin" / "mkdocs"
+    fake.parent.mkdir()
+    fake.write_text(f"#!{sys.executable}\n{mkdocs_script}")
+    fake.chmod(0o755)
+    config = tmp_path / "mkdocs.yml"
+    config.write_text("site_name: test\n")
+    runner = (
+        "import logging, sys\n"
+        f"logging.basicConfig(level={log_level!r})\n"
+        "from mkdocs.builder import MkDocsBuilder\n"
+        "MkDocsBuilder(sys.argv[1]).build()\n"
+    )
+    return subprocess.run(
+        [sys.executable, "-c", runner, str(config)],
+        cwd=SYNCER_DIR,
+        env={**os.environ, "PATH": f"{fake.parent}{os.pathsep}{os.environ['PATH']}"},
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
 
-    @patch("mkdocs.builder.Path")
-    @patch("mkdocs.builder.subprocess.Popen")
-    def test_streams_stdout_lines_at_info(self, mock_popen, mock_path, caplog):
-        mock_path.return_value.exists.return_value = True
-        mock_proc = MagicMock()
-        mock_proc.stdout.__iter__ = lambda self: iter([
-            "INFO - Building docs\n",
-            "INFO - Done\n",
-        ])
-        mock_proc.stderr.read.return_value = ""
-        mock_proc.wait.return_value = 0
-        mock_popen.return_value = mock_proc
 
-        with caplog.at_level(logging.INFO, logger="mkdocs.builder"):
-            builder = MkDocsBuilder()
-            builder.build()
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_large_output_on_either_stream_does_not_stall_the_build(tmp_path, stream):
+    result = _run_builder(
+        tmp_path,
+        f"import sys\nsys.{stream}.write('x' * 1024 * 1024 + 'END')\n",
+    )
 
-        assert "Building docs" in caplog.text
-        assert "Done" in caplog.text
+    assert result.returncode == 0
+    assert getattr(result, stream).count("x" * 1024 * 1024 + "END") == 1
 
-    @patch("mkdocs.builder.Path")
-    @patch("mkdocs.builder.subprocess.Popen")
-    def test_logs_stderr_warnings(self, mock_popen, mock_path, caplog):
-        mock_path.return_value.exists.return_value = True
-        mock_proc = MagicMock()
-        mock_proc.stdout.__iter__ = lambda self: iter(["INFO - Building\n"])
-        mock_proc.stderr.read.return_value = "WARNING - Doc file not found\n"
-        mock_proc.wait.return_value = 0
-        mock_popen.return_value = mock_proc
 
-        with caplog.at_level(logging.WARNING, logger="mkdocs.builder"):
-            builder = MkDocsBuilder()
-            builder.build()
+def test_mkdocs_warnings_stay_visible_when_only_warnings_are_logged(tmp_path):
+    result = _run_builder(
+        tmp_path,
+        "import sys\nsys.stderr.write('WARNING - Doc file not found')\n",
+        log_level="WARNING",
+    )
 
-        assert "Doc file not found" in caplog.text
+    assert result.returncode == 0
+    assert "Doc file not found" in result.stderr
 
-    @patch("mkdocs.builder.Path")
-    @patch("mkdocs.builder.subprocess.Popen")
-    def test_raises_on_nonzero_exit(self, mock_popen, mock_path, caplog):
-        mock_path.return_value.exists.return_value = True
-        mock_proc = MagicMock()
-        mock_proc.stdout.__iter__ = lambda self: iter([])
-        mock_proc.stderr.read.return_value = "ERROR - Config error\n"
-        mock_proc.wait.return_value = 1
-        mock_popen.return_value = mock_proc
 
-        with caplog.at_level(logging.ERROR, logger="mkdocs.builder"):
-            builder = MkDocsBuilder()
-            try:
-                builder.build()
-            except subprocess.CalledProcessError:
-                pass
+def test_failed_build_raises_with_the_exit_code(tmp_path):
+    result = _run_builder(
+        tmp_path,
+        "import sys\nsys.stderr.write('ERROR - Config error')\nsys.exit(3)\n",
+    )
 
-        assert "Config error" in caplog.text
+    assert "ERROR - Config error" in result.stderr
+    assert "CalledProcessError" in result.stderr
+    assert "exit status 3" in result.stderr

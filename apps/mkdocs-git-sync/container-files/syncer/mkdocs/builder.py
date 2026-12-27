@@ -14,23 +14,10 @@ class MkDocsBuilder:
             raise FileNotFoundError(f"MkDocs config not found at {config_path}")
 
     def build(self) -> None:
-        """Execute mkdocs build command, streaming output in real time."""
+        """Run mkdocs build. Raises CalledProcessError when it fails."""
         cmd = ["mkdocs", "build", "-f", str(self.config_path)]
         logger.info("Building documentation with MkDocs")
 
-        proc = subprocess.Popen(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
-        )
-        for line in proc.stdout:
-            logger.info(line.rstrip())
-
-        stderr = proc.stderr.read()
-        rc = proc.wait()
-
-        if rc != 0:
-            if stderr.strip():
-                logger.error(f"MkDocs build failed:\n{stderr.strip()}")
-            raise subprocess.CalledProcessError(rc, cmd, stderr=stderr)
-
-        if stderr.strip():
-            logger.warning(f"MkDocs build warnings:\n{stderr.strip()}")
+        # MkDocs writes straight to the container log. Do not pipe its output: a full
+        # pipe that nobody reads stops the build for ever.
+        subprocess.run(cmd, check=True)

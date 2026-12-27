@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## 2026-12-27
+
+### Fixed
+
+- **mkdocs-git-sync**: stop a build from hanging when MkDocs writes many warnings. MkDocs output now goes to the container log unchanged, without the syncer's log prefix, at every `LOG_LEVEL`
+
 ## 2026-02-27
 
 ### Added
