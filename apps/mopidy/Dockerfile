@@ -1,5 +1,5 @@
 # hadolint ignore=DL3007
-FROM ghcr.io/buvis/debian-slim:latest@sha256:aad56c31d3ff0d874a49d4801dfa88e4206b8fdb0e64555e6c82661d45757a96
+FROM ghcr.io/buvis/debian-slim:latest@sha256:a8f810efba2b2c5c5e85ce9c0a14485fac8ef7d00b75125c467675fcf133ff82
 
 ARG VERSION
 
