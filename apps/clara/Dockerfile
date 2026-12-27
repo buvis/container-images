@@ -1,4 +1,5 @@
-FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS frontend-builder
+# The frontend is static files: build it natively, the emulated arm64 build hangs
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS frontend-builder
 RUN npm install -g pnpm@10.30.3
 
 WORKDIR /frontend

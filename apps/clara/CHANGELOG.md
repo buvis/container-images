@@ -5,6 +5,7 @@
 ### Fixed
 
 - **clara**: mount `pgdata` at `/var/lib/postgresql` in the compose files; the PostgreSQL 18+ image refuses to start with a mount at `/var/lib/postgresql/data`
+- **clara**: the multi-platform image build finishes again, so new images are published; the emulated arm64 frontend build hung until the 6-hour CI limit
 
 ### Changed
 
