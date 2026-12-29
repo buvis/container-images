@@ -1,1 +1,1 @@
-mkdocs-zettelkasten==0.6.1
+mkdocs-zettelkasten==0.7.0
