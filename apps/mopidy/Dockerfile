@@ -46,7 +46,7 @@ RUN \
 
 # Install Mopidy
 # renovate: datasource=deb depName=mopidy versioning=deb registryUrl=https://apt.mopidy.com?suite=trixie&components=main&binaryArch=amd64
-ARG MOPIDY_VERSION=4.0.5-1
+ARG MOPIDY_VERSION=4.0.6-1
 # hadolint ignore=DL3008,DL3015,SC2086
 RUN \
   apt-get update \
