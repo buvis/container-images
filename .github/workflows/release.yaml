@@ -20,7 +20,7 @@ permissions:
 jobs:
   changes:
     name: Get changes
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       base_matrix: '{"container": ${{ steps.reduce.outputs.base_containers }} }'
       stack_matrix: '{"container": ${{ steps.reduce.outputs.stack_containers }} }'
@@ -73,7 +73,7 @@ jobs:
 
   build-base:
     name: Build base
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs:
       - changes
     strategy:
@@ -96,7 +96,7 @@ jobs:
 
   build-stack:
     name: Build stack
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: >-
       always() &&
       needs.changes.outputs.has_stack == 'true' &&
@@ -125,7 +125,7 @@ jobs:
 
   release:
     name: Release
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [changes, build-base, build-stack]
     if: >-
       always() &&
