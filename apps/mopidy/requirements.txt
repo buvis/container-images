@@ -10,12 +10,12 @@
 # Do not re-add it until upstream supports Mopidy 4. Mopidy-Youtube covers YouTube.
 Mopidy-DefaultPlaylist==0.1.0
 Mopidy-Iris==3.70.0
-Mopidy-Local==4.0.1
-Mopidy-MPD==4.1.0
+Mopidy-Local==4.1.0
+Mopidy-MPD==4.2.0
 Mopidy-Muse==0.0.36
-Mopidy-Scrobbler==3.1.1
+Mopidy-Scrobbler==3.2.0
 Mopidy-Tidal==0.3.14
-Mopidy-TuneIn==2.0.0
+Mopidy-TuneIn==2.1.0
 Mopidy-Youtube==4.0.4
 yt-dlp==2026.12.12
 ytmusicapi==1.12.5
